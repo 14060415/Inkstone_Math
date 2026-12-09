@@ -1,4 +1,4 @@
-import { Button, FileKindIcon, LoadingIcon, Tag } from '@inkstone/ui';
+import { Button, FileKindIcon, LoadingIcon } from '@inkstone/ui';
 import {
     ArrowRightIcon,
     CircleCheckIcon,
@@ -93,7 +93,6 @@ export interface RunStatusCardProps {
  */
 export function RunStatusCard({
     conversation,
-    onCancelQueue,
     onRetry,
     onContinue,
     onPreviewFile,
@@ -110,51 +109,26 @@ export function RunStatusCard({
     }
 
     if (status === 'queued') {
-        const queue = conversation.queue;
         return (
-            <section className={styles.card} data-status="queued" aria-label="任务排队中">
-                                <header className={styles.head}>
+            <section className={styles.card} data-status="queued" aria-label="资源繁忙">
+                <header className={styles.head}>
                     <span className={styles.glyph}>
                         <HourglassIcon size={16} aria-hidden="true" />
                     </span>
-                    <span className={styles.headline}>
-                        排队中
-                        {queue ? ` · 前方还有 ${queue.position} 个任务` : ''}
-                    </span>
-                    {queue?.cancellable ? (
-                        <Tag size="sm" variant="outlined" tone="neutral">
-                            可取消
-                        </Tag>
-                    ) : null}
+                    <span className={styles.headline}>资源繁忙，请稍后重试</span>
                 </header>
 
-                {queue ? (
-                    <>
-                        <p className={styles.body}>{queue.reason}</p>
-                        <dl className={styles.facts}>
-                            <div>
-                                <dt>排队方式</dt>
-                                <dd>
-                                    并发上限 {queue.limit}，当前在跑 {queue.running} 个任务
-                                </dd>
-                            </div>
-                            <div>
-                                <dt>预计开始</dt>
-                                <dd>约 {Math.max(1, Math.round(queue.etaSeconds / 60))} 分钟内</dd>
-                            </div>
-                            <div>
-                                <dt>费用</dt>
-                                <dd>排队期间不计费，开始执行后才计入墨点</dd>
-                            </div>
-                        </dl>
-                        <footer className={styles.actions}>
-                            <span className={styles.hint}>可以离开页面，任务开始后会在通知里提醒你。</span>
-                            <Button variant="secondary" size="sm" onClick={onCancelQueue}>
-                                取消排队
-                            </Button>
-                        </footer>
-                    </>
-                ) : null}
+                <p className={styles.body}>当前计算资源紧张，本轮任务暂未启动，请稍后重试。</p>
+                <footer className={styles.actions}>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        icon={<RotateCcwIcon size={14} aria-hidden="true" />}
+                        onClick={onRetry}
+                    >
+                        重试
+                    </Button>
+                </footer>
             </section>
         );
     }
@@ -174,7 +148,7 @@ export function RunStatusCard({
                 </div>
                 <footer className={styles.actions}>
                     <span className={styles.hint}>
-                        进度 {conversation.progress ?? 0}% · 长耗时任务支持后台执行，离开后回来仍在跑
+                        进度 {conversation.progress ?? 0}% · 支持后台运行
                     </span>
                 </footer>
                 <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
@@ -196,9 +170,7 @@ export function RunStatusCard({
                         {finished ? `完成于 ${finished}` : ''}
                     </span>
                 </header>
-                <p className={styles.body}>
-                    结论、证明与检查报告都已归档，可以直接取用；不满意的地方可以继续追问或重新生成。
-                </p>
+                <p className={styles.body}>产物已归档，可直接预览或下载。</p>
                 <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
             </section>
         );
@@ -241,7 +213,7 @@ export function RunStatusCard({
                 ) : null}
                 <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
                 <footer className={styles.actions}>
-                    <span className={styles.hint}>未闭合环节已保留为可继续的节点，不会重复消耗已完成的部分。</span>
+                    <span className={styles.hint}>未闭合环节已保留，可直接继续。</span>
                     <Button
                         variant="primary"
                         size="sm"
@@ -278,8 +250,8 @@ export function RunStatusCard({
                 <footer className={styles.actions}>
                     <span className={styles.hint}>
                         {failure?.retryable
-                            ? '重试会复用已保留的中间结果，不重复计费已完成的部分。'
-                            : '这条任务需要换方向重来。'}
+                            ? '将从断点继续，复用已有中间结果。'
+                            : '建议调整思路后重新发起。'}
                     </span>
                     {failure?.retryable ? (
                         <Button

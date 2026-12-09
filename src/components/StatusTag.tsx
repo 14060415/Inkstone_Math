@@ -12,7 +12,7 @@ import type { ConversationStatus, GraphNodeStatus } from '../data/types';
 import styles from './StatusTag.module.css';
 
 const CONVERSATION_META: Record<ConversationStatus, { label: string; tone: Tone }> = {
-    queued: { label: '排队中', tone: 'neutral' },
+    queued: { label: '资源繁忙', tone: 'warning' },
     active: { label: '运行中', tone: 'info' },
     waiting: { label: '等待确认', tone: 'warning' },
     done: { label: '已完成', tone: 'success' },

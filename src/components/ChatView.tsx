@@ -203,12 +203,9 @@ export function ChatView({
                     {running ? (
                         <span className={styles.elapsed}>已运行 {formatDuration(elapsed)}</span>
                     ) : null}
-                    {/* 排队态没有进度可看，顶栏只回答「还要等多久」这一个问题。 */}
-                    {conversation.status === 'queued' && conversation.queue ? (
-                        <span className={styles.elapsed}>
-                            前方 {conversation.queue.position} 个任务 · 约{' '}
-                            {Math.max(1, Math.round(conversation.queue.etaSeconds / 60))} 分钟
-                        </span>
+                    {/* 资源繁忙态不展示预计耗时，顶栏直接提示稍后重试。 */}
+                    {conversation.status === 'queued' ? (
+                        <span className={styles.elapsed}>当前算力紧张，请稍后重试</span>
                     ) : null}
                 </div>
                 {/* 右栏开关浮在页面右上角（App 层），这里不再放按钮，只保证标题不顶到那里。 */}

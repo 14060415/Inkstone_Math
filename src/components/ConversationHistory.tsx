@@ -130,9 +130,6 @@ export function ConversationHistory({
                             <h1 className={styles.title} id="history-title">
                                 全部对话
                             </h1>
-                            <p className={styles.subtitle}>
-                                回顾与书生·端砚的全部研究对话，按方向与时间检索。
-                            </p>
                         </div>
                     </header>
 

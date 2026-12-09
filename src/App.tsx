@@ -987,7 +987,7 @@ export default function App(): React.JSX.Element {
                 ) : null}
 
                 {/* 右栏开关：位置固定在页面右上角，与右栏是否展开无关（见 App.module.css）。 */}
-                {active ? (
+                {active && !historyOpen ? (
                     <div className={styles.workspaceToggle}>
                         <Button
                             variant="ghost"

@@ -32,8 +32,8 @@
     container-type: inline-size;
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
-    padding: var(--spacing-4) var(--spacing-4);
+    gap: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-2);
 }
 
 /* 品牌区：横版 Logo（品牌资产，非通用图标）+ 右侧「数学」tag（产品域，用中性 tag 而非状态色）。 */
@@ -41,7 +41,7 @@
     display: flex;
     flex: 1;
     align-items: center;
-    gap: var(--spacing-8);
+    gap: var(--spacing-4);
     min-width: 0;
 }
 
@@ -80,8 +80,8 @@
     object-fit: contain;
 }
 
-/* 横向空间放不下完整横版 Logo +「数学」tag + 收起按钮时，切换为仅头像版本。 */
-@container (max-width: 212px) {
+/* 侧栏宽度低于 ~215px（容器不足 190px）时才切为仅头像版本，保证 220px 以上完整展示「书生端砚」横版 Logo。 */
+@container (max-width: 190px) {
     .brandLogo {
         display: none;
     }
