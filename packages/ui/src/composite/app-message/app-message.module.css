@@ -1,0 +1,60 @@
+/*
+ * antd 的 .ant-message-notice 自带背景、圆角、内边距与阴影，叠一层 .root 才压得过。
+ * 内边距、字号、行高照设计稿「反馈型全局提示」：8px 12px，14px 字，24px 行高。
+ */
+.root.root {
+    max-width: min(560px, 90vw);
+    padding: var(--spacing-8) var(--spacing-12);
+    box-shadow: var(--shadow-toast);
+    color: var(--toast-foreground);
+    background: var(--toast);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+}
+
+/* 行高由标题撑开，和图标一起排成 24px 一行。 */
+.root .title {
+    color: var(--toast-foreground);
+    line-height: 24px;
+}
+
+/* 实心圆图标的做法同 Alert（alert.module.css）：描边改成提示底色挖出符号，18px 图标四周各收 1px，按 16px 占位。 */
+.icon {
+    flex: 0 0 auto;
+    margin: -1px calc(var(--spacing-8) - 1px) -1px -1px;
+    fill: currentColor;
+    stroke: var(--toast);
+}
+
+.icon[data-tone='success'] {
+    color: var(--toast-success);
+}
+.icon[data-tone='info'] {
+    color: var(--toast-info);
+}
+.icon[data-tone='warning'] {
+    color: var(--toast-warning);
+}
+.icon[data-tone='error'] {
+    color: var(--toast-error);
+}
+
+/* Toast 底色偏深，默认 --link（blue/700）对比不足，改用更亮的 blue/500 */
+.action {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--link-hover);
+    font: inherit;
+    cursor: pointer;
+}
+
+.action:hover {
+    color: var(--toast-info);
+}
+
+.action:active {
+    color: var(--link-hover);
+}

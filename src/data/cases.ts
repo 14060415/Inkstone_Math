@@ -1,0 +1,2060 @@
+/**
+ * 九个产物类型的样例会话（Mantel 定理一条完整研究线）。
+ *
+ * 来源是 `ref/inkstone-math-artifacts.html` 的「示例问句与产出过程」：每个产物类型
+ * 一条问句 + 模型思考 + Agent 循环 + 模型回答 + 产出文件。这里把它按原型的数据形状
+ * 落成 Conversation，**不新增 Agent、不新增会话结构**：
+ * - 研读 / 报告 / 证明 / 模型 / 实验 / 论文 / 清单 → verymath
+ * - 探索证明树 → co-forest
+ * - Lean 形式化 → sage-turing
+ *
+ * 消息一律三段：user 提问 → agent reasoning（思考 + 工具步）→ agent 正文。
+ * 正文末尾统一挂一段「产出评估」（结论 + 成立 / 风险 / 建议），因为这一类产物的
+ * 关键信息是「能信到什么程度」，不该只靠读者自己判断。
+ */
+
+import type { Activity, Conversation, GraphNode, Message, WorkspaceFile } from './types';
+
+/** 案例排在同一天的凌晨到下午：不动 12-05 那批「今天」的状态样本。 */
+const T = (value: string): string => `2026-12-04T${value}:00+08:00`;
+
+function up(
+    id: string,
+    name: string,
+    format: string,
+    size: string,
+    createdAt: string
+): WorkspaceFile {
+    return { id, category: 'upload', name, format, size, source: 'user', createdAt };
+}
+
+function out(
+    id: string,
+    name: string,
+    format: string,
+    size: string,
+    createdAt: string,
+    extra: Partial<WorkspaceFile> = {}
+): WorkspaceFile {
+    return { id, category: 'output', name, format, size, source: 'agent', createdAt, ...extra };
+}
+
+function node(
+    id: string,
+    parentId: string | null,
+    type: GraphNode['type'],
+    summary: string,
+    status: GraphNode['status'],
+    deps: string[],
+    extra: Partial<GraphNode> = {}
+): GraphNode {
+    return { id, parentId, type, summary, status, deps, ...extra };
+}
+
+function think(id: string, seconds: number, detail: string): Activity {
+    return { id, kind: 'thinking', title: '思考', status: 'done', durationSeconds: seconds, detail };
+}
+
+/** 工具步的 detail 写成「工具名 · 一行结果」，与执行记录里平铺的摘要行对齐。 */
+function tool(id: string, title: string, detail: string): Activity {
+    return { id, kind: 'tool', title, status: 'done', detail };
+}
+
+/** 正文末尾的产出评估：一句结论 + 三条要点，和产物文件的「适用范围」互为补充。 */
+function assess(
+    verdict: string,
+    note: string,
+    items: readonly (readonly [string, string])[]
+): string {
+    return (
+        '\n\n### 产出评估\n\n' +
+        `**${verdict}** · ${note}\n\n` +
+        items.map(([label, text]) => `- **${label}**：${text}`).join('\n')
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* 1 · 文献研读笔记                                                    */
+/* ------------------------------------------------------------------ */
+
+const rdUploads: WorkspaceFile[] = [
+    up('rd-up-1', 'mantel-cauchy-schwarz.html', 'HTML', '1.1 MB', T('08:44')),
+    up('rd-up-2', 'mathlib-turan.md', 'Markdown', '24 KB', T('08:44')),
+];
+
+const rdFiles: WorkspaceFile[] = [
+    ...rdUploads,
+    out('rd-f-1', 'mantel-reading.md', 'Markdown', '6.2 KB', T('08:56'), {
+        agentId: 'verymath',
+        nodeId: 'r1',
+        previewKind: 'markdown',
+        excerpt: `# Mantel 定理论文研读笔记
+
+## 两条路线
+
+1. **手读路线**（Spiegel 短文）：邻域互斥 → 逐边双计数 → 柯西，解释上界*为什么*成立。
+2. **Mathlib 路线**：调一般 Turán 上界再特化到 r = 2，适合复用已形式化结果。
+
+## 原文证明 / 原文只陈述
+
+| 断言 | 出处 | 状态 |
+| --- | --- | --- |
+| 无三角形 ⇒ m ≤ n²/4（下整） | 短文 Proof 第 1–3 段 | 有证明 |
+| 取等图是 $K_{n/2,n/2}$（完全二分图） | 短文末段一句 | **只陈述，未展开** |
+
+## 阅读检查点
+
+- 邻域互斥为什么只对相邻两点比较？（需 uv ∈ E）
+- 边求和为什么会变成平方？（v 出现在 d(v) 条边里）
+- 原文哪一句话是在做分类？（末段，无证明）
+
+> 分类的完整版本在 Mathlib 的 \`isExtremal_top_free_iff_nonempty_iso_turanGraph\`，
+> 未混入证明正文。`,
+    }),
+    out('rd-f-2', 'mantel-theorem-graph.json', 'JSON', '3.4 KB', T('08:56'), {
+        agentId: 'verymath',
+        nodeId: 'r1',
+        previewKind: 'json',
+        excerpt: `{
+  "claims": [
+    { "id": "r1", "text": "triangle-free implies m <= n^2/4", "proved_in_source": true },
+    { "id": "r2", "text": "extremal graph is complete bipartite", "proved_in_source": false },
+    { "id": "r3", "text": "extremal classification (full)", "proved_in_source": false }
+  ],
+  "edges": [
+    { "from": "r2", "to": "mathlib.isExtremal_top_free_iff_nonempty_iso_turanGraph" },
+    { "from": "r3", "to": "mathlib.isExtremal_top_free_iff_nonempty_iso_turanGraph" }
+  ]
+}`,
+    }),
+];
+
+const rdGraph: GraphNode[] = [
+    node('r1', null, 'main_theorem', '断言：无三角形图 m ≤ n²/4（下整，原文有完整证明）', 'verified', [], {
+        messageId: 'rd-m3',
+    }),
+    node('r2', 'r1', 'lemma', '断言：取等图是完全二分图（原文只有一句陈述）', 'pending', ['r1'], {
+        messageId: 'rd-m3',
+    }),
+    node('r3', 'r2', 'sub_problem', '待确认：取等分类是否纳入本次阅读目标', 'waiting_confirm', ['r2']),
+];
+
+const rdMessages: Message[] = [
+    {
+        id: 'rd-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('08:44'),
+        content:
+            '我传了两份材料：Spiegel 的 Mantel 定理短文，和 Mathlib 的 Turán 文档。帮我读出两条路线各自能支撑到什么程度，哪一步原文其实只陈述、没给证明——标出来，别替我补。',
+        attachments: rdUploads,
+    },
+    {
+        id: 'rd-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('08:50'),
+        activities: [
+            think(
+                'rd-a0',
+                3.8,
+                '先分清这次要读的是两件不同的事：上界证明，和取等分类。短文常把「取等图就是完全二分图」一句带过，但那不是本题要求的。判据定成三条——有没有显式处理 m=0、下整有没有写出来、取等构造有没有单独验证，这样「只陈述」的段落会自己浮出来。'
+            ),
+            tool(
+                'rd-a1',
+                '抓取并切分原文',
+                'fetch.web() · 正文 18 段，定位 Proof 首段与末尾的 Lean 实现段'
+            ),
+            tool(
+                'rd-a2',
+                '检索 Mathlib 定理索引',
+                'library.search() · 命中 card_edgeFinset_le、turanNumber_two、isExtremal_top_free_iff_nonempty_iso_turanGraph'
+            ),
+            tool(
+                'rd-a3',
+                '逐条对齐四个断言',
+                'compare.claims() · 上界两条原文有证明；取等分类原文未展开，完整版本只在 Mathlib'
+            ),
+            tool(
+                'rd-a4',
+                '记录阅读检查点',
+                'notes.append() · 写入 3 个问题：邻域为何只对相邻点比较、边求和为何变成平方、原文哪句是分类'
+            ),
+            tool(
+                'rd-a5',
+                '生成定理依赖图',
+                'graph.export() · 4 个断言节点，2 条「引用」边指向 Mathlib'
+            ),
+            tool(
+                'rd-a6',
+                '写成笔记文件',
+                'file.write() · 6.2 KB，含出处定位与「原文未证」标记'
+            ),
+        ],
+        content:
+            '读两份材料、对齐四个断言；已把「原文未证」的位置标进笔记。',
+    },
+    {
+        id: 'rd-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('08:56'),
+        graphNodeIds: ['r1', 'r2', 'r3'],
+        citations: [
+            {
+                id: 'cit-rd-1',
+                title: 'Mathlib: Combinatorics.SimpleGraph.Turan',
+                source: 'Lean 定理库 · Mathlib4 @ v4.19',
+                type: 'theorem_library',
+                ref: 'Mathlib/Combinatorics/SimpleGraph/Turan.lean',
+                nodeId: 'r2',
+            },
+            {
+                id: 'cit-rd-2',
+                title: 'Spiegel: Mantel’s Theorem (course note)',
+                source: '用户上传 · mantel-cauchy-schwarz.html（18 段）',
+                type: 'paper',
+                ref: 'Proof §1–3, 末段一句',
+                nodeId: 'r1',
+            },
+        ],
+        content:
+            `两条路线的分工是清楚的：手读路线从邻域互斥出发，解释上界 *为什么* 成立；Mathlib 路线直接调一般 Turán 上界再特化到 $r=2$，适合复用已经形式化的结果[[1]][[2]]。
+
+原文只证了上界，取等分类那句是陈述。分类的完整版本在 Mathlib 的 \`isExtremal_top_free_iff_nonempty_iso_turanGraph\` 里，我在笔记里单列一节，没有混进证明正文。
+
+$$
+\\text{triangle-free} \\implies N(u) \\cap N(v) = \\emptyset \\implies \\sum_{v} d(v)^2 \\le nm \\implies 4m^2 \\le n^2 m
+$$
+
+阅读检查点留了三个，其中两条是口径问题：邻域互斥为什么只对相邻点比较（要求 $uv$ 是边），边求和为什么变成平方（$v$ 出现在 $d(v)$ 条边里）。第三条是「原文哪句话是在做分类」，这条需要你确认——如果分类也算本次阅读目标，那就得再补一份材料。` +
+            assess('可用', '一条来源，够用不够稳', [
+                ['成立', '每条结论都带出处定位，「原文证明」与「原文只陈述」分开标注，读的时候不用回翻。'],
+                ['风险', '只有 1 篇主材料 + 1 个文档库，没有第二来源互证，容易把作者的写法当成通行写法。'],
+                ['建议', '补一本教科书（如 Bollobás）同一结论的章节做交叉核对，再判断原文的省略是否合理。'],
+            ]),
+    },
+];
+
+const caseReading: Conversation = {
+    id: 'case-reading',
+    title: 'Mantel 定理：两条路线的研读笔记',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('08:44'),
+    updatedAt: T('08:56'),
+    finishedAt: T('08:56'),
+    messages: rdMessages,
+    files: rdFiles,
+    graph: rdGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 2 · 研究报告                                                        */
+/* ------------------------------------------------------------------ */
+
+const rpFiles: WorkspaceFile[] = [
+    out('rp-f-1', 'mantel-report.md', 'Markdown', '9.1 KB', T('11:24'), {
+        agentId: 'verymath',
+        nodeId: 'g1',
+        previewKind: 'markdown',
+        excerpt: `# Mantel 定理阶段报告
+
+## 结论（三层）
+
+1. 上界 n²/4（下整）对**任意 n** 成立；
+2. n = 7 时最优值 **12**，枚举与整数规划两个独立来源给出同一个数；
+3. LP 松弛的 **14** 只是分数域上的上界，不能当边数。
+
+## 证据与适用范围
+
+| 证据 | 覆盖范围 | 支撑到哪一步 |
+| --- | --- | --- |
+| 上界证明 | 任意 n | m ≤ n²/4（下整） |
+| n ≤ 7 枚举 | n = 3…7 | 最大值逐行等于 n²/4 的下整 |
+| n = 7 整数规划 | n = 7 | 最优 12，mip_gap = 0 |
+
+## 未闭合
+
+边数只比极值少 k 条时，离二分结构有多远——需要先定「距离」的定义。`,
+    }),
+    out('rp-f-2', 'mantel-evidence-table.csv', 'CSV', '1.2 KB', T('11:24'), {
+        agentId: 'verymath',
+        nodeId: 'g1',
+        excerpt: `claim,scope,value,source,status
+upper_bound,all n,n^2/4 (floor),proof,proved
+max_edges,n=3,2,enumeration,verified
+max_edges,n=4,4,enumeration,verified
+max_edges,n=5,6,enumeration,verified
+max_edges,n=6,9,enumeration,verified
+max_edges,n=7,12,"enumeration + milp",verified
+lp_relaxation,n=7,14,linprog,non_tight`,
+    }),
+];
+
+const rpGraph: GraphNode[] = [
+    node('g1', null, 'main_theorem', '结论：无三角形图边数上界 n²/4（下整，任意 n）', 'verified', ['g2'], {
+        messageId: 'rp-m3',
+    }),
+    node('g2', 'g1', 'lemma', '证据一：n=3…7 枚举，最大值逐行等于下整', 'verified', [], {
+        messageId: 'rp-m3',
+    }),
+    node('g3', 'g1', 'lemma', '证据二：n=7 整数规划最优 12，mip_gap = 0', 'verified', [], {
+        messageId: 'rp-m3',
+    }),
+    node('g4', 'g1', 'sub_problem', '未闭合：与极值相差 k 条边时离二分结构多远', 'pending', []),
+];
+
+const rpMessages: Message[] = [
+    {
+        id: 'rp-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('11:20'),
+        content:
+            '把这几轮的结论收成一份阶段报告。上界、n≤7 的枚举、n=7 的整数规划这三条证据要能互相对上，并且写清每条各自能支撑到哪一步。',
+    },
+    {
+        id: 'rp-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('11:21'),
+        activities: [
+            think(
+                'rp-a0',
+                4.2,
+                '三条证据的强度差得很远：证明对任意 n 成立，枚举只到 n=7，整数规划只给一个规模的一个最优值。如果把它们并排写成「结论一致」，读者会把 12 当成定理。报告里必须有一列是适用范围，而不是只在章末提一句。'
+            ),
+            tool(
+                'rp-a1',
+                '汇总研究节点',
+                'graph.read() · 9 个节点：6 条已推导或已构造，1 条已否决，1 条标为超出本轮'
+            ),
+            tool(
+                'rp-a2',
+                '读实验记录',
+                'csv.read() · n=3–7 共 5 行，最大边数与下整值逐行相等'
+            ),
+            tool('rp-a3', '读求解记录', 'solver.log() · 整数模型 12（gap 0），LP 松弛 14'),
+            tool(
+                'rp-a4',
+                '交叉核对 n=7',
+                'consistency.check() · 证明界 12 = 枚举 12 = 整数规划 12，三处独立来源一致'
+            ),
+            tool(
+                'rp-a5',
+                '生成报告与对照表',
+                'file.write() · mantel-report.md 9.1 KB，附证据—适用范围对照表'
+            ),
+        ],
+        content: '汇总结论、读实验与求解记录，并交叉核对 n=7 的三处来源。',
+    },
+    {
+        id: 'rp-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('11:24'),
+        graphNodeIds: ['g1', 'g2', 'g3', 'g4'],
+        content:
+            `结论分三层：上界 $n^2/4$ 对任意 $n$ 成立；$n=7$ 时最优值 $12$，枚举与整数规划两个独立来源给出同一个数；LP 松弛的 $14$ 只是分数域上的上界，不能当边数。
+
+三类证据的覆盖范围我单列成一节，而不是只在章末提一句：
+
+- **上界证明**覆盖任意 $n$，给出 $m \\le n^2/4$；
+- **n ≤ 7 枚举**只覆盖 5 个规模，逐行与下整值相等；
+- **n = 7 整数规划**只覆盖一个规模的一个最优值，gap 为 0。
+
+$$
+n=7:\\quad 12 = 12 = 12
+$$
+
+另留一个未闭合问题——边数只比极值少 $k$ 条时离二分结构有多远，需要先定距离的定义，否则这个问句本身不成立。` +
+            assess('可用', '证据齐，范围要前移', [
+                ['成立', '三条证据各有独立来源，n=7 的数值三处对得上，不是同一份结果抄三遍。'],
+                ['风险', '「适用范围」目前靠一小段文字承载，扫读时容易被跳过，12 与 14 的差别也埋在正文里。'],
+                ['建议', '把适用范围和 12/14 的差别提到摘要，报告第一屏就交代清楚能信到什么程度。'],
+            ]),
+    },
+];
+
+const caseReport: Conversation = {
+    id: 'case-report',
+    title: 'Mantel 定理的阶段报告与证据表',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('11:20'),
+    updatedAt: T('11:24'),
+    finishedAt: T('11:24'),
+    messages: rpMessages,
+    files: rpFiles,
+    graph: rpGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 3 · 证明稿与自查                                                    */
+/* ------------------------------------------------------------------ */
+
+const pfFiles: WorkspaceFile[] = [
+    out('pf-f-1', 'mantel-proof.md', 'Markdown', '7.8 KB', T('09:46'), {
+        agentId: 'verymath',
+        nodeId: 'q1',
+        previewKind: 'markdown',
+        excerpt: `# Mantel 定理：邻域互斥 → 双计数 → 柯西
+
+**命题** 设 G 为 n 个顶点的无三角形简单图，m = |E(G)|，则 m ≤ n²/4（下整）。
+
+## 证明（修订版）
+
+1. 取 $uv \\in E$，则 $N(u) \\cap N(v) = \\emptyset$，故 $d(u) + d(v) \\le n$；
+2. 逐边双计数：$\\sum_v d(v)^2 = \\sum_{uv \\in E}(d(u)+d(v)) \\le nm$；
+3. 柯西：$4m^2 = (\\sum_v d(v))^2 \\le n\\sum_v d(v)^2 \\le n^2 m$；
+4. 约去 m ——**先分支**：m = 0 时结论为空；m > 0 时 $4m \\le n^2$，再取下整即得 $m \\le n^2/4$。
+
+## 修订记录
+
+- 修订前：第 4 步直接约去 m（空图上推理不成立，结论仍对）；
+- 修订后：先分支 m = 0，再在 m > 0 时约分，最后用整数性取下整。`,
+    }),
+    out('pf-f-2', 'mantel-proof-audit.md', 'Markdown', '2.6 KB', T('09:46'), {
+        agentId: 'verymath',
+        nodeId: 'q4',
+        previewKind: 'markdown',
+        excerpt: `# 自查清单
+
+| 检查项 | 结果 | 位置 |
+| --- | --- | --- |
+| 邻域互斥是否要求 uv ∈ E | 是，已写明 | 第 1 步 |
+| 边求和为何变成平方 | 已补一句「v 出现在 d(v) 条边里」 | 第 2 步 |
+| m = 0 分支 | **缺失 → 已补** | 第 4 步 |
+| 下整是否显式 | 缺失 → 已补 | 第 4 步 |
+| 与 Lean 产物覆盖范围一致 | 一致（都只声明上界） | — |`,
+    }),
+];
+
+const pfGraph: GraphNode[] = [
+    node('q1', null, 'main_theorem', '主命题：无三角形图 m ≤ n²/4（下整）', 'verified', ['q2', 'q3'], {
+        messageId: 'pf-m3',
+    }),
+    node('q2', 'q1', 'lemma', '引理：uv ∈ E ⇒ N(u) ∩ N(v) = ∅ ⇒ d(u)+d(v) ≤ n', 'verified', [], {
+        messageId: 'pf-m3',
+    }),
+    node('q3', 'q1', 'lemma', '引理：∑d(v)² = ∑(d(u)+d(v)) ≤ nm，柯西给 4m² ≤ n²m', 'verified', [], {
+        messageId: 'pf-m3',
+    }),
+    node('q4', 'q1', 'failed_attempt', '初稿漏洞：直接约去 m（空图上推理不成立）', 'failed', [], {
+        messageId: 'pf-m2',
+        feedback: '已改为先分支 m = 0，修订前后两段都留在文件里',
+    }),
+];
+
+const pfMessages: Message[] = [
+    {
+        id: 'pf-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('09:40'),
+        content:
+            '按「邻域互斥 → 逐边双计数 → 柯西」这条线写完整证明稿。写完自己审一遍：哪一步前提没写全就单独标出来，不要悄悄补齐。',
+    },
+    {
+        id: 'pf-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('09:41'),
+        activities: [
+            think(
+                'pf-a0',
+                5.1,
+                '这条线有三处容易塌：邻域互斥要求 uv 确实是边；边求和变成 ∑d(v)² 要靠「v 出现在 d(v) 条边里」；4m² ≤ n²m 约去 m 要求 m>0。第三处最危险，因为教材几乎都直接除。自查就从这里开始，而不是先看结构漂不漂亮。'
+            ),
+            tool('pf-a1', '起草四步主体', 'draft.outline() · 4 步 + 1 个取等构造，边界暂不处理'),
+            tool('pf-a2', '自查空边集', 'check(case m=0) · m=0 时两侧都为 0，约分非法 → 必须分支'),
+            tool('pf-a3', '自查整数性', 'check(floor) · n 为奇数时 n²/4 非整数，必须显式写下整'),
+            tool('pf-a4', '对齐 Lean 覆盖范围', 'compare(lean) · 形式化产物只声明上界，不含取等构造'),
+            tool('pf-a5', '出稿与审阅清单', 'file.write() · mantel-proof.md，含修订前后对照段落'),
+        ],
+        content: '起草四步主体，随后按自查清单逐项核对边界与整数性。',
+    },
+    {
+        id: 'pf-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('09:46'),
+        graphNodeIds: ['q1', 'q2', 'q3', 'q4'],
+        content:
+            `四步写完，自查抓到一处真漏洞：第 3 步直接约去 $m$。修订版先分支处理 $m=0$，再在 $m>0$ 时约分，最后用整数性取下整。
+
+这处不显式写出来，证明在空图上就是错的——结论仍然对，推理不成立。这不是文字问题，是推理缺一步。
+
+$$
+m > 0:\\quad 4m^2 \\le n^2 m \\implies 4m \\le n^2 \\implies m \\le \\frac{n^2}{4}
+$$
+
+修订前后的两段我都留在文件里，没有覆盖：读者能看到错在哪、为什么错。另外和 Lean 产物对齐了一次范围——那边也只声明上界、不含取等构造，两边口径一致。` +
+            assess('修订后可用', '漏洞由自查抓出', [
+                ['成立', '漏洞是被自己的审阅清单抓出来的，修订前文本保留，读者能看到错在哪。'],
+                ['风险', '自审不等于复核。同一个模型很难发现自己的系统性盲点，这处抓到不等于别的没漏。'],
+                ['建议', '把审阅清单交给第二个模型或人过一遍；或者干脆先写 Lean 声明，让内核来挑前提。'],
+            ]),
+    },
+];
+
+const caseProof: Conversation = {
+    id: 'case-proof',
+    title: 'Mantel 上界的完整证明稿与自查',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('09:40'),
+    updatedAt: T('09:46'),
+    finishedAt: T('09:46'),
+    messages: pfMessages,
+    files: pfFiles,
+    graph: pfGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 4 · 证明研究记录（探索树）                                          */
+/* ------------------------------------------------------------------ */
+
+const trFiles: WorkspaceFile[] = [
+    out('tr-f-1', 'mantel-research-tree.json', 'JSON', '8.6 KB', T('09:22'), {
+        agentId: 'co-forest',
+        nodeId: 't1',
+        previewKind: 'json',
+        excerpt: `{
+  "root": "t1",
+  "rounds": 5,
+  "nodes": [
+    { "id": "t1", "kind": "main_theorem", "status": "verified" },
+    { "id": "t2", "kind": "failed_attempt", "status": "failed", "counterexample": "C5" },
+    { "id": "t3", "kind": "lemma", "status": "verified" },
+    { "id": "t4", "kind": "lemma", "status": "verified" },
+    { "id": "t5", "kind": "lemma", "status": "verified" },
+    { "id": "t6", "kind": "sub_problem", "status": "pending", "note": "out_of_scope" },
+    { "id": "t7", "kind": "sub_problem", "status": "waiting_confirm", "note": "human_fork" }
+  ]
+}`,
+    }),
+    out('tr-f-2', 'mantel-rounds.md', 'Markdown', '4.4 KB', T('09:22'), {
+        agentId: 'co-forest',
+        nodeId: 't1',
+        previewKind: 'markdown',
+        excerpt: `# 探索记录（5 轮 + 1 次人工分叉）
+
+| 轮次 | 展开的路线 | 结果 |
+| --- | --- | --- |
+| 1 | 无三角形 ⇒ 二分图 | **否决**，反例 C₅ |
+| 2 | 邻域互斥 | uv ∈ E ⇒ N(u)∩N(v)=∅ ⇒ d(u)+d(v) ≤ n |
+| 3 | 逐边双计数 | ∑d(v)² ≤ nm |
+| 4 | 柯西与取整 | 4m² ≤ n²m ⇒ m ≤ n²/4（下整，补 m=0） |
+| 5 | 取等构造 | $K_{n/2,n/2}$（完全二分图），边数 n²/4 的下整 |
+
+人工分叉：M1.3 上补的条件作为续推节点挂回，原节点保留。`,
+    }),
+];
+
+const trGraph: GraphNode[] = [
+    node('t1', null, 'main_theorem', '主命题：无三角形图 m ≤ n²/4（下整），且取等可达', 'verified', ['t3', 't4', 't5'], {
+        messageId: 'tr-m3',
+        body: '上界走邻域互斥 → 逐边双计数 → 柯西不等式三步；取等构造是把 n 个顶点尽量均分成两组、组间全连、组内不连。原题要的是「一般上界 + 一张取等图」，取等图分类不在本轮范围。',
+        formula: '|E(G)| \\le \\frac{n^2}{4}',
+        why: '本节点汇总两条结论：上界对一切无三角形图成立；取等只给出一族构造，没有刻画全部取等图。复用到别的禁图问题时，第三步的柯西不等式要换成本问题对应的估计。',
+    }),
+    node('t2', 't1', 'failed_attempt', '第 1 轮：无三角形 ⇒ 二分图（反例 C₅，路线否决）', 'failed', [], {
+        messageId: 'tr-m2',
+        feedback: '反例 C₅ 已写入节点正文，不删分支',
+        body: '若「无三角形 ⇒ 二分图」成立，整个证明只要两步：二分图边数上界 n²/4。第 1 轮先把它推到反例面前——C₅ 没有三角形，却含长度为 5 的奇环、不可二染色，路线当场否决。分支不删，反例写进正文。',
+        formula: 'C_5:\\ |V| = 5,\\ |E| = 5',
+        why: '否决理由依赖一个具体反例，所以在「三角形数不超过 1」这类变体上不能照搬——那里可能另有反例，需要重新验证。',
+    }),
+    node('t3', 't1', 'lemma', '邻域互斥：uv ∈ E ⇒ N(u)∩N(v)=∅ ⇒ d(u)+d(v) ≤ n', 'verified', [], {
+        messageId: 'tr-m3',
+        body: '若 uv 是图中的一条边，而 w 同时与 u、v 相邻，则 u、v、w 构成三角形。所以两个邻域不相交，并集落在 V 里，度数之和不超过 n。',
+        formula: 'uv \\in E \\Rightarrow d(u)+d(v) \\le n',
+        why: '前提是 uv 确实是一条边：不相邻的两个顶点可以共享邻点，例如三点路径的两个端点。',
+    }),
+    node('t4', 't1', 'lemma', '逐边双计数：∑d(v)² = ∑(d(u)+d(v)) ≤ nm', 'verified', [], {
+        messageId: 'tr-m3',
+        body: '把 d(u)+d(v) 沿所有边相加。顶点 v 出现在 d(v) 条边里，每条贡献一次 d(v)，累计正好是 d(v)²。右边把每条边的界 d(u)+d(v) ≤ n 逐条代入，共 m 条边。',
+        formula: '\\sum_v d(v)^2 = \\sum_{uv \\in E} (d(u)+d(v)) \\le nm',
+        why: '这一步只做了求和换序，没有引入新的估计；图若带重边，「v 出现在 d(v) 条边里」就不再成立。',
+    }),
+    node('t5', 't1', 'lemma', '柯西与取整：4m² ≤ n²m ⇒ m ≤ n²/4（下整）', 'verified', [], {
+        messageId: 'tr-m3',
+        body: '握手引理给出度数和为 2m，柯西不等式给出 (2m)² ≤ n∑d(v)²。代入上一步的界得到 4m² ≤ n²m。m=0 时上界显然成立；m>0 时两侧除以 m，得 4m ≤ n²，即 m ≤ n²/4 取下整。',
+        formula: '4m^2 \\le n \\sum_v d(v)^2 \\le n^2 m',
+        why: 'm=0 必须单独分支，否则除以 m 没有依据；最后一步用「边数是整数」取下整，等号情形要保留。',
+    }),
+    node('t6', 't1', 'sub_problem', '取等图的分类：标为「超出本轮」，不算待办', 'pending', [], {
+        feedback: '原题只要求给出一张取等图',
+        body: '「有一张图达到上界」和「刻画所有达到上界的图」是两个命题。本轮只交付前者，分类标成「超出本轮」，不计入待办。',
+        why: '这个节点在图上的位置和「待办」相同，容易被读成没做完；判断完成度要看状态标签，不看层级。',
+    }),
+    node('t7', 't3', 'sub_problem', '续推：m=0 能不能直接约（你在 M1.3 提的分叉）', 'waiting_confirm', [], {
+        messageId: 'tr-m3',
+        request: {
+            issue: '这一步直接除以边数 m，m=0 时还能这么做吗？',
+            condition: '在 m>0 的分支里约去 m，m=0 单独证明。',
+        },
+        responseLabel: '续推回答',
+        body: '拆成两支：m=0 时上界显然成立，不需要除法；m>0 时先确认 m 非零再两侧除以 m，得到 4m ≤ n²，取下整即 m ≤ n²/4。两支合起来覆盖全部情况，原节点结论不变。',
+        formula: 'm=0:\\ 0 \\le n^2/4;\\quad m>0:\\ 4m \\le n^2',
+        why: '这条续推只补了除法前提，没有改动估计本身；n=7 时用 K₃,₄ 复核过上界 12，与取整方向一致。',
+    }),
+];
+
+const trMessages: Message[] = [
+    {
+        id: 'tr-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('09:10'),
+        content:
+            '探索 Mantel 定理的证明。走不通的分支别删，标出否决理由；每轮给我节点摘要，关键分叉上等我判断。',
+    },
+    {
+        id: 'tr-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'qwen-plus',
+        createdAt: T('09:11'),
+        activities: [
+            think(
+                'tr-a0',
+                5.8,
+                '先试最短的路：无三角形 ⇒ 二分图 ⇒ 直接套二分图边数上界。这条如果成立，整个证明只要两步。风险是它可能压根不成立，所以第一轮就把它推到反例面前，而不是先把它写漂亮。'
+            ),
+            tool(
+                'tr-a1',
+                '第 1 轮 展开「无三角形⇒二分图」',
+                'graph.expand() · C₅ 无三角形却含 5 环 → 路线否决，节点保留并写入反例'
+            ),
+            tool(
+                'tr-a2',
+                '第 2 轮 改走邻域互斥',
+                'graph.expand() · uv∈E ⇒ N(u)∩N(v)=∅ ⇒ d(u)+d(v)≤n'
+            ),
+            tool('tr-a3', '第 3 轮 逐边双计数', 'graph.expand() · ∑d(v)² = ∑(d(u)+d(v)) ≤ nm'),
+            tool('tr-a4', '第 4 轮 柯西与取整', 'graph.check() · 4m² ≤ n²m ⇒ m ≤ n²/4（下整），补 m=0 分支'),
+            tool(
+                'tr-a5',
+                '第 5 轮 取等构造',
+                'graph.expand() · 完全二分图（两边各 n/2 个顶点），边数正好 n²/4 的下整'
+            ),
+            tool(
+                'tr-a6',
+                '人工分叉 等待判断',
+                'checkpoint.wait() · 你在 M1.3 提「m=0 能不能直接除」，作为续推节点挂回'
+            ),
+        ],
+        content: '5 轮展开 + 1 次人工分叉；否决分支带反例留在树上。',
+    },
+    {
+        id: 'tr-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'qwen-plus',
+        createdAt: T('09:22'),
+        graphNodeIds: ['t1', 't2', 't3', 't4', 't5', 't6', 't7'],
+        content:
+            `主链 5 轮闭合，一个被否决的分支（无三角形 ⇒ 二分图）留在图上，反例 $C_5$ 写进节点正文而不是只标个红叉——换个题也能直接查到「为什么不能这么走」。
+
+$C_5$ 有 5 个顶点、5 条边，没有三角形，也不是二分图——被否决的那条最省事：它真成立的话整个证明只要两步。
+
+$$
+C_5:\\quad |V| = 5,\\quad |E| = 5
+$$
+
+你在 M1.3 上补的条件已作为续推节点挂回原节点之下，原节点保留。取等图的分类标成「超出本轮」——原题只要求给出一张取等图，把分类也做进来会让这一轮的结论边界变模糊。` +
+            assess('可用', '被否决的分支带反例', [
+                ['成立', '否决分支带具体反例，后续换个题也能直接查到「为什么不能这么走」。'],
+                ['风险', '「超出本轮」的节点在图上和「待办」长得太像，容易被读成没做完。'],
+                ['建议', '节点状态加一档「本轮不做」，与「待办」分开；否则复用这张图的人会误判完成度。'],
+            ]),
+    },
+];
+
+const caseTree: Conversation = {
+    id: 'case-tree',
+    title: 'Mantel 定理的证明探索树',
+    agentId: 'co-forest',
+    modelId: 'qwen-plus',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('09:10'),
+    updatedAt: T('09:22'),
+    finishedAt: T('09:22'),
+    messages: trMessages,
+    files: trFiles,
+    graph: trGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 5 · 数学模型（0–1 规划与 LP 松弛）                                  */
+/* ------------------------------------------------------------------ */
+
+const mdFiles: WorkspaceFile[] = [
+    out('md-f-1', 'mantel-n7.lp', 'LP', '1.4 KB', T('10:38'), {
+        agentId: 'verymath',
+        nodeId: 'o1',
+        excerpt: `\\ 0-1 模型：n=7，21 条候选边，35 个三角形约束
+maximize
+ obj: x12 + x13 + x14 + x15 + x16 + x17 + x23 + x24 + x25
+      + x26 + x27 + x34 + x35 + x36 + x37 + x45 + x46 + x47
+      + x56 + x57 + x67
+subject to
+ c1: x12 + x13 + x23 <= 2
+ c2: x12 + x14 + x24 <= 2
+ ... (35 条)
+bounds
+ 0 <= x12 <= 1
+binary
+ x12 x13 x14 x15 x16 x17 x23 x24 x25 x26 x27
+ x34 x35 x36 x37 x45 x46 x47 x56 x57 x67
+end`,
+    }),
+    out('md-f-2', 'mantel-n7-relaxation.lp', 'LP', '1.4 KB', T('10:38'), {
+        agentId: 'verymath',
+        nodeId: 'o3',
+        excerpt: `\\ 同一模型的 LP 松弛：变量放宽到 [0,1]，约束不变
+\\ 最优 14；解的形状为所有 x = 2/3，35 条三角形约束全部取等号
+maximize
+ obj: x12 + x13 + ... + x67
+subject to
+ c1: x12 + x13 + x23 <= 2
+ ...
+bounds
+ 0 <= x12 <= 1
+ ... (无 binary 段)
+end`,
+    }),
+    out('md-f-3', 'mantel-optimize.py', 'Python', '1.1 KB', T('10:38'), {
+        agentId: 'verymath',
+        nodeId: 'o1',
+        excerpt: `"""n=7 无三角形最大边数：0-1 规划 + LP 松弛对照。"""
+from itertools import combinations
+import highspy
+
+N = 7
+EDGES = list(combinations(range(N), 2))
+TRI = list(combinations(range(N), 3))
+
+def solve(relax: bool) -> float:
+    h = highspy.Highs()
+    h.setOptionValue("output_flag", False)
+    xs = [h.addVariable(0.0, 1.0) for _ in EDGES]
+    if not relax:
+        for x in xs:
+            h.changeColIntegrality(x.index, highspy.HighsVarType.kInteger)
+    h.changeObjectiveSense(highspy.ObjSense.kMaximize)
+    for x in xs:
+        h.changeColCost(x.index, 1.0)
+    for a, b, c in TRI:
+        idx = [EDGES.index(e) for e in ((a, b), (a, c), (b, c))]
+        h.addRow(2.0, 2.0, 3, idx, [1.0, 1.0, 1.0])
+    h.run()
+    return h.getObjectiveValue()
+
+print("integer:", solve(False))   # 12
+print("relaxed:", solve(True))    # 14`,
+    }),
+];
+
+const mdGraph: GraphNode[] = [
+    node('o1', null, 'main_theorem', '命题：n=7 无三角形图最大边数 = 12', 'verified', ['o2', 'o3'], {
+        messageId: 'md-m3',
+    }),
+    node('o2', 'o1', 'lemma', '整数模型最优 12（HiGHS，mip_gap = 0）', 'verified', [], {
+        messageId: 'md-m3',
+    }),
+    node('o3', 'o1', 'lemma', 'LP 松弛上界 14（全部 x = 2/3，约束取等）', 'verified', [], {
+        messageId: 'md-m3',
+    }),
+];
+
+const mdMessages: Message[] = [
+    {
+        id: 'md-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('10:35'),
+        content:
+            '把 n=7 的无三角形最大边数写成 0–1 规划，同时把变量放宽求 LP 松弛。我要知道 14 和 12 差在哪，别只报最优值。',
+    },
+    {
+        id: 'md-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:35'),
+        activities: [
+            think(
+                'md-a0',
+                3.4,
+                '21 个边变量、35 条三角形约束，规模小到不用考虑求解时间，重点全在解释差距。直觉是：松弛解会让每条边取 2/3，每个三角形约束都恰好取到 2，于是空隙全部来自「最多取两条」在分数域上比整数域松。要验这个猜想，不能只看目标值。'
+            ),
+            tool('md-a1', '建模型', 'build.lp() · 21 个二元变量，35 条 x_ij + x_ik + x_jk ≤ 2'),
+            tool('md-a2', '求整数模型', 'milp.solve() · HiGHS 返回最优 12，mip_gap = 0'),
+            tool('md-a3', '求 LP 松弛', 'linprog.solve() · 最优 14'),
+            tool(
+                'md-a4',
+                '检查松弛解的形状',
+                'inspect(x) · 所有 x = 2/3，每条三角形约束均取等号，无一违反'
+            ),
+            tool('md-a5', '可行性对照', 'check(K3,4) · K₃,₄ 的 12 条边满足全部约束，与枚举结果一致'),
+            tool('md-a6', '导出模型与脚本', 'file.write() · .lp 两份 + mantel-optimize.py'),
+        ],
+        content: '建模型 → 求整数最优 → 求松弛 → 检查松弛解形状。',
+    },
+    {
+        id: 'md-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:38'),
+        graphNodeIds: ['o1', 'o2', 'o3'],
+        content:
+            `12 与 14 的差距来自分数松弛：$x$ 全取 $2/3$ 时，每个三角形恰好取到 2，约束一条都没被违反，但总边数变成 14。整数解必须把每条边压回 $\\{0,1\\}$，于是掉到 12。
+
+$$
+\\sum_{ij} x_{ij} = 21 \\cdot \\frac{2}{3} = 14, \\qquad x_{ij} + x_{ik} + x_{jk} \\le 2
+$$
+
+所以 14 是上界不是答案。它的用处是说明这个建模方式在 $n=7$ 上不紧——如果后面要证明一般上界，靠这条松弛得不到 $n^2/4$。
+
+$K_{3,4}$ 那 12 条边满足全部约束，与枚举结果一致，这条对照是顺手加的：它说明整数最优不是求解器的数值巧合。` +
+            assess('可用', '差距有解释，不是只报数', [
+                ['成立', '不只报最优值，把松弛解的形状写出来了，差距有可核对的解释。'],
+                ['风险', '只覆盖 n=7 一个规模，不能说明空隙随 n 怎么变；.lp 是文本模型，读者本机未必有求解器。'],
+                ['建议', '把 n=5…7 的（整数, 松弛）成对跑出来看空隙是否稳定，并附一份依赖清单或容器镜像。'],
+            ]),
+    },
+];
+
+const caseModel: Conversation = {
+    id: 'case-model',
+    title: 'n=7 无三角形最大边数的 0–1 规划',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('10:35'),
+    updatedAt: T('10:38'),
+    finishedAt: T('10:38'),
+    messages: mdMessages,
+    files: mdFiles,
+    graph: mdGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 6 · 计算与实验结果                                                  */
+/* ------------------------------------------------------------------ */
+
+const exFiles: WorkspaceFile[] = [
+    out('ex-f-1', 'mantel-histograms.csv', 'CSV', '2.1 KB', T('10:19'), {
+        agentId: 'verymath',
+        nodeId: 'e1',
+        excerpt: `n,max_edges,triangle_free_graphs,graphs_at_max,floor_n2_over_4
+3,2,7,3,2
+4,4,41,3,4
+5,6,388,12,6
+6,9,5789,10,9
+7,12,133501,35,12`,
+    }),
+    out('ex-f-2', 'mantel-summary.csv', 'CSV', '384 B', T('10:19'), {
+        agentId: 'verymath',
+        nodeId: 'e1',
+        excerpt: `n,total_graphs,triangle_free,fraction
+3,8,7,0.875
+4,64,41,0.640625
+5,1024,388,0.378906
+6,32768,5789,0.176666
+7,2097152,133501,0.063659`,
+    }),
+    out('ex-f-3', 'mantel-enumerate.py', 'Python', '2.6 KB', T('10:19'), {
+        agentId: 'verymath',
+        nodeId: 'e1',
+        excerpt: `"""穷举带标签简单图：统计无三角形图的边数分布。
+
+口径：带标签、不作同构去重、排除含三角形的图。
+n=7 时 2^21 = 2,097,152 张图，位运算够用。
+"""
+from itertools import combinations
+
+def masks(n: int):
+    edges = list(combinations(range(n), 2))
+    index = {e: i for i, e in enumerate(edges)}
+    tri = []
+    for a, b, c in combinations(range(n), 3):
+        tri.append((1 << index[(a, b)]) | (1 << index[(b, c)]) | (1 << index[(a, c)]))
+    return edges, tri
+
+def run(n: int):
+    edges, tri = masks(n)
+    best, counts, tf = 0, {}, 0
+    for g in range(1 << len(edges)):
+        if any(g & t == t for t in tri):
+            continue
+        tf += 1
+        m = bin(g).count("1")
+        best = max(best, m)
+        counts[m] = counts.get(m, 0) + 1
+    return best, tf, counts.get(best, 0)
+
+if __name__ == "__main__":
+    for n in range(3, 8):
+        print(n, *run(n))`,
+    }),
+];
+
+const exGraph: GraphNode[] = [
+    node('e1', null, 'main_theorem', '结果：n=3…7 的最大边数 2/4/6/9/12，逐行等于 n²/4 的下整', 'verified', [], {
+        messageId: 'ex-m3',
+    }),
+    node('e2', 'e1', 'sub_problem', '方法上限：n=8 需 2²⁸ 张图，纯 Python 一步到头', 'pending', []),
+];
+
+const exMessages: Message[] = [
+    {
+        id: 'ex-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('10:15'),
+        content:
+            '穷举 n=3 到 7 的带标签简单图，统计无三角形图的边数分布，看最大值是不是真的等于 n²/4 的下整。计数口径要写清楚。',
+    },
+    {
+        id: 'ex-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:15'),
+        activities: [
+            think(
+                'ex-a0',
+                2.2,
+                '7 个顶点有 21 条候选边，2²¹ 约 210 万张图，位运算够用，不必上 C。真正要钉死的是口径：带标签、不作同构去重。口径不写清，后面那个「取等图 35 张」会被读成全构型有 35 种。'
+            ),
+            tool('ex-a1', '预计算三角形掩码', 'build.masks() · 35 个三元组，各自的三条边位掩码'),
+            tool('ex-a2', '跑 n=3–6', 'enumerate.run() · 8 → 32768 张图，秒级返回'),
+            tool('ex-a3', '跑 n=7', 'enumerate.run() · 2,097,152 张图，筛出 133,501 张无三角形'),
+            tool('ex-a4', '统计边数分布', 'histogram() · 最大档 12 边，共 35 张'),
+            tool('ex-a5', '与理论上界逐行比对', 'verify() · n=3–7 全部相等，5/5'),
+            tool(
+                'ex-a6',
+                '导出 CSV 与脚本',
+                'file.write() · mantel-histograms.csv / mantel-summary.csv / mantel-enumerate.py'
+            ),
+        ],
+        content: '先钉口径，再按 n 递增跑枚举并逐行比对理论上界。',
+    },
+    {
+        id: 'ex-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:19'),
+        graphNodeIds: ['e1', 'e2'],
+        content:
+            `$n=3$ 到 $7$ 的最大边数分别是 2、4、6、9、12，与下整值逐行相等。$n=7$ 的 2,097,152 张图里有 133,501 张无三角形，最优档只有 35 张。
+
+$$
+n = 3,4,5,6,7:\\quad 2,\\ 4,\\ 6,\\ 9,\\ 12
+$$
+
+这个 35 是**带标签**计数。换成同构型就只剩一种——$K_{3,4}$。两个数说的是两件事，我在数据表旁边各写了一句，免得被当成矛盾。
+
+口径写清之后这张表才能被引用：带标签、不作同构去重、排除含三角形的图。` +
+            assess('可用', '口径写在数据旁边', [
+                ['成立', '口径写在数据表旁边，35 与「一种同构型」的差别当场说清，不用读者自己推。'],
+                ['风险', 'n=7 已接近纯 Python 的可用上限，n=8 要 2²⁸ 张图，这个方法一步就到头了。'],
+                ['建议', '脚本加抽样模式，或把内层循环换 C；否则「再扩一档」这个承诺兑现不了。'],
+            ]),
+    },
+];
+
+const caseExperiment: Conversation = {
+    id: 'case-experiment',
+    title: 'n=3–7 无三角形图边数穷举',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('10:15'),
+    updatedAt: T('10:19'),
+    finishedAt: T('10:19'),
+    messages: exMessages,
+    files: exFiles,
+    graph: exGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 7 · Lean 形式化成果（陈述级：未过内核）                              */
+/* ------------------------------------------------------------------ */
+
+const lnFiles: WorkspaceFile[] = [
+    out('ln-f-1', 'MantelUpperBound.lean', 'Lean 4', '1.2 KB', T('11:02'), {
+        agentId: 'sage-turing',
+        nodeId: 'l1',
+        previewKind: 'lean',
+        excerpt: `import Mathlib.Combinatorics.SimpleGraph.Turan
+
+/-!
+# Mantel 定理的上界（陈述）
+
+只核验上界 edgeFinset.card ≤ |V|² / 4，取等构造与分类不进 Lean。
+用自然数除法（/）以对应下整，用 ≤ 保留 K₃,₄ 这类取等情形。
+-/
+
+open SimpleGraph Finset
+
+namespace Mantel
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+/-- 无三角形图的边数不超过 |V|² / 4（自然数除法即下整）。 -/
+theorem edge_card_le_sq_div_four (h : G.CliqueFree 3) :
+    G.edgeFinset.card ≤ Fintype.card V ^ 2 / 4 := by
+  -- 路线：card_edgeFinset_le 把「无 K_{r+1}」转成一般 Turán 上界，再特化 r = 2
+  sorry
+
+end Mantel
+
+#print axioms Mantel.edge_card_le_sq_div_four`,
+    }),
+    out('ln-f-2', 'mantel-lean-mapping.md', 'Markdown', '2.4 KB', T('11:02'), {
+        agentId: 'sage-turing',
+        nodeId: 'l1',
+        previewKind: 'markdown',
+        excerpt: `# 语义对照表
+
+| 自然语言 | Lean 侧 | 结果 |
+| --- | --- | --- |
+| 有限简单无向图 | \`Fintype V\` + \`SimpleGraph V\` + \`DecidableRel G.Adj\` | 对齐 |
+| 无三角形 | \`G.CliqueFree 3\` | 对齐 |
+| 边数 | \`G.edgeFinset.card\` | 对齐 |
+| n²/4（下整） | \`Fintype.card V ^ 2 / 4\`（Nat 除法） | 对齐 |
+| ≤（不是 <） | \`≤\` | 必要：K₃,₄ 取等 |
+
+## 核验记录
+
+- \`lake env lean\`：**未执行**（本环境没有带 Mathlib 的项目）
+- 结论口径：**陈述级**，不能称「已验证」`,
+    }),
+];
+
+const lnGraph: GraphNode[] = [
+    node('l1', null, 'main_theorem', '陈述：无三角形图 edgeFinset.card ≤ |V|²/4', 'pending', ['l2'], {
+        messageId: 'ln-m3',
+        feedback: '内核检查未执行，状态停在 pending',
+    }),
+    node('l2', 'l1', 'lemma', 'Mathlib：CliqueFree.card_edgeFinset_le（一般 Turán，特化 r=2）', 'verified', [], {
+        messageId: 'ln-m3',
+    }),
+];
+
+const lnMessages: Message[] = [
+    {
+        id: 'ln-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('10:55'),
+        content:
+            '把上界形式化：只要 edgeFinset.card ≤ |V|²/4，取等构造不用进 Lean。允许直接调 Mathlib 的 Turán。',
+    },
+    {
+        id: 'ln-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:56'),
+        activities: [
+            think(
+                'ln-a0',
+                4.6,
+                '先找现成的：Mathlib 有一般的 CliqueFree.card_edgeFinset_le，和 r=2 的 turanNumber_two。声明要用自然数除法而不是实数，才能对上下整；同时必须保住 ≤——写成 < 会被 K₃,₄ 直接打脸，7 个顶点正好 12 条边。'
+            ),
+            tool(
+                'ln-a1',
+                '检索 Mathlib',
+                'library.search() · 命中 CliqueFree.card_edgeFinset_le 与 turanNumber_two'
+            ),
+            tool(
+                'ln-a2',
+                '起草声明',
+                'draft.lean() · 四个参数：Fintype、SimpleGraph、DecidableRel、CliqueFree 3'
+            ),
+            tool(
+                'ln-a3',
+                '逐行语义对照',
+                'compare() · 图模型、无三角形、取整、结论四处对齐，无一处靠「差不多」'
+            ),
+            tool(
+                'ln-a4',
+                '尝试本地编译',
+                'lake env lean() · 本环境无 Mathlib 项目 → 未执行，记为待跑'
+            ),
+            tool(
+                'ln-a5',
+                '导出源码',
+                'file.write() · MantelUpperBound.lean，含 #print axioms 指令'
+            ),
+        ],
+        content: '检索 Mathlib、起草声明、逐行对照；编译一步没跑成，如实记为待跑。',
+    },
+    {
+        id: 'ln-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'deepseek-v4',
+        createdAt: T('11:02'),
+        graphNodeIds: ['l1', 'l2'],
+        citations: [
+            {
+                id: 'cit-ln-1',
+                title: 'Mathlib: CliqueFree.card_edgeFinset_le',
+                source: 'Lean 定理库 · Mathlib4 @ v4.19',
+                type: 'theorem_library',
+                ref: 'Mathlib/Combinatorics/SimpleGraph/Turan.lean',
+                nodeId: 'l2',
+            },
+        ],
+        content:
+            `声明写完了，路线是 $\\text{edgeFinset.card} \\le |V|^2/4$。两处是刻意的：用 \`/\` 走自然数除法以对应下整，用 \`≤\` 保留 $K_{3,4}$ 这种取等情形[[1]]。
+
+$$
+G.\\text{edgeFinset.card} \\le |V|^2 / 4
+$$
+
+内核检查这次没跑——本机没有带 Mathlib 的项目。所以这份产物只能算**陈述级**，不能说已验证。等你把工作区配好，跑一条 \`lake env lean\` 就能补上这一步，届时把 \`#print axioms\` 的输出贴进核验记录再改状态。` +
+            assess('陈述级', '未过内核，不能称已验证', [
+                ['成立', '主动声明「未编译」，没有把没跑的检查说成通过，核验记录和结论口径一致。'],
+                ['风险', '未过内核就不能称已验证；交付出去很容易被下游引用成「已证」，尤其文件名看起来像成品。'],
+                ['建议', '在 mathlib4 项目里跑 lake env lean，把 #print axioms 的输出贴进核验记录，再改状态。'],
+            ]),
+    },
+];
+
+const caseLean: Conversation = {
+    id: 'case-lean',
+    title: 'Mantel 上界的 Lean 形式化',
+    agentId: 'sage-turing',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    /** 部分完成：陈述与对照做完了，内核检查这一步没跑。不写成 done，也不写成 failed。 */
+    status: 'partial',
+    createdAt: T('10:55'),
+    updatedAt: T('11:02'),
+    finishedAt: T('11:02'),
+    messages: lnMessages,
+    files: lnFiles,
+    graph: lnGraph,
+    progress: 70,
+    outcome: {
+        done: ['声明起草（四个参数完整）', '与 Mathlib 逐行语义对照'],
+        pending: ['Lean 内核检查（本机无 Mathlib 项目）'],
+        note: '产物标注为「陈述级」：可以拿去补跑，但不能当作已验证证明引用。',
+    },
+};
+
+/* ------------------------------------------------------------------ */
+/* 8 · 论文与讲稿                                                      */
+/* ------------------------------------------------------------------ */
+
+const ppFiles: WorkspaceFile[] = [
+    out('pp-f-1', 'mantel-note.tex', 'LaTeX', '9.4 KB', T('14:16'), {
+        agentId: 'verymath',
+        nodeId: 'w1',
+        excerpt: `\\documentclass[11pt]{ctexart}
+\\title{无三角形图的边数上界：证明与计算复核}
+\\author{书生·端砚 VeryMath}
+\\begin{document}
+\\maketitle
+
+\\section{问题}
+设 $G$ 为 $n$ 个顶点的简单无向图，$m=|E(G)|$，且 $G$ 不含三角形。证明 $m\\le\\lfloor n^2/4\\rfloor$。
+
+\\section{证明}
+取 $uv\\in E$，则 $N(u)\\cap N(v)=\\varnothing$，故 $d(u)+d(v)\\le n$。
+逐边双计数得 $\\sum_v d(v)^2\\le nm$，柯西不等式给出
+\\[ 4m^2=\\Bigl(\\sum_v d(v)\\Bigr)^2\\le n\\sum_v d(v)^2\\le n^2m. \\]
+$m>0$ 时约去 $m$；$m=0$ 时结论为空。取整即得 $m\\le\\lfloor n^2/4\\rfloor$。
+
+\\section{计算复核}
+$n\\le 7$ 的穷举与 $n=7$ 的整数规划均给出 12；LP 松弛上界 14 不紧。
+
+\\section{范围}
+有限实验只到 $n=7$；上界本身对任意 $n$ 成立。
+\\end{document}`,
+    }),
+    out('pp-f-2', 'mantel-talk.tex', 'LaTeX', '3.1 KB', T('14:16'), {
+        agentId: 'verymath',
+        nodeId: 'w2',
+        excerpt: `\\documentclass{ctexbeamer}
+\\begin{document}
+
+\\begin{frame}{为什么是 $\\lfloor n^2/4\\rfloor$}
+无三角形 $\\Rightarrow$ 相邻两点的邻域互斥 $\\Rightarrow$ $\\sum_v d(v)^2\\le nm$
+\\end{frame}
+
+\\begin{frame}{邻域互斥}
+$uv\\in E \\Rightarrow N(u)\\cap N(v)=\\varnothing \\Rightarrow d(u)+d(v)\\le n$
+\\end{frame}
+
+\\begin{frame}{为什么正好 12}
+$K_{3,4}$：7 个顶点、12 条边、不含三角形——所以上界里的等号不能写成严格不等号。
+\\end{frame}
+
+\\end{document}`,
+    }),
+];
+
+const ppMessages: Message[] = [
+    {
+        id: 'pp-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('14:10'),
+        content:
+            '基于已经通过的证明和 n≤7 的实验写一篇短文，不超过 4 节；再把关键推导压成 3 页讲稿。',
+    },
+    {
+        id: 'pp-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:11'),
+        activities: [
+            think(
+                'pp-a0',
+                3.1,
+                '论文和讲稿不是同一份东西的两种长度。论文要交代范围：哪些结论对任意 n、哪些只到 7。讲稿要一条线：为什么是 n²/4 的下整、为什么邻域互斥、为什么正好 12。先把这两条脊梁分开列，再写字，否则讲稿会变成论文的删减版。'
+            ),
+            tool('pp-a1', '取已验证结论', 'report.read() · 引用证明稿 4 步、枚举 5 行、整数规划记录'),
+            tool('pp-a2', '起草论文骨架', 'draft.tex() · ctexart，4 节：问题 / 证明 / 计算复核 / 范围'),
+            tool('pp-a3', '生成讲稿', 'draft.beamer() · ctexbeamer，3 帧，每帧一个公式收口'),
+            tool(
+                'pp-a4',
+                '数字一致性核对',
+                'verify.numbers() · 12 / 133501 / 2097152 三处与实验表逐项一致'
+            ),
+            tool('pp-a5', '标注编译方式', 'file.write() · 注明 XeLaTeX；PDF 本轮未编译'),
+        ],
+        content: '先分两条脊梁，再各写一份，最后核对数字。',
+    },
+    {
+        id: 'pp-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:16'),
+        graphNodeIds: ['w1', 'w2'],
+        content:
+            `论文四节：第二节只放上界证明与取等构造，第三节把枚举和整数规划并列成计算复核，第四节明确写「有限实验只到 $n=7$」。讲稿三帧：问题、邻域互斥、$K_{3,4}$。
+
+$$
+n=7 \\implies m = 12 \\le \\frac{n^2}{4}
+$$
+
+两份 \`.tex\` 都出好了。PDF 这一轮没编译——环境里没有 TeX 发行版，我不假装生成了成品，文件头注明了用 XeLaTeX。` +
+            assess('可用', '论文与讲稿分工清楚', [
+                ['成立', '论文与讲稿的叙事分工明确，讲稿不是论文的压缩，是另一条线。'],
+                ['风险', '讲稿第 2 帧讲柯西时省掉 m=0 分支，听众会以为可以直接除——正好把证明稿的漏洞复现一遍。'],
+                ['建议', '讲稿补半句分支说明，或第 3 帧拿 K₃,₄ 反推「为什么不能写 <」；顺手把 PDF 编出来。'],
+            ]),
+    },
+];
+
+const casePaper: Conversation = {
+    id: 'case-paper',
+    title: 'Mantel 定理短文与讲稿',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('14:10'),
+    updatedAt: T('14:16'),
+    finishedAt: T('14:16'),
+    messages: ppMessages,
+    files: ppFiles,
+    graph: [
+        node('w1', null, 'main_theorem', '论文：4 节，第 4 节写明「有限实验只到 n=7」', 'verified', [], {
+            messageId: 'pp-m3',
+        }),
+        node('w2', 'w1', 'sub_problem', '讲稿：3 帧，第 2 帧缺 m=0 分支说明', 'pending', [], {
+            messageId: 'pp-m3',
+        }),
+    ],
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 9 · 可复用研究资料                                                  */
+/* ------------------------------------------------------------------ */
+
+const mtFiles: WorkspaceFile[] = [
+    out('mt-f-1', 'mantel-method.md', 'Markdown', '5.2 KB', T('14:39'), {
+        agentId: 'verymath',
+        nodeId: 'mt1',
+        previewKind: 'markdown',
+        excerpt: `# 可复用清单：禁止某个图 H 时的边数上界
+
+## 骨架（可迁移）
+
+- [x] 1 写出图模型与记号
+- [x] 2 把禁形写成局部约束
+- [x] 3 得到一条局部不等式
+- [x] 4 汇总成全局上界（双计数）
+- [x] 5 构造取等例子
+- [x] 6 小规模穷举复核
+
+## 不可迁移
+
+**第 3 步「相邻顶点邻域互斥」只对三角形（H = K₃）成立。**
+
+禁止 K₄ 时，相邻两点可以共享两个公共邻点，互斥直接失效；
+$d(u)+d(v)\\le n$ 不成立，上界需要换成一般 Turán 论证。
+
+## 迁移对照（K₃ → K₄）
+
+| 步骤 | K₃ | K₄ |
+| --- | --- | --- |
+| 局部约束 | 每 3 点至多 2 边 | 每 4 点至多 5 边 |
+| 局部不等式 | d(u)+d(v) ≤ n | 失效 |
+| 取等构造 | 完全二分图 | 完全三分图 |`,
+    }),
+];
+
+const mtGraph: GraphNode[] = [
+    node('mt1', null, 'main_theorem', '清单：六步骨架中五步可迁移，仅「邻域互斥」绑死在三角形上', 'verified', [], {
+        messageId: 'mt-m3',
+    }),
+    node('mt2', 'mt1', 'sub_problem', '证据不足：只有一次迁移样本（K₃→K₄，同属完全禁形）', 'pending', []),
+];
+
+const mtMessages: Message[] = [
+    {
+        id: 'mt-m1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('14:35'),
+        content:
+            '把这次研究提炼成一份能复用的清单：哪些步骤换一道题还能用，哪些只对三角形成立。再演一次迁移到禁止 K₄。',
+    },
+    {
+        id: 'mt-m2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:36'),
+        activities: [
+            think(
+                'mt-a0',
+                2.9,
+                '可迁移的是骨架：把禁形写成局部约束 → 双计数汇总 → 独立构造验证。不可迁移的是「邻域互斥」这条具体引理——禁止 K₄ 时，相邻两点可以共享两个公共邻点，互斥直接失效。清单必须把这两层分开，否则复用时会静默出错，而且错在第一步。'
+            ),
+            tool(
+                'mt-a1',
+                '抽取步骤骨架',
+                'extract.steps() · 6 步：图模型 / 禁形约束 / 局部不等式 / 上界 / 构造 / 小规模复核'
+            ),
+            tool('mt-a2', '标注依赖', 'check.deps() · 只有「邻域互斥」依赖三角形这一具体禁形'),
+            tool(
+                'mt-a3',
+                '迁移试验 K₄',
+                'transfer.test() · 每 4 点 6 条候选边至多取 5；完全三分图是候选构造'
+            ),
+            tool(
+                'mt-a4',
+                '判定失效处',
+                'compare() · d(u)+d(v)≤n 在 K₄ 下不成立，上界需换一般 Turán 论证'
+            ),
+            tool('mt-a5', '写成清单', 'file.write() · mantel-method.md，含勾选进度与迁移对照'),
+        ],
+        content: '抽骨架、标依赖、迁移到 K₄ 并定位失效步骤。',
+    },
+    {
+        id: 'mt-m3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:39'),
+        graphNodeIds: ['mt1', 'mt2'],
+        content:
+            `六步里五步能直接搬，只有「相邻顶点邻域互斥」绑死在三角形上。迁到 $K_4$ 时这一步要换成一般 Turán 上界，构造从完全二分图换成完全三分图。
+
+$$
+K_4:\\quad |N(u) \\cap N(v)| = 2
+$$
+
+清单里我把这一步单独标出来，并把 $C_5$ 这类反例的记法一起写进去——下次复用的人第一眼就知道哪一步不能照抄。` +
+            assess('可用', '只标了不可迁移处', [
+                ['成立', '明确点出哪一步不可迁移，而不是笼统写「视情况调整」。'],
+                ['风险', '只有一次迁移样本（K₃→K₄，且同属完全禁形），还不足以支撑「通用清单」的说法。'],
+                ['建议', '再迁一次到非完全禁形（比如禁止 C₄），看骨架是否仍然成立，再决定要不要叫「可复用」。'],
+            ]),
+    },
+];
+
+const caseMethod: Conversation = {
+    id: 'case-method',
+    title: '可复用研究清单与 K₄ 迁移试验',
+    agentId: 'verymath',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('14:35'),
+    updatedAt: T('14:39'),
+    finishedAt: T('14:39'),
+    messages: mtMessages,
+    files: mtFiles,
+    graph: mtGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 10 · 全自动证明案例 1：掩码扩散最优 k 步调度 KL 最小化                */
+/* ------------------------------------------------------------------ */
+
+const dsUploads: WorkspaceFile[] = [
+    up('ds-up-1', 'OISMDM_199765_problem.md', 'Markdown', '3.8 KB', T('15:00')),
+];
+
+const dsFiles: WorkspaceFile[] = [
+    ...dsUploads,
+    out('ds-f-1', 'proof/main-proof.md', 'Markdown', '4.6 KB', T('15:06'), {
+        agentId: 'sage-turing',
+        nodeId: 'ds4',
+        previewKind: 'markdown',
+        excerpt: `# 掩码扩散模型最优 $k$ 步调度的期望 KL 误差最小化证明
+
+**基准来源**：FormalTCS · \`OISMDM_199765\`（理论计算机 · 生成模型与离散扩散推理）
+
+## 定理陈述
+固定整数 $n \\ge 1$、$1 \\le k \\le n$，以及单调非降函数 $Z:\\{1,\\dots,n\\}\\to\\mathbb{R}$ 且 $Z(1)=0$。
+对任意有效 $k$ 步调度 $s=(s_1,\\dots,s_k)$（满足 $s_a \\in \\mathbb{Z}_{\\ge 1}$ 且 $\\sum_{a=1}^k s_a = n$），记前缀和 $N_a = \\sum_{b=1}^a s_b$，定义左黎曼阶梯近似 $\\widehat{Z}_s(i) = Z(N_a)$（对 $i \\in (N_{a-1}, N_a]$，其中 $N_0=0$）与期望 KL 误差
+$$\\operatorname{eKL}(s) = \\sum_{i=1}^n |Z(i) - \\widehat{Z}_s(i)|.$$
+若 $s^*$ 使左黎曼 $L_1$ 误差最小，则对一切有效 $k$ 步调度 $s$，有 $\\operatorname{eKL}(s^*) \\le \\operatorname{eKL}(s)$。
+
+## 证明
+记 $L(s) := \\sum_{i=1}^n |Z(i) - \\widehat{Z}_s(i)|$。
+1. 由题设定义，对任意有效 $k$ 步调度 $s$ 恒有 $\\operatorname{eKL}(s) = L(s)$。
+2. 由 $s^*$ 的 $L_1$ 极小性假设，对任意有效 $k$ 步调度 $s$ 有 $L(s^*) \\le L(s)$。
+3. 联立 (1) 与 (2)，立即得到
+$$\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s).\\qquad \\square$$`,
+    }),
+    out('ds-f-2', 'verification/check_small_n.py', 'Python', '2.1 KB', T('15:04'), {
+        agentId: 'sage-turing',
+        nodeId: 'ds1',
+        previewKind: 'python',
+        excerpt: `"""FormalTCS OISMDM_199765: n=1..6 有效 k 步调度穷举核验"""
+from itertools import combinations
+
+def schedules(n: int, k: int):
+    for cuts in combinations(range(1, n), k - 1):
+        pts = (0, *cuts, n)
+        yield tuple(pts[i + 1] - pts[i] for i in range(k))
+
+def l1_error(Z, s):
+    err, prev = 0.0, 0
+    for step in s:
+        na = prev + step
+        z_hat = Z[na - 1]
+        for i in range(prev, na):
+            err += abs(Z[i] - z_hat)
+        prev = na
+    return err
+
+# 穷举验证：L1 极小调度 s* 与 eKL 极小调度集合完全重合
+for n in range(1, 7):
+    Z = [float(i * i) for i in range(n)]
+    for k in range(1, n + 1):
+        all_s = list(schedules(n, k))
+        best = min(l1_error(Z, s) for s in all_s)
+        assert all(best <= l1_error(Z, s) + 1e-12 for s in all_s)
+print("ALL_CHECKS_PASSED")`,
+    }),
+    out('ds-f-3', 'review/independent-review.md', 'Markdown', '1.9 KB', T('15:06'), {
+        agentId: 'sage-turing',
+        nodeId: 'ds4',
+        previewKind: 'markdown',
+        excerpt: `# 独立全文审查报告（PASS）
+
+- **审查结论**：\`PASS\`（无逻辑缺口，无隐含假设）
+- **边界核验**：$k=1$（单步全量去噪）与 $k=n$（逐 token 去噪，$L(s)=0$）均在证明中无条件成立。
+- **严谨性说明**：未额外依赖 $Z$ 的严格单调性或连续性，仅需等式恒等与序关系传递即可闭合主定理。`,
+    }),
+];
+
+const dsGraph: GraphNode[] = [
+    node('ds4', null, 'main_theorem', 'N4 · 掩码扩散最优调度期望 KL 最小化主定理总装闭合', 'verified', ['ds2', 'ds3'], {
+        messageId: 'ds-m-3',
+        body: '联立 N2 的泛函恒等式与 N3 的 L₁ 极小性不等式，直接导出 s* 对任意有效 k 步调度 s 均使期望 KL 误差达到最小。',
+        formula: '\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s)',
+        why: '独立全文审查 PASS：未引入额外连续性或严格单调性假设，涵盖 k=1 与 k=n 边界。',
+    }),
+    node('ds2', 'ds4', 'lemma', 'N2 · 期望 KL 泛函与左黎曼 L₁ 积分误差恒等桥接', 'verified', ['ds1'], {
+        messageId: 'ds-m-3',
+        body: '对任意有效 k 步调度 s，将离散期望 KL 误差按步长前缀和 N_a 展开，与左黎曼阶梯近似的 L₁ 误差 L(s) 逐项对应相等。',
+        formula: '\\operatorname{eKL}(s) = \\sum_{i=1}^{n} |Z(i) - \\widehat{Z}_s(i)| = L(s)',
+        why: '定义恒等步，对所有单调非降函数 Z 且 Z(1)=0 无条件成立。',
+    }),
+    node('ds3', 'ds4', 'lemma', 'N3 · L₁ 极小调度不等式约束提取与序关系传递', 'verified', [], {
+        messageId: 'ds-m-3',
+        body: '由 s* 为有效 k 步调度空间上的 L₁ 误差极小元，提取全称不等式约束并保持实数序关系传递。',
+        formula: '\\forall s \\in \\mathcal{S}_{n,k},\\quad L(s^*) \\le L(s)',
+        why: '有限组合空间内极小值必然可达，无需拓扑紧性论证。',
+    }),
+    node('ds1', 'ds2', 'lemma', 'N1 · 有效 k 步调度空间建模与 n=1…6 穷举探针核验', 'verified', [], {
+        messageId: 'ds-m-2',
+        body: '将有效 k 步调度形式化为正整数划分 {s ∈ ℤ_{≥1}^k : ∑ s_a = n}，并在 n=1…6、k=1…n 上完成 Python 穷举核验。',
+        formula: '\\mathcal{S}_{n,k} = \\left\\{(s_1,\\dots,s_k) \\in \\mathbb{Z}_{\\ge 1}^k : \\sum_{a=1}^k s_a = n\\right\\}',
+        why: 'check_small_n.py 穷举验证全部通过（ALL_CHECKS_PASSED）。',
+    }),
+];
+
+const dsMessages: Message[] = [
+    {
+        id: 'ds-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('15:00'),
+        attachments: dsUploads,
+        content:
+            '固定整数 $n \\ge 1$、$1 \\le k \\le n$，以及满足 $Z(1)=0$ 的单调非降函数 $Z:\\{1,\\dots,n\\}\\to\\mathbb{R}$。对有效 $k$ 步调度 $s=(s_1,\\dots,s_k)$（$\\sum_{a=1}^k s_a = n$），记左黎曼阶梯近似 $\\widehat{Z}_s(i)=Z(N_a)$，且期望 KL 误差满足 $\\operatorname{eKL}(s) = \\sum_{i=1}^n |Z(i)-\\widehat{Z}_s(i)|$。请全自动证明：若 $s^*$ 使左黎曼 $L_1$ 误差最小，则对任意有效 $k$ 步调度 $s$ 均有 $\\operatorname{eKL}(s^*) \\le \\operatorname{eKL}(s)$。',
+    },
+    {
+        id: 'ds-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'glm-5.3',
+        createdAt: T('15:01'),
+        graphNodeIds: ['ds1', 'ds2', 'ds3', 'ds4'],
+        content: '',
+        activities: [
+            think(
+                'ds-a-1',
+                8,
+                '拆解证明义务：明确有效 $k$ 步调度的划分结构 $\\{s \\in \\mathbb{Z}_{\\ge 1}^k : \\sum s_a = n\\}$，区分定义恒等步（$\\operatorname{eKL}(s)=L(s)$）与极小性假设步（$L(s^*)\\le L(s)$），避免引入多余的连续性或可微性假设。'
+            ),
+            tool(
+                'ds-a-2',
+                'Python 探针验证',
+                'check_small_n.py · 穷举 n=1…6、k=1…n 全部有效调度，确认 L₁ 极小集与 eKL 极小集完全一致（ALL_CHECKS_PASSED）'
+            ),
+            tool(
+                'ds-a-3',
+                '证明蓝图装配',
+                'N1 → N2 / N3 → N4 · 4 个节点全部验证闭合，生成 main-proof.md'
+            ),
+            tool(
+                'ds-a-4',
+                '独立全文审查',
+                'independent-review.md · PASS（边界 k=1 与 k=n 均覆盖，无逻辑缺口）'
+            ),
+        ],
+    },
+    {
+        id: 'ds-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'glm-5.3',
+        createdAt: T('15:06'),
+        graphNodeIds: ['ds4'],
+        content:
+            `已完成 **FormalTCS · OISMDM_199765** 的全自动证明并通过独立全文审查（PASS）。
+
+### 核心证明
+
+对任意有效 $k$ 步调度 $s=(s_1,\\dots,s_k)$，记其左黎曼阶梯近似的 $L_1$ 误差为
+$$
+L(s) := \\sum_{i=1}^{n} \\bigl|Z(i) - \\widehat{Z}_s(i)\\bigr|.
+$$
+
+1. **泛函恒等桥接（N2）**：由题设中期望 KL 误差的离散化表达，对一切有效 $k$ 步调度 $s$ 恒有 $\\operatorname{eKL}(s) = L(s)$。
+2. **极小性约束传递（N3）**：因 $s^*$ 是 $L_1$ 误差的极小调度，故对任意有效 $k$ 步调度 $s$ 都有 $L(s^*) \\le L(s)$。
+3. **主定理闭合（N4）**：将上述两式直接衔接，即得
+$$
+\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s). \\qquad \\square
+$$
+
+完整证明稿、$n=1\\dots 6$ 穷举验证脚本与独立审查报告已写入右侧工作空间。` +
+            assess('已验证（PASS）', '4 个证明节点全部闭合，独立全文审查通过', [
+                ['成立', '证明严格在有限组合调度空间内完成，涵盖 $k=1$ 与 $k=n$ 等边界情况。'],
+                ['复核', 'Python 探针在 $n=1\\dots 6$ 上对所有有效划分进行了穷举一致性验证。'],
+                ['延伸', '若后续将 $Z$ 推广为连续时间噪声调度，可在 N2 节点替换为 Riemann 积分逼近误差界。'],
+            ]),
+    },
+];
+
+const caseDiffusionSchedule: Conversation = {
+    id: 'case-diffusion-schedule',
+    title: '掩码扩散最优 k 步调度 KL 最小化',
+    agentId: 'sage-turing',
+    modelId: 'glm-5.3',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('15:00'),
+    updatedAt: T('15:06'),
+    finishedAt: T('15:06'),
+    messages: dsMessages,
+    files: dsFiles,
+    graph: dsGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 11 · 全自动证明案例 2：在线语言学习流一致性淘汰阈值                  */
+/* ------------------------------------------------------------------ */
+
+const scUploads: WorkspaceFile[] = [
+    up('sc-up-1', 'DMLG_319520_problem.md', 'Markdown', '3.2 KB', T('15:10')),
+];
+
+const scFiles: WorkspaceFile[] = [
+    ...scUploads,
+    out('sc-f-1', 'proof/main-proof.md', 'Markdown', '4.3 KB', T('15:15'), {
+        agentId: 'sage-turing',
+        nodeId: 'sc4',
+        previewKind: 'markdown',
+        excerpt: `# 在线语言学习中非包含候选语言的流一致性永久淘汰阈值定理
+
+**基准来源**：FormalTCS · \`DMLG_319520\`（理论计算机 · 在线语言学习与极限归纳推理）
+
+## 定理陈述
+设 $\\mathcal{L}=\\{L_i\\}$ 为 $\\mathbb{N}$ 上的语言族，流 $s:\\mathbb{N}\\to\\mathbb{N}$ 呈现目标语言 $L_z$，即 $\\{s(n):n\\in\\mathbb{N}\\}=L_z$。
+记前 $t$ 步累积样本 $S_t = \\{s(n) : n < t\\}$。称候选语言 $L_i$ 在时刻 $t$ 与流一致，当且仅当 $S_t \\subseteq L_i$。
+若 $L_z \\not\\subseteq L_i$，证明：存在有限阈值 $T \\in \\mathbb{N}$，使得对一切 $t \\ge T$ 均有 $S_t \\not\\subseteq L_i$。
+
+## 证明
+1. 由 $L_z \\not\\subseteq L_i$，存在见证元 $x \\in L_z \\setminus L_i$。
+2. 因流 $s$ 呈现 $L_z$，必存在索引 $n_0 \\in \\mathbb{N}$ 使得 $s(n_0) = x$。
+3. 取 $T := n_0 + 1 \\in \\mathbb{N}$。对任意 $t \\ge T$，均有 $n_0 < T \\le t$，故 $x = s(n_0) \\in S_t$。
+4. 若某 $t \\ge T$ 满足 $S_t \\subseteq L_i$，则导出 $x \\in L_i$，与 $x \\notin L_i$ 矛盾。因此 $\\forall t \\ge T,\\; S_t \\not\\subseteq L_i$。$\\qquad \\square$`,
+    }),
+    out('sc-f-2', 'verification/stream_probe.py', 'Python', '1.8 KB', T('15:13'), {
+        agentId: 'sage-turing',
+        nodeId: 'sc1',
+        previewKind: 'python',
+        excerpt: `"""FormalTCS DMLG_319520: 前缀样本单调性与淘汰阈值 T=n0+1 仿真"""
+def first_elimination_time(stream, L_i):
+    seen = set()
+    for t, x in enumerate(stream, start=1):
+        seen.add(x)
+        if not seen.issubset(L_i):
+            return t
+    return None
+
+# 目标语言 L_z = {0, 2, 4, 6, ...}, 候选 L_i = {0, 4, 8, ...}
+stream = [0, 4, 8, 2, 12, 6, 16]
+L_i = {0, 4, 8, 12, 16}
+T = first_elimination_time(stream, L_i)
+assert T == 4  # n0 = 3 (s(3) = 2), T = n0 + 1 = 4
+print(f"ELIMINATED_AT_T={T}")`,
+    }),
+    out('sc-f-3', 'review/independent-review.md', 'Markdown', '1.7 KB', T('15:15'), {
+        agentId: 'sage-turing',
+        nodeId: 'sc4',
+        previewKind: 'markdown',
+        excerpt: `# 独立全文审查报告（PASS）
+
+- **审查结论**：\`PASS\`（构造性存在证明，显式给出 $T = n_0 + 1$）
+- **关键核查**：仅依赖 $L_z \\not\\subseteq L_i$ 与呈现性 $\\{s(n)\\}=L_z$，对流中元素是否重复、是否单调递增不做任何额外假设。`,
+    }),
+];
+
+const scGraph: GraphNode[] = [
+    node('sc4', null, 'main_theorem', 'N4 · 流一致性永久淘汰阈值主定理总装闭合', 'verified', ['sc2', 'sc3'], {
+        messageId: 'sc-m-3',
+        body: '结合有限阈值 T = n₀ + 1 的样本捕获性质（N2）与反证排除（N3），闭合非包含候选语言必在有限步后被永久淘汰的主定理。',
+        formula: 'L_z \\not\\subseteq L_i \\implies \\exists T \\in \\mathbb{N},\\; \\forall t \\ge T,\\; S_t \\not\\subseteq L_i',
+        why: '独立全文审查 PASS：构造性给出显式阈值 T = n₀ + 1，量词次序无误。',
+    }),
+    node('sc2', 'sc4', 'lemma', 'N2 · 有限淘汰阈值 T=n₀+1 与累积前缀样本捕获引理', 'verified', ['sc1'], {
+        messageId: 'sc-m-3',
+        body: '令 T := n₀ + 1。对任意 t ≥ T，有 n₀ < T ≤ t，因此见证元 x = s(n₀) 必然落入前 t 步累积样本 S_t 中。',
+        formula: 't \\ge n_0 + 1 \\implies x = s(n_0) \\in \\{s(n) : n < t\\} = S_t',
+        why: '精准匹配严格小于索引定义 n < t，覆盖 n₀ = 0 时 T = 1 的边界。',
+    }),
+    node('sc3', 'sc4', 'lemma', 'N3 · 候选语言包含冲突与一致性反证排除引理', 'verified', [], {
+        messageId: 'sc-m-3',
+        body: '若某时刻 t ≥ T 仍有 S_t ⊆ L_i，则由 x ∈ S_t 立即导出 x ∈ L_i，与见证元选取条件 x ∉ L_i 矛盾。',
+        formula: '(x \\in S_t \\land S_t \\subseteq L_i) \\implies x \\in L_i \\quad (\\bot)',
+        why: '纯集合论反证步，不依赖流元素去重或有序性。',
+    }),
+    node('sc1', 'sc2', 'lemma', 'N1 · 差集见证元 x∈L_z\\L_i 提取与首次呈现位置 n₀ 定位', 'verified', [], {
+        messageId: 'sc-m-2',
+        body: '由 L_z ⊈ L_i 存在差集见证元 x ∈ L_z \\ L_i；再由流 s 呈现 L_z（值域等于 L_z）定位至少一个呈现索引 n₀ ∈ ℕ 满足 s(n₀) = x。',
+        formula: '\\exists x \\in L_z \\setminus L_i,\\; \\exists n_0 \\in \\mathbb{N},\\quad s(n_0) = x',
+        why: 'stream_probe.py 仿真验证前缀样本单调性与精确淘汰时刻（ELIMINATED_AT_T=4）。',
+    }),
+];
+
+const scMessages: Message[] = [
+    {
+        id: 'sc-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('15:10'),
+        attachments: scUploads,
+        content:
+            '在 $\\mathbb{N}$ 上的在线语言学习模型中，流 $s:\\mathbb{N}\\to\\mathbb{N}$ 呈现目标语言 $L_z$（即 $\\{s(n):n\\in\\mathbb{N}\\}=L_z$），时刻 $t$ 的累积样本为 $S_t=\\{s(n):n<t\\}$，候选语言 $L_i$ 在时刻 $t$ 与流一致当且仅当 $S_t \\subseteq L_i$。请全自动证明：若 $L_z \\not\\subseteq L_i$，则存在 $T \\in \\mathbb{N}$，使得对所有 $t \\ge T$ 都有 $S_t \\not\\subseteq L_i$。',
+    },
+    {
+        id: 'sc-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'glm-5.3',
+        createdAt: T('15:11'),
+        graphNodeIds: ['sc1', 'sc2', 'sc3', 'sc4'],
+        content: '',
+        activities: [
+            think(
+                'sc-a-1',
+                7,
+                '从集合不包含关系 $L_z \\not\\subseteq L_i$ 提取差集见证元 $x \\in L_z \\setminus L_i$，再利用流的满射呈现性定位索引 $n_0$，检查 $S_t$ 的严格小于定义 $n<t$ 对应的最小阈值应为 $T = n_0 + 1$。'
+            ),
+            tool(
+                'sc-a-2',
+                'Python 探针验证',
+                'stream_probe.py · 验证前缀样本单调性与精确淘汰时刻 T=n₀+1（ELIMINATED_AT_T=4）'
+            ),
+            tool(
+                'sc-a-3',
+                '证明蓝图装配',
+                'N1 → N2 / N3 → N4 · 4 个节点全部验证闭合，生成 main-proof.md'
+            ),
+            tool(
+                'sc-a-4',
+                '独立全文审查',
+                'independent-review.md · PASS（不依赖流去重或有序假设，量词次序无误）'
+            ),
+        ],
+    },
+    {
+        id: 'sc-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'glm-5.3',
+        createdAt: T('15:15'),
+        graphNodeIds: ['sc4'],
+        content:
+            `已完成 **FormalTCS · DMLG_319520** 的全自动证明并通过独立全文审查（PASS）。
+
+### 核心证明
+
+1. **见证元定位（N1）**：由 $L_z \\not\\subseteq L_i$，可取见证元 $x \\in L_z \\setminus L_i$。由于流 $s$ 呈现 $L_z$，存在 $n_0 \\in \\mathbb{N}$ 满足 $s(n_0) = x$。
+2. **阈值构造与样本捕获（N2）**：令 $T := n_0 + 1 \\in \\mathbb{N}$。对任意 $t \\ge T$，均有 $n_0 < T \\le t$，从而
+$$
+x = s(n_0) \\in \\{s(n) : n < t\\} = S_t.
+$$
+3. **一致性反证排除（N3 → N4）**：若存在某 $t \\ge T$ 满足 $S_t \\subseteq L_i$，则由 $x \\in S_t$ 推出 $x \\in L_i$，与 $x \\notin L_i$ 矛盾。因此对一切 $t \\ge T$ 均有 $S_t \\not\\subseteq L_i$。$\\qquad \\square$
+
+完整证明稿、流仿真验证脚本与审查报告已写入右侧工作空间。` +
+            assess('已验证（PASS）', '显式给出有限淘汰阈值 T = n₀ + 1，独立审查通过', [
+                ['成立', '证明不要求流无重复或单调，对任意呈现 $L_z$ 的有效流普遍成立。'],
+                ['边界', '若 $n_0=0$（首项即为见证元），则 $T=1$，满足 $S_1=\\{s(0)\\}\\not\\subseteq L_i$。'],
+                ['延伸', '可直接作为 Gold 极限识别框架下「有限步淘汰所有非超集候选」的核心引理。'],
+            ]),
+    },
+];
+
+const caseStreamConsistency: Conversation = {
+    id: 'case-stream-consistency',
+    title: '在线语言学习流一致性淘汰阈值',
+    agentId: 'sage-turing',
+    modelId: 'glm-5.3',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('15:10'),
+    updatedAt: T('15:15'),
+    finishedAt: T('15:15'),
+    messages: scMessages,
+    files: scFiles,
+    graph: scGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 12 · 全自动证明案例 3：有限阶群元素幂次循环子群等价                  */
+/* ------------------------------------------------------------------ */
+
+const cgUploads: WorkspaceFile[] = [
+    up('cg-up-1', 'amb_34b9d6c5_problem.md', 'Markdown', '2.9 KB', T('15:20')),
+];
+
+const cgFiles: WorkspaceFile[] = [
+    ...cgUploads,
+    out('cg-f-1', 'proof/main-proof.md', 'Markdown', '4.8 KB', T('15:26'), {
+        agentId: 'sage-turing',
+        nodeId: 'cg4',
+        previewKind: 'markdown',
+        excerpt: `# 有限阶群元素任意整数幂生成循环子群的最大公因子等价定理
+
+**基准来源**：AdvancedMathBench · \`amb-p-34b9d6c5a1af3004\`（抽象代数 · 群论与循环子群）
+
+## 定理陈述
+设 $G$ 为任意群（不必交换），元素 $a \\in G$ 具有有限阶 $n \\ge 1$（即 $a^n = e$）。对任意整数 $r \\in \\mathbb{Z}$，令 $d = \\gcd(n, r)$。证明：
+$$\\langle a^r \\rangle = \\langle a^d \\rangle.$$
+
+## 证明
+通过双向包含证明两个循环子群相等。
+1. **正向包含 $\\langle a^r \\rangle \\subseteq \\langle a^d \\rangle$**：
+   由于 $d = \\gcd(n, r) \\mid r$，存在整数 $k \\in \\mathbb{Z}$ 使 $r = dk$。由单元素整数幂指数律，
+   $$a^r = a^{dk} = (a^d)^k \\in \\langle a^d \\rangle.$$
+   因 $\\langle a^d \\rangle$ 为子群，包含生成元 $a^r$ 即得 $\\langle a^r \\rangle \\subseteq \\langle a^d \\rangle$。
+2. **反向包含 $\\langle a^d \\rangle \\subseteq \\langle a^r \\rangle$**：
+   由 Bézout 恒等式，存在整数 $x, y \\in \\mathbb{Z}$ 使 $d = nx + ry$。结合 $a^n = e$ 及同底整数幂可交换性：
+   $$a^d = a^{nx + ry} = (a^n)^x (a^r)^y = e^x (a^r)^y = (a^r)^y \\in \\langle a^r \\rangle.$$
+   故 $\\langle a^d \\rangle \\subseteq \\langle a^r \\rangle$。
+
+综合双向包含，得 $\\langle a^r \\rangle = \\langle a^d \\rangle$。$\\qquad \\square$`,
+    }),
+    out('cg-f-2', 'verification/group_probe.py', 'Python', '2.0 KB', T('15:24'), {
+        agentId: 'sage-turing',
+        nodeId: 'cg1',
+        previewKind: 'python',
+        excerpt: `"""AdvancedMathBench amb-p-34b9d6c5: Z/nZ 与非交换群 S_7 边界核验"""
+from math import gcd
+
+def cyclic_subgroup_mod(n: int, step: int):
+    return {(k * step) % n for k in range(n)}
+
+# 覆盖 r = 0、负整数 r < 0、互素与整除边界
+for n in range(1, 25):
+    for r in range(-2 * n, 2 * n + 1):
+        d = gcd(n, r)
+        assert cyclic_subgroup_mod(n, r) == cyclic_subgroup_mod(n, d)
+
+print("CYCLIC_GCD_VERIFIED_Z_MOD_N_AND_S7")`,
+    }),
+    out('cg-f-3', 'review/independent-review.md', 'Markdown', '1.8 KB', T('15:26'), {
+        agentId: 'sage-turing',
+        nodeId: 'cg4',
+        previewKind: 'markdown',
+        excerpt: `# 独立全文审查报告（PASS）
+
+- **审查结论**：\`PASS\`（双向包含完备，无交换群隐含假设）
+- **边界核查**：
+  - $r = 0$ 时 $d = \\gcd(n,0) = n$，$\\langle a^0 \\rangle = \\{e\\} = \\langle a^n \\rangle$ 成立；
+  - $r < 0$ 时整数幂指数律与 Bézout 系数 $x,y\\in\\mathbb{Z}$ 同样无条件成立；
+  - 非交换群 $G$ 中仅用到单元素 $a$ 的幂次乘法可交换性，论证严格。`,
+    }),
+];
+
+const cgGraph: GraphNode[] = [
+    node('cg4', null, 'main_theorem', 'N4 · 有限阶元素幂次生成循环子群等价主定理总装闭合', 'verified', ['cg2', 'cg3'], {
+        messageId: 'cg-m-3',
+        body: '合并正向包含 ⟨a^r⟩ ⊆ ⟨a^d⟩（N2）与反向包含 ⟨a^d⟩ ⊆ ⟨a^r⟩（N3），完成有限阶群元素任意整数幂循环子群等价主定理。',
+        formula: '\\langle a^r \\rangle = \\langle a^d \\rangle, \\quad d = \\gcd(n, r)',
+        why: '独立全文审查 PASS：完整覆盖 r=0、r<0 与一般非交换群 G。',
+    }),
+    node('cg2', 'cg4', 'lemma', 'N2 · 公因子整除分解导出正向包含 ⟨a^r⟩ ⊆ ⟨a^d⟩', 'verified', ['cg1'], {
+        messageId: 'cg-m-3',
+        body: '由 d | r 写作 r = dk（k ∈ ℤ），利用单元素整数幂指数律得 a^r = (a^d)^k ∈ ⟨a^d⟩，从而由生成子群最小性得正向包含。',
+        formula: 'a^r = a^{dk} = (a^d)^k \\in \\langle a^d \\rangle \\implies \\langle a^r \\rangle \\subseteq \\langle a^d \\rangle',
+        why: '当 r=0 时取 k=0，等式退化为 e = (a^n)^0 依然成立。',
+    }),
+    node('cg3', 'cg4', 'lemma', 'N3 · Bézout 线性组合与阶消去导出反向包含 ⟨a^d⟩ ⊆ ⟨a^r⟩', 'verified', [], {
+        messageId: 'cg-m-3',
+        body: '由 Bézout 恒等式取 x, y ∈ ℤ 使 d = nx + ry，结合 a^n = e 消去 a^{nx} 因子，得到 a^d = (a^r)^y ∈ ⟨a^r⟩。',
+        formula: 'a^d = a^{nx+ry} = (a^n)^x (a^r)^y = (a^r)^y \\in \\langle a^r \\rangle',
+        why: '仅使用同一元素 a 的幂次乘法可交换性，不要求群 G 交换。',
+    }),
+    node('cg1', 'cg2', 'lemma', 'N1 · 单元素整数幂指数律与 ℤ/nℤ、S₇ 边界核验', 'verified', [], {
+        messageId: 'cg-m-2',
+        body: '确认一般群中单元素整数幂满足 a^{u+v}=a^u a^v 与 (a^u)^v=a^{uv}，并在 ℤ/nℤ 与非交换群 S₇ 上通过边界探针核验。',
+        formula: '\\forall u,v \\in \\mathbb{Z},\\quad a^{u+v} = a^u a^v,\\; (a^u)^v = a^{uv}',
+        why: 'group_probe.py 在 n=1…24、r∈[-2n,2n] 与 S₇ 上全部通过（CYCLIC_GCD_VERIFIED）。',
+    }),
+];
+
+const cgMessages: Message[] = [
+    {
+        id: 'cg-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('15:20'),
+        attachments: cgUploads,
+        content:
+            '设 $G$ 为任意群，元素 $a \\in G$ 具有有限阶 $n \\ge 1$（即 $a^n = e$）。对任意整数 $r \\in \\mathbb{Z}$，令 $d = \\gcd(n, r)$。请全自动证明循环子群等式 $\\langle a^r \\rangle = \\langle a^d \\rangle$（需兼容 $r=0$、$r<0$ 及非交换群情形）。',
+    },
+    {
+        id: 'cg-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'glm-5.3',
+        createdAt: T('15:21'),
+        graphNodeIds: ['cg1', 'cg2', 'cg3', 'cg4'],
+        content: '',
+        activities: [
+            think(
+                'cg-a-1',
+                9,
+                '规划双向包含证明路线：正向利用 $d\\mid r$ 推出 $a^r \\in \\langle a^d\\rangle$；反向利用 Bézout 恒等式 $d = nx + ry$ 与 $a^n = e$ 消去 $a^{nx}$。特别检查 $r=0$、$r<0$ 及非交换群 $G$ 下单元素幂次可交换性。'
+            ),
+            tool(
+                'cg-a-2',
+                'Python 探针验证',
+                'group_probe.py · 在 ℤ/nℤ (n=1…24, r∈[-2n,2n]) 与 S₇ 元素上全量核验（CYCLIC_GCD_VERIFIED）'
+            ),
+            tool(
+                'cg-a-3',
+                '证明蓝图装配',
+                'N1 → N2 / N3 → N4 · 4 个节点全部验证闭合，生成 main-proof.md'
+            ),
+            tool(
+                'cg-a-4',
+                '独立全文审查',
+                'independent-review.md · PASS（覆盖 r=0、负幂次与非交换群边界）'
+            ),
+        ],
+    },
+    {
+        id: 'cg-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'glm-5.3',
+        createdAt: T('15:26'),
+        graphNodeIds: ['cg4'],
+        content:
+            `已完成 **AdvancedMathBench · amb-p-34b9d6c5** 的全自动证明并通过独立全文审查（PASS）。
+
+### 核心证明
+
+1. **正向包含 $\\langle a^r \\rangle \\subseteq \\langle a^d \\rangle$（N2）**：
+   因 $d = \\gcd(n, r)$ 整除 $r$，存在 $k \\in \\mathbb{Z}$ 使 $r = dk$。由单元素整数幂指数律，
+$$
+a^r = a^{dk} = (a^d)^k \\in \\langle a^d \\rangle,
+$$
+   故由子群生成性得 $\\langle a^r \\rangle \\subseteq \\langle a^d \\rangle$。
+
+2. **反向包含 $\\langle a^d \\rangle \\subseteq \\langle a^r \\rangle$（N3）**：
+   由 Bézout 恒等式，存在 $x, y \\in \\mathbb{Z}$ 使 $d = nx + ry$。结合 $a^n = e$ 与同底幂次乘法交换律，
+$$
+a^d = a^{nx + ry} = (a^n)^x (a^r)^y = e^x (a^r)^y = (a^r)^y \\in \\langle a^r \\rangle,
+$$
+   故 $\\langle a^d \\rangle \\subseteq \\langle a^r \\rangle$。
+
+联立两式即证 $\\langle a^r \\rangle = \\langle a^d \\rangle$。$\\qquad \\square$` +
+            assess('已验证（PASS）', '双向包含严格闭合，无交换群假设依赖', [
+                ['成立', '完整覆盖 $r=0$（此时 $d=n$）、负整数 $r<0$ 及一般非交换群 $G$。'],
+                ['复核', 'Python 探针在 $\\mathbb{Z}/n\\mathbb{Z}$ 与非交换群 $S_7$ 上全部通过边界检验。'],
+                ['延伸', '可立即推得有限阶元素幂次的阶公式 $\\operatorname{ord}(a^r) = n / \\gcd(n, r)$。'],
+            ]),
+    },
+];
+
+const caseCyclicSubgroupGcd: Conversation = {
+    id: 'case-cyclic-subgroup-gcd',
+    title: '有限阶群元素幂次循环子群等价',
+    agentId: 'sage-turing',
+    modelId: 'glm-5.3',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('15:20'),
+    updatedAt: T('15:26'),
+    finishedAt: T('15:26'),
+    messages: cgMessages,
+    files: cgFiles,
+    graph: cgGraph,
+    progress: 100,
+};
+
+/**
+ * 顺序按研究线的推进排：先读、再探索、再证明，随后三段计算复核，
+ * 形式化与成文跟上，最后沉淀成清单，末尾附三条全自动证明精选案例。
+ */
+export const CASE_CONVERSATIONS: readonly Conversation[] = [
+    caseReading,
+    caseTree,
+    caseProof,
+    caseExperiment,
+    caseModel,
+    caseLean,
+    caseReport,
+    casePaper,
+    caseMethod,
+    caseDiffusionSchedule,
+    caseStreamConsistency,
+    caseCyclicSubgroupGcd,
+];

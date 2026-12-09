@@ -1,0 +1,22 @@
+.row {
+    display: flex;
+    gap: 16px;
+}
+
+.box {
+    width: 240px;
+    height: 200px;
+    padding: 8px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+}
+
+.wide p {
+    white-space: nowrap;
+}
+
+.long {
+    width: max-content;
+}

@@ -1,0 +1,40 @@
+{
+    "name": "@inkstone/ui",
+    "version": "0.0.0",
+    "private": true,
+    "description": "端砚 Renderer 共享 UI primitive 库，基于 antd，由宿主应用提供 React 与 antd 单例",
+    "type": "module",
+    "//exports": "源码直出：宿主 Vite/Rollup 直接编译 TS 源，未引用的组件连同其 CSS 一起被 treeshake。",
+    "exports": {
+        ".": {
+            "types": "./src/index.ts",
+            "default": "./src/index.ts"
+        },
+        "./typography.module.css": "./src/shared/typography.module.css",
+        "./sidebar-appearance.module.css": "./src/composite/sidebar/sidebar-appearance.module.css",
+        "./presentation.module.css": "./src/composite/presentation/presentation.module.css",
+        "./scrollbar.css": "./src/theme/styles/scrollbar.css",
+        "./tokens.css": "./src/theme/generated/tokens.css",
+        "./base.css": "./src/theme/styles/base.css",
+        "./tokens.json": "./src/theme/generated/tokens.generated.json"
+    },
+    "//sideEffects": "JS 侧全部可摇；只有 CSS 带副作用，必须声明，否则未引用组件的样式会被误删。",
+    "sideEffects": [
+        "*.css"
+    ],
+    "//files": "pack 白名单。不加则包目录下任何临时文件都会进包；引入 dist 后把 \"dist\" 一并列入。",
+    "files": [
+        "src"
+    ],
+    "peerDependencies": {
+        "antd": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:"
+    },
+    "dependencies": {
+        "@base-ui/react": "catalog:",
+        "@inkstone/icons": "workspace:*",
+        "clsx": "catalog:",
+        "dayjs": "catalog:"
+    }
+}

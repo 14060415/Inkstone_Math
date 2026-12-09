@@ -1,0 +1,97 @@
+/*
+ * Callout：带底色的提示框。语气配色、图标位和正文也给 Banner 用（banner.module.css 里 composes）。
+ * 设计稿圆角 12px 绑定 --radius-lg，代码 --radius-lg 为 8px，按值取 --radius-xl。
+ */
+.root {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+
+.text {
+    composes: foregroundMedium from '../presentation/presentation.module.css';
+    line-height: 24px;
+}
+
+/* 边框色设计稿为 Figma state 的 subtle 变量；代码无对应 token，用 color-mix 近似。 */
+.info {
+    background: var(--status-info-surface);
+    border-color: color-mix(
+        in srgb,
+        var(--status-info-border) 18%,
+        var(--status-info-surface)
+    );
+}
+
+.success {
+    background: var(--status-success-surface);
+    border-color: color-mix(
+        in srgb,
+        var(--status-success-border) 18%,
+        var(--status-success-surface)
+    );
+}
+
+.warning {
+    background: var(--status-warning-surface);
+    border-color: color-mix(
+        in srgb,
+        var(--status-warning-border) 18%,
+        var(--status-warning-surface)
+    );
+}
+
+.error {
+    background: var(--error-surface);
+    border-color: color-mix(
+        in srgb,
+        var(--error-border) 18%,
+        var(--error-surface)
+    );
+}
+
+/* 16×24 的图标位，和第一行文字对齐。 */
+.iconSlot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 24px;
+}
+
+.info .iconSlot {
+    color: var(--status-info-foreground);
+}
+
+.success .iconSlot {
+    color: var(--status-success-foreground);
+}
+
+.warning .iconSlot {
+    color: var(--status-warning-foreground);
+}
+
+.error .iconSlot {
+    color: var(--error);
+}
+
+.content {
+    min-width: 0;
+    flex: 1;
+}
+
+.title {
+    font-weight: var(--font-weight-medium);
+}
+
+/* 正文（段落或列表）和标题左对齐；全局样式去掉了列表符号，列表不再缩进。 */
+.content p,
+.content ul {
+    margin: 0;
+    padding: 0;
+}

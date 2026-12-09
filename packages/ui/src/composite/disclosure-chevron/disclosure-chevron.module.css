@@ -1,0 +1,18 @@
+.root {
+    flex: none;
+    transition: transform 0.14s ease;
+}
+
+.down {
+    transform: rotate(180deg);
+}
+
+.right {
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root {
+        transition: none;
+    }
+}

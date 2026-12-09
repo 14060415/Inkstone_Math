@@ -1,0 +1,15 @@
+/* Radio 未选中时悬停边框：antd 默认取 --primary 深墨，这里改为同色相深一级的 --border-strong；
+   已选中 / 禁用不变。类名经 ui-providers 的 radio 语义槽挂上。 */
+.root:hover:not(:has(input:disabled, input:checked)) .icon {
+    border-color: var(--border-strong);
+}
+
+/* 按钮样式单选（optionType="button"）：选中项 antd 用 --primary 深墨描边与分隔线，改为常规 --border；
+   选中仍由深墨文字与选中底区分。圆点样式的 .root 没有边框，这两条对它无效。 */
+.root.root:has(input:checked),
+.root.root:has(input:checked):hover {
+    border-color: var(--border);
+}
+.root.root:has(input:checked)::before {
+    background: var(--border);
+}

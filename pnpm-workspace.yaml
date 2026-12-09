@@ -1,0 +1,11 @@
+packages:
+  - 'packages/*'
+
+catalog:
+  '@base-ui/react': ^1.8.0
+  antd: ^6.6.5
+  clsx: ^2.1.1
+  dayjs: ^1.11.11
+  lucide-react: ^1.48.0
+  react: ^19.0.0
+  react-dom: ^19.0.0

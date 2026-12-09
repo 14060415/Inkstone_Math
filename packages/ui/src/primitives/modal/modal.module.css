@@ -1,0 +1,48 @@
+/*
+ * Electron 的窗口拖拽区不看层叠顺序：页头这类 drag 区域会穿过盖在上面的弹窗吃掉点击
+ * （例如插件页页头上方的设置弹窗关闭按钮点不动）。弹窗面板整块显式退出拖拽；遮罩不退出，
+ * 标题栏在弹窗打开时仍能拖动窗口。
+ */
+.container {
+    app-region: no-drag;
+    -webkit-app-region: no-drag;
+}
+
+.body {
+    font-size: var(--font-size-md);
+}
+
+/* bare / panel 外观的自绘页头（ModalHeader）：与 sectioned 页头同高，不画分隔线。 */
+.header {
+    min-height: 64px;
+    flex: none;
+    padding: 0 var(--spacing-16) 0 var(--spacing-24);
+}
+
+/*
+ * 底栏与正文之间只留白，不画分隔线；没有提示时按钮靠右，有提示时提示占满左侧。
+ * 窄窗口放不下时按钮换到提示下方，仍然靠右。
+ */
+.footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-12) var(--spacing-16);
+    margin-top: var(--spacing-32);
+}
+
+/* 提示可用宽度少于 160px（约 12 个字）时才把按钮换到下一行。 */
+.hint {
+    composes: body from '../../shared/typography.module.css';
+    min-width: 0;
+    flex: 1 1 160px;
+    color: var(--muted-foreground);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+}

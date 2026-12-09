@@ -1,0 +1,1006 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, UIProviders } from '@inkstone/ui';
+import { PanelRightIcon } from '@inkstone/icons';
+import { CASE_CONVERSATIONS } from './data/cases';
+import { DEFAULT_MODEL_BY_AGENT } from './data/catalog';
+import { SEED_CONVERSATIONS } from './data/seed';
+import type {
+    AgentId,
+    Checkpoint,
+    Citation,
+    Conversation,
+    GraphNode,
+    Message,
+    WorkspaceFile,
+} from './data/types';
+import { Home } from './components/Home';
+import { ChatView } from './components/ChatView';
+import { ConversationHistory } from './components/ConversationHistory';
+import { Sidebar } from './components/Sidebar';
+import { Workspace, type WorkspaceTab } from './components/Workspace';
+import { loadPlan, savePlan, type PlanId } from './data/plan';
+import { usePanelLayout, LAYOUT_BREAKPOINTS } from './lib/panel-layout';
+import styles from './App.module.css';
+
+/* v4：种子里新增九个产物类型的样例会话（12-04），旧存档不会自动带上，直接换种子。 */
+const STORAGE_KEY = 'inkstone-math-prototype-v4';
+
+interface Persisted {
+    readonly conversations: readonly Conversation[];
+    readonly activeId: string | null;
+}
+
+function loadPersisted(): Persisted {
+    let conversations: readonly Conversation[] = SEED_CONVERSATIONS;
+    let activeId: string | null = null;
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw) as Persisted;
+            if (Array.isArray(parsed.conversations) && parsed.conversations.length) {
+                conversations = parsed.conversations.map(item => {
+                    const nextTitle = item.title
+                        .replace(/的\s*Lean 形式化/gu, '的形式化验证')
+                        .replace(/Lean 形式化/gu, '形式化验证');
+                    return nextTitle === item.title ? item : { ...item, title: nextTitle };
+                });
+                activeId = parsed.activeId;
+            }
+        }
+    } catch {
+        /* 原型数据损坏时回落到种子数据 */
+    }
+    // 深链优先：?c=c2 直接落到某条会话、?c=new 回到首页，方便逐个状态评审。
+    const requested = new URLSearchParams(window.location.search).get('c');
+    if (requested) activeId = requested === 'new' ? null : requested;
+    return { conversations, activeId };
+}
+
+let sequence = 0;
+const uid = (prefix: string): string => {
+    sequence += 1;
+    return `${prefix}-${Date.now().toString(36)}-${sequence}`;
+};
+
+const now = (): string => new Date().toISOString();
+
+function titleFrom(text: string): string {
+    const clean = text.replace(/\s+/g, ' ').trim();
+    return clean.length > 26 ? `${clean.slice(0, 26)}…` : clean || '新的研究对话';
+}
+
+/* ------------------------------------------------------------------ */
+/* Mock 运行脚本：覆盖 PRD §6.4 的排队 → 运行 → 等待确认 → 完成      */
+/* ------------------------------------------------------------------ */
+
+interface RunScript {
+    readonly intro: readonly string[];
+    readonly nodes: readonly Omit<GraphNode, 'parentId' | 'messageId'>[];
+    readonly file: Omit<WorkspaceFile, 'id' | 'createdAt'>;
+    readonly citations: readonly Citation[];
+    readonly checkpoint?: Omit<Checkpoint, 'id'>;
+}
+
+const RUN_SCRIPTS: Record<AgentId, RunScript> = {
+    verymath: {
+        intro: [
+            '### Frame：先固定问题与可验证目标\n\n收到。我按 Frame → Work → Verify 拆解这个问题：\n\n1. 检索与本题最接近的已有结论，确认哪些陈述可以直接复用；\n2. 把主命题拆成若干条可独立验证的引理；\n3. 为每条引理建立依赖边，失败的尝试同样入图。',
+            '\n\n### Work：正在整理引理\n\n已完成 3 次文献检索与 1 次符号计算复核，中间结论会逐个出现在右侧「研究图谱」。',
+            '\n\n### Verify：本轮小结\n\n- 新增 1 条引理、1 个失败尝试记录；\n- 产出 `research-note.md`，并把 2 条外部结论沉淀到「引用文件」。\n\n需要我把其中哪条引理先形式化为 Lean 陈述？',
+        ],
+        nodes: [
+            {
+                id: 'n-new-1',
+                type: 'lemma',
+                summary: '引理（新增）：把主命题化归为可逐项估计的计数不等式',
+                status: 'pending',
+                deps: [],
+            },
+            {
+                id: 'n-new-2',
+                type: 'failed_attempt',
+                summary: '失败尝试：直接借用已有的强常数（与本问题的参数区间不匹配）',
+                status: 'failed',
+                deps: ['n-new-1'],
+            },
+        ],
+        file: {
+            category: 'output',
+            name: 'research-note.md',
+            format: 'Markdown',
+            size: '8 KB',
+            source: 'agent',
+            agentId: 'verymath',
+            nodeId: 'n-new-1',
+        },
+        citations: [
+            {
+                id: 'cit-new-1',
+                title: '本次会话新增引理的证明草图',
+                source: '共享引理库 · 待验证',
+                type: 'lemma',
+                ref: 'lemma-library.json#L48',
+                nodeId: 'n-new-1',
+            },
+            {
+                id: 'cit-new-2',
+                title: 'Mathlib: Analysis.Convex.SpecificFunctions',
+                source: 'Lean 定理库 · Mathlib4 @ v4.19',
+                type: 'theorem_library',
+                ref: 'Mathlib/Analysis/Convex/SpecificFunctions.lean',
+            },
+        ],
+    },
+    'co-forest': {
+        intro: [
+            '### 第 1 轮递归拆解\n\n把主命题拆成「存在性引理」与「凸性引理」两支，各自递归求解；失败的分支保留原因，方便下一轮换方向。',
+            '\n\n### 第 2 轮\n\n已新增 2 个引理节点，其中 1 个分支判为失败（原因：缺少凸性论证）。',
+            '\n\n### 本轮小结\n\n当前 3 个节点已验证、1 个待确认。你可以在右侧节点摘要上注入判断，决定下一轮走向。',
+        ],
+        nodes: [
+            {
+                id: 'k-new-1',
+                type: 'lemma',
+                summary: '引理（新增）：把目标不等式化归为两点 T-变换上的局部比较',
+                status: 'verified',
+                deps: [],
+            },
+            {
+                id: 'k-new-2',
+                type: 'sub_problem',
+                summary: '子问题（新增）：无限维情形是否需要紧性补充',
+                status: 'waiting_confirm',
+                deps: ['k-new-1'],
+            },
+        ],
+        file: {
+            category: 'output',
+            name: 'karamata-tree.json',
+            format: 'JSON',
+            size: '12 KB',
+            source: 'agent',
+            agentId: 'co-forest',
+            nodeId: 'k-new-1',
+        },
+        citations: [],
+    },
+    'sage-turing': {
+        intro: [
+            '### 定理形式化\n\n先检索 Mathlib 中可复用的定义，再生成 Lean 陈述；陈述通过编译检查后进入语义审查检查点。',
+            '\n\n### 定义补齐\n\n已定位相关定义，正在把自然语言命题逐句映射为 `Finset` 上的谓词，并核对量词依赖。',
+            '\n\n陈述已通过编译检查，现挂起等待你在检查点卡片上签字确认。',
+        ],
+        nodes: [
+            {
+                id: 'q-new-1',
+                type: 'main_theorem',
+                summary: '主定理（新增）：陈述已生成，等待语义审查签字',
+                status: 'waiting_confirm',
+                deps: [],
+            },
+        ],
+        file: {
+            category: 'output',
+            name: 'Statement.lean',
+            format: 'Lean 4',
+            size: '3.4 KB',
+            source: 'agent',
+            agentId: 'sage-turing',
+            nodeId: 'q-new-1',
+        },
+        citations: [
+            {
+                id: 'cit-new-3',
+                title: 'Mathlib: Data.Finset.Basic',
+                source: 'Lean 定理库 · Mathlib4 @ v4.19',
+                type: 'theorem_library',
+                ref: 'Mathlib/Data/Finset/Basic.lean',
+            },
+        ],
+        checkpoint: {
+            proposition: '设 $f$ 在区间 $I$ 上连续且严格单调，则 $f$ 在 $I$ 上存在反函数。',
+            leanStatement: `theorem exists_inverse_of_strictMono {f : ℝ → ℝ} {I : Set ℝ}
+    (hcont : ContinuousOn f I) (hmono : StrictMonoOn f I) :
+    ∃ g : ℝ → ℝ, ∀ x ∈ f '' I, g (f x) = x`,
+            items: [
+                {
+                    id: 'ck-new-1',
+                    label: '研究对象',
+                    detail: '区间上的实函数 ↔ ℝ → ℝ 上的 Set ℝ 限制',
+                    state: 'ok',
+                },
+                {
+                    id: 'ck-new-2',
+                    label: '假设',
+                    detail: '连续 + 严格单调 ↔ ContinuousOn 与 StrictMonoOn 同时成立',
+                    state: 'ok',
+                },
+                {
+                    id: 'ck-new-3',
+                    label: '量词依赖',
+                    detail: '反函数只在像集 f \'\' I 上逐点成立，未声明全局反函数',
+                    state: 'review',
+                },
+            ],
+            signed: false,
+        },
+    },
+};
+
+export default function App(): React.JSX.Element {
+    const initial = useMemo(loadPersisted, []);
+    const [conversations, setConversations] = useState<readonly Conversation[]>(initial.conversations);
+    const [activeId, setActiveId] = useState<string | null>(initial.activeId);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [workspaceOpen, setWorkspaceOpen] = useState(true);
+    const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('graph');
+    const [previewFile, setPreviewFile] = useState<WorkspaceFile | null>(null);
+    const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+    const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
+    const [highlightedCitationId, setHighlightedCitationId] = useState<string | null>(null);
+    const [homeSetup, setHomeSetup] = useState<{ agentId: AgentId; modelId: string; mode: 'quick' | 'deep' }>({
+        agentId: 'verymath',
+        modelId: 'default',
+        mode: 'deep',
+    });
+    // 首页方案只影响入口形态与侧栏表达，不改会话数据；选择结果记在本地原型里。
+    const [plan, setPlan] = useState<PlanId>(loadPlan);
+    // 「全部对话」是主区里的一整页，不是路由：原型用一层布尔状态切换视图，
+    // 保持侧栏与面板宽度不变，返回时原地回到原来的会话。`?view=history` 可直接落到这一页。
+    const [historyOpen, setHistoryOpen] = useState(
+        () => new URLSearchParams(window.location.search).get('view') === 'history'
+    );
+    const timers = useRef<number[]>([]);
+
+    // 两侧面板宽度：拖拽手柄 + 视口夹紧 + localStorage 记忆宽度。
+    const panelLayout = usePanelLayout({ sidebarCollapsed, workspaceOpen });
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = 'light';
+    }, []);
+
+    useEffect(() => {
+        setPreviewFile(null);
+    }, [activeId]);
+
+    const handlePreviewFile = useCallback((file: WorkspaceFile) => {
+        setWorkspaceTab('output');
+        setWorkspaceOpen(true);
+        setPreviewFile(file);
+    }, []);
+
+    useEffect(() => {
+        const payload: Persisted = { conversations, activeId };
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+            /* 隐私模式下忽略写入失败 */
+        }
+    }, [conversations, activeId]);
+
+    useEffect(() => {
+        const onResize = (): void => {
+            const width = window.innerWidth;
+            setWorkspaceOpen(width >= LAYOUT_BREAKPOINTS.workspaceHide);
+            setSidebarCollapsed(width < LAYOUT_BREAKPOINTS.sidebarCollapse);
+        };
+        onResize();
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+
+    useEffect(() => () => timers.current.forEach(id => window.clearTimeout(id)), []);
+
+    const active = conversations.find(item => item.id === activeId) ?? null;
+
+    const patch = useCallback((id: string, updater: (conversation: Conversation) => Conversation) => {
+        setConversations(list => list.map(item => (item.id === id ? updater(item) : item)));
+    }, []);
+
+    const schedule = useCallback((fn: () => void, delay: number) => {
+        const id = window.setTimeout(fn, delay);
+        timers.current.push(id);
+    }, []);
+
+    const stopTimers = useCallback(() => {
+        timers.current.forEach(id => window.clearTimeout(id));
+        timers.current = [];
+    }, []);
+
+    /* -------------------------- 运行模拟 -------------------------- */
+
+    const runAgent = useCallback(
+        (conversationId: string, agentId: AgentId, modelId: string) => {
+            const script = RUN_SCRIPTS[agentId];
+            const messageId = uid('m');
+            const reasoningId = uid('m');
+
+            const appendNodes = (current: Conversation): GraphNode[] => {
+                const rootId = current.graph[0]?.id ?? null;
+                return script.nodes.map(node => ({
+                    ...node,
+                    parentId: rootId,
+                    messageId,
+                }));
+            };
+
+            schedule(() => {
+                patch(conversationId, current => ({
+                    ...current,
+                    status: 'active',
+                    progress: 14,
+                    runStartedAt: now(),
+                    updatedAt: now(),
+                    /* 真正开跑时把排队与上一轮的收尾信息清掉，避免两种状态同时挂在一张卡上。 */
+                    queue: undefined,
+                    failure: undefined,
+                    outcome: undefined,
+                    messages: [
+                        ...current.messages,
+                        {
+                            id: reasoningId,
+                            role: 'agent',
+                            type: 'reasoning',
+                            content:
+                                '1. 读取上下文与附件；\n2. 检索相关结论；\n3. 更新研究图谱；\n4. 归档产出文件。',
+                            status: 'running',
+                            agentId,
+                            modelId,
+                            createdAt: now(),
+                        },
+                        {
+                            id: messageId,
+                            role: 'agent',
+                            type: 'text',
+                            content: script.intro[0],
+                            status: 'running',
+                            agentId,
+                            modelId,
+                            createdAt: now(),
+                            graphNodeIds: [],
+                        },
+                    ],
+                }));
+            }, 420);
+
+            schedule(() => {
+                patch(conversationId, current => ({
+                    ...current,
+                    progress: 46,
+                    graph: [...current.graph, ...appendNodes(current)],
+                    messages: current.messages.map(message => {
+                        if (message.id === messageId) {
+                            return {
+                                ...message,
+                                content: script.intro[0] + script.intro[1],
+                                graphNodeIds: script.nodes.map(node => node.id),
+                            };
+                        }
+                        if (message.id === reasoningId) {
+                            return { ...message, status: 'done' as const };
+                        }
+                        return message;
+                    }),
+                }));
+            }, 1600);
+
+            schedule(() => {
+                patch(conversationId, current => ({
+                    ...current,
+                    status: script.checkpoint ? 'waiting' : 'done',
+                    progress: script.checkpoint ? 62 : 100,
+                    updatedAt: now(),
+                    finishedAt: script.checkpoint ? undefined : now(),
+                    files: [...current.files, { ...script.file, id: uid('f'), createdAt: now() }],
+                    messages: [
+                        ...current.messages.map(message =>
+                            message.id === messageId
+                                ? {
+                                      ...message,
+                                      content: script.intro.join(''),
+                                      status: 'done' as const,
+                                      citations: script.citations,
+                                  }
+                                : message
+                        ),
+                        ...(script.checkpoint
+                            ? [
+                                  {
+                                      id: uid('m'),
+                                      role: 'agent' as const,
+                                      type: 'checkpoint' as const,
+                                      content: '陈述冻结 · 语义审查',
+                                      status: 'waiting' as const,
+                                      agentId,
+                                      modelId,
+                                      createdAt: now(),
+                                      checkpoint: { ...script.checkpoint, id: uid('cp') },
+                                  },
+                              ]
+                            : []),
+                    ],
+                }));
+            }, 3400);
+        },
+        [patch, schedule]
+    );
+
+    /* -------------------------- 交互入口 -------------------------- */
+
+    const handleSend = useCallback(
+        (text: string, attachments: readonly WorkspaceFile[]) => {
+            stopTimers();
+            const userMessage: Message = {
+                id: uid('m'),
+                role: 'user',
+                type: 'text',
+                content: text,
+                status: 'done',
+                createdAt: now(),
+                attachments: attachments.length ? attachments : undefined,
+            };
+
+            if (active) {
+                patch(active.id, conversation => ({
+                    ...conversation,
+                    messages: [...conversation.messages, userMessage],
+                    files: [...conversation.files, ...attachments.map(file => ({ ...file, id: uid('f') }))],
+                    updatedAt: now(),
+                }));
+                runAgent(active.id, active.agentId, active.modelId);
+                return;
+            }
+
+            const conversationId = uid('c');
+            const created: Conversation = {
+                id: conversationId,
+                title: titleFrom(text),
+                agentId: homeSetup.agentId,
+                modelId: homeSetup.modelId,
+                mode: homeSetup.mode,
+                status: 'queued',
+                createdAt: now(),
+                updatedAt: now(),
+                messages: [userMessage],
+                files: attachments.map(file => ({ ...file, id: uid('f') })),
+                graph: [],
+                /* 新任务先排队：并发满了就是满了，别让「提交」直接变成「运行」。 */
+                queue: {
+                    position: 1,
+                    running: 3,
+                    limit: 3,
+                    reason: '并发已满：3 个任务正在运行，等待算力资源释放',
+                    etaSeconds: 45,
+                    cancellable: true,
+                },
+            };
+            setConversations(list => [created, ...list]);
+            setActiveId(conversationId);
+            setWorkspaceTab('graph');
+            setSelectedNodeId(null);
+            /* 排队 1.8 s 后开始执行：够看清排队卡，也不会让评审干等。 */
+            schedule(() => runAgent(conversationId, created.agentId, created.modelId), 1800);
+        },
+        [active, homeSetup, patch, runAgent, schedule, stopTimers]
+    );
+
+    const handleStop = useCallback(() => {
+        if (!active) return;
+        stopTimers();
+        patch(active.id, conversation => ({
+            ...conversation,
+            status: 'stopped',
+            updatedAt: now(),
+            finishedAt: now(),
+            queue: undefined,
+            messages: conversation.messages.map(message =>
+                message.status === 'running'
+                    ? {
+                          ...message,
+                          status: 'done' as const,
+                          content: `${message.content}\n\n> 任务已手动中止，已产出的节点与文件保留。`,
+                      }
+                    : message
+            ),
+        }));
+    }, [active, patch, stopTimers]);
+
+    const handleNewChat = useCallback(() => {
+        stopTimers();
+        setHistoryOpen(false);
+        setActiveId(null);
+        setWorkspaceTab('graph');
+        setSelectedNodeId(null);
+        setHighlightedMessageId(null);
+    }, [stopTimers]);
+
+    const handlePlanChange = useCallback((next: PlanId) => {
+        setPlan(next);
+        savePlan(next);
+    }, []);
+
+    const handleSelect = useCallback(
+        (id: string) => {
+            stopTimers();
+            setHistoryOpen(false);
+            setActiveId(id);
+            setWorkspaceTab('graph');
+            setSelectedNodeId(null);
+            setHighlightedMessageId(null);
+        },
+        [stopTimers]
+    );
+
+    /**
+     * 首页点选案例：不直接展示已完成结果，而是从用户提问开始，依次回放
+     * 思考/工具调用步骤（AgentTrace）→ 图谱生成与正文流式输出（StreamingMarkdown）→ 产出文件归档。
+     */
+    const handleOpenCase = useCallback(
+        (caseId: string, customPrompt?: string, customAttachments?: readonly WorkspaceFile[]) => {
+            const template = CASE_CONVERSATIONS.find(item => item.id === caseId);
+            if (!template) {
+                handleSelect(caseId);
+                return;
+            }
+
+            stopTimers();
+            setHistoryOpen(false);
+            setActiveId(caseId);
+            setWorkspaceTab('graph');
+            setSelectedNodeId(null);
+            setHighlightedMessageId(null);
+
+            const userMessage = template.messages.find(message => message.role === 'user');
+            const reasoningMessage = template.messages.find(
+                message => message.role === 'agent' && message.type === 'reasoning'
+            );
+            const answerMessage = template.messages.find(
+                message => message.role === 'agent' && message.type === 'text'
+            );
+            const uploadFiles =
+                customAttachments ?? template.files.filter(file => file.category === 'upload');
+            const finalFiles = [
+                ...uploadFiles,
+                ...template.files.filter(file => file.category !== 'upload'),
+            ];
+            const startedAt = now();
+            const submittedUserMessage: Message | null = userMessage
+                ? {
+                      ...userMessage,
+                      content: customPrompt ?? userMessage.content,
+                      attachments: uploadFiles.length ? uploadFiles : undefined,
+                      createdAt: startedAt,
+                  }
+                : null;
+
+            // 1. 立即落入「用户已提问、Agent 准备执行」的运行态，清空图谱与产出文件。
+            setConversations(list => {
+                const initial: Conversation = {
+                    ...template,
+                    status: 'active',
+                    progress: 8,
+                    runStartedAt: startedAt,
+                    updatedAt: startedAt,
+                    finishedAt: undefined,
+                    queue: undefined,
+                    failure: undefined,
+                    outcome: undefined,
+                    files: uploadFiles,
+                    graph: [],
+                    messages: submittedUserMessage ? [submittedUserMessage] : [],
+                };
+                const exists = list.some(item => item.id === caseId);
+                return exists
+                    ? list.map(item => (item.id === caseId ? initial : item))
+                    : [initial, ...list];
+            });
+
+            // 2. 依次推进思考与工具调用步骤，让 AgentTrace 实时展开。
+            let delay = 350;
+            const activities = reasoningMessage?.activities ?? [];
+            if (reasoningMessage) {
+                const stepCount = Math.max(1, activities.length);
+                for (let step = 0; step < stepCount; step += 1) {
+                    const stepProgress = 16 + Math.round(((step + 1) / stepCount) * 34);
+                    const currentStep = step;
+                    schedule(() => {
+                        const visibleActivities = activities.length
+                            ? activities.slice(0, currentStep + 1).map((act, idx) => ({
+                                  ...act,
+                                  status: (idx === currentStep ? 'running' : 'done') as 'running' | 'done',
+                              }))
+                            : undefined;
+                        patch(caseId, current => {
+                            const nextReasoning: Message = {
+                                ...reasoningMessage,
+                                status: 'running',
+                                createdAt: now(),
+                                activities: visibleActivities,
+                            };
+                            const hasReasoning = current.messages.some(m => m.id === reasoningMessage.id);
+                            return {
+                                ...current,
+                                progress: stepProgress,
+                                updatedAt: now(),
+                                messages: hasReasoning
+                                    ? current.messages.map(m =>
+                                          m.id === reasoningMessage.id ? nextReasoning : m
+                                      )
+                                    : [...current.messages, nextReasoning],
+                            };
+                        });
+                    }, delay);
+                    delay += 550;
+                }
+            }
+
+            // 3. 思考完成，写入图谱节点并启动正文流式输出（StreamingMarkdown）。
+            schedule(() => {
+                patch(caseId, current => ({
+                    ...current,
+                    progress: 72,
+                    updatedAt: now(),
+                    graph: template.graph,
+                    messages: [
+                        ...current.messages.map(m =>
+                            reasoningMessage && m.id === reasoningMessage.id
+                                ? {
+                                      ...reasoningMessage,
+                                      status: 'done' as const,
+                                      activities: reasoningMessage.activities?.map(act => ({
+                                          ...act,
+                                          status: 'done' as const,
+                                      })),
+                                  }
+                                : m
+                        ),
+                        ...(answerMessage
+                            ? [
+                                  {
+                                      ...answerMessage,
+                                      status: 'running' as const,
+                                      createdAt: now(),
+                                  },
+                              ]
+                            : []),
+                    ],
+                }));
+            }, delay);
+
+            // 4. 流式输出结束后（StreamingMarkdown 约 3.6s 播完），归档产出文件并标为完成。
+            schedule(() => {
+                const doneAt = now();
+                patch(caseId, current => ({
+                    ...current,
+                    status: 'done',
+                    progress: 100,
+                    updatedAt: doneAt,
+                    finishedAt: doneAt,
+                    files: finalFiles,
+                    messages: current.messages.map(m =>
+                        answerMessage && m.id === answerMessage.id
+                            ? { ...answerMessage, status: 'done' as const }
+                            : m
+                    ),
+                }));
+            }, delay + 3800);
+        },
+        [handleSelect, patch, schedule, stopTimers]
+    );
+
+    /* 返回：全部对话页不接管 activeId，退回去就是原来那条会话（或首页）。 */
+    const handleCloseHistory = useCallback(() => setHistoryOpen(false), []);
+
+    const handleDelete = useCallback(
+        (id: string) => {
+            setConversations(list => list.filter(item => item.id !== id));
+            if (activeId === id) setActiveId(null);
+        },
+        [activeId]
+    );
+
+    const handleRename = useCallback(
+        (id: string, title: string) => {
+            patch(id, conversation => ({ ...conversation, title, updatedAt: now() }));
+        },
+        [patch]
+    );
+
+    const handleCite = useCallback(
+        (citationId: string) => {
+            setWorkspaceOpen(true);
+            setWorkspaceTab('citation');
+            setHighlightedCitationId(citationId);
+            schedule(() => setHighlightedCitationId(null), 2400);
+        },
+        [schedule]
+    );
+
+    const jumpToMessage = useCallback((messageId: string) => {
+        setHighlightedMessageId(messageId);
+        document.getElementById(`msg-${messageId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        window.setTimeout(() => setHighlightedMessageId(null), 2400);
+    }, []);
+
+    const handleJumpNode = useCallback((nodeId: string) => {
+        setWorkspaceOpen(true);
+        setWorkspaceTab('graph');
+        setSelectedNodeId(nodeId);
+    }, []);
+
+    const handleNodeFeedback = useCallback(
+        (nodeId: string, feedback: string) => {
+            if (!active) return;
+            patch(active.id, conversation => ({
+                ...conversation,
+                graph: conversation.graph.map(node => (node.id === nodeId ? { ...node, feedback } : node)),
+            }));
+        },
+        [active, patch]
+    );
+
+    const handleSignCheckpoint = useCallback(
+        (messageId: string) => {
+            if (!active) return;
+            const conversationId = active.id;
+            const target = active.messages.find(message => message.id === messageId);
+            const followUpId = uid('m');
+
+            patch(conversationId, conversation => ({
+                ...conversation,
+                status: 'active',
+                progress: 70,
+                runStartedAt: now(),
+                messages: conversation.messages.map(message =>
+                    message.id === messageId && message.checkpoint
+                        ? {
+                              ...message,
+                              status: 'done' as const,
+                              checkpoint: { ...message.checkpoint, signed: true },
+                          }
+                        : message
+                ),
+                graph: target?.graphNodeIds?.length
+                    ? conversation.graph.map(node =>
+                          target.graphNodeIds?.includes(node.id) ? { ...node, status: 'verified' as const } : node
+                      )
+                    : conversation.graph,
+            }));
+
+            schedule(() => {
+                patch(conversationId, conversation => ({
+                    ...conversation,
+                    messages: [
+                        ...conversation.messages,
+                        {
+                            id: followUpId,
+                            role: 'agent',
+                            type: 'text',
+                            content:
+                                '### 陈述已冻结\n\n已记录签字确认：陈述与支撑定义在后续证明中保持固定。\n\n下一步进入 **DAG 并行验证**：把主命题拆成 4 个中间命题，各分支独立交给 Lean 检查，通过后逐层组合，最后由内核终审。',
+                            status: 'running',
+                            agentId: conversation.agentId,
+                            modelId: conversation.modelId,
+                            createdAt: now(),
+                        },
+                    ],
+                }));
+            }, 500);
+
+            schedule(() => {
+                patch(conversationId, conversation => ({
+                    ...conversation,
+                    status: 'done',
+                    progress: 100,
+                    updatedAt: now(),
+                    finishedAt: now(),
+                    messages: [
+                        ...conversation.messages.map(message =>
+                            message.id === followUpId ? { ...message, status: 'done' as const } : message
+                        ),
+                    ],
+                }));
+            }, 2800);
+        },
+        [active, patch, schedule]
+    );
+
+    const handleRejectCheckpoint = useCallback(
+        (messageId: string) => {
+            if (!active) return;
+            patch(active.id, conversation => ({
+                ...conversation,
+                status: 'active',
+                progress: 34,
+                runStartedAt: now(),
+                messages: [
+                    ...conversation.messages.map(message =>
+                        message.id === messageId ? { ...message, status: 'done' as const } : message
+                    ),
+                    {
+                        id: uid('m'),
+                        role: 'agent' as const,
+                        type: 'text' as const,
+                        content:
+                            '### 已驳回，返回定理形式化环节\n\n收到驳回意见：陈述中的量词依赖需要在像集上限定。我会重新生成陈述，并再次进入语义审查检查点。',
+                        status: 'done' as const,
+                        agentId: conversation.agentId,
+                        modelId: conversation.modelId,
+                        createdAt: now(),
+                    },
+                ],
+            }));
+        },
+        [active, patch]
+    );
+
+    const handleRegenerate = useCallback(() => {
+        if (!active) return;
+        stopTimers();
+        const conversationId = active.id;
+        const agentId = active.agentId;
+        const modelId = active.modelId;
+        let lastUserIndex = -1;
+        active.messages.forEach((message, index) => {
+            if (message.role === 'user') lastUserIndex = index;
+        });
+        patch(conversationId, conversation => ({
+            ...conversation,
+            status: 'active',
+            progress: 8,
+            messages: lastUserIndex >= 0 ? conversation.messages.slice(0, lastUserIndex + 1) : conversation.messages,
+        }));
+        runAgent(conversationId, agentId, modelId);
+    }, [active, patch, runAgent, stopTimers]);
+
+    /* 失败重试：保留已有消息与产物，只把状态推回运行态。 */
+    const handleRetry = useCallback(() => {
+        if (!active) return;
+        stopTimers();
+        const conversationId = active.id;
+        const { agentId, modelId } = active;
+        patch(conversationId, conversation => ({
+            ...conversation,
+            status: 'active',
+            progress: 24,
+            runStartedAt: now(),
+            updatedAt: now(),
+            finishedAt: undefined,
+            failure: undefined,
+        }));
+        runAgent(conversationId, agentId, modelId);
+    }, [active, patch, runAgent, stopTimers]);
+
+    /* 部分完成：把未闭合项显式交回给 Agent，已闭合的节点不重跑。 */
+    const handleContinue = useCallback(() => {
+        if (!active) return;
+        stopTimers();
+        const conversationId = active.id;
+        const pending = active.outcome?.pending ?? [];
+        const userMessage: Message = {
+            id: uid('m'),
+            role: 'user',
+            type: 'text',
+            status: 'done',
+            createdAt: now(),
+            content: pending.length
+                ? `继续未闭合的环节：${pending.join('；')}。已完成的节点不要重跑。`
+                : '继续未闭合的环节，已完成的节点不要重跑。',
+        };
+        patch(conversationId, conversation => ({
+            ...conversation,
+            status: 'active',
+            progress: Math.max(40, conversation.progress ?? 0),
+            runStartedAt: now(),
+            updatedAt: now(),
+            outcome: undefined,
+            messages: [...conversation.messages, userMessage],
+        }));
+        runAgent(conversationId, active.agentId, active.modelId);
+    }, [active, patch, runAgent, stopTimers]);
+
+    return (
+        <UIProviders themeId="light">
+            <div className={styles.app}>
+                <Sidebar
+                    plan={plan}
+                    conversations={conversations}
+                    activeId={activeId}
+                    collapsed={sidebarCollapsed}
+                    onToggleCollapse={() => setSidebarCollapsed(value => !value)}
+                    onNewChat={handleNewChat}
+                    onSelect={handleSelect}
+                    onRename={handleRename}
+                    onDelete={handleDelete}
+                    onViewAll={() => setHistoryOpen(true)}
+                    historyOpen={historyOpen}
+                    resizeHandleProps={panelLayout.sidebar.handleProps}
+                />
+
+                <main className={styles.main}>
+                    {historyOpen ? (
+                        <ConversationHistory
+                            conversations={conversations}
+                            plan={plan}
+                            onBack={handleCloseHistory}
+                            onOpen={handleSelect}
+                            onRename={handleRename}
+                            onDelete={handleDelete}
+                            onPlanChange={handlePlanChange}
+                        />
+                    ) : active ? (
+                        <ChatView
+                            conversation={active}
+                            highlightedMessageId={highlightedMessageId}
+                            onRename={title => handleRename(active.id, title)}
+                            onSend={handleSend}
+                            onStop={handleStop}
+                            onModelChange={modelId =>
+                                patch(active.id, conversation => ({ ...conversation, modelId }))
+                            }
+                            onCite={handleCite}
+                            onJumpNode={handleJumpNode}
+                            onSignCheckpoint={handleSignCheckpoint}
+                            onRejectCheckpoint={handleRejectCheckpoint}
+                            onRegenerate={handleRegenerate}
+                            onRetry={handleRetry}
+                            onContinue={handleContinue}
+                            onPreviewFile={handlePreviewFile}
+                        />
+                    ) : (
+                        <Home
+                            agentId={homeSetup.agentId}
+                            modelId={homeSetup.modelId}
+                            running={false}
+                            plan={plan}
+                            onPlanChange={handlePlanChange}
+                            onAgentChange={agentId =>
+                                setHomeSetup(current => ({
+                                    ...current,
+                                    agentId,
+                                    modelId: DEFAULT_MODEL_BY_AGENT[agentId],
+                                }))
+                            }
+                            onOpenCase={handleOpenCase}
+                            onModelChange={modelId => setHomeSetup(current => ({ ...current, modelId }))}
+                            onSend={handleSend}
+                            onStop={() => undefined}
+                        />
+                    )}
+                </main>
+
+                {workspaceOpen && active && !historyOpen ? (
+                    <Workspace
+                        conversation={active}
+                        tab={workspaceTab}
+                        onTabChange={setWorkspaceTab}
+                        selectedNodeId={selectedNodeId}
+                        onSelectNode={setSelectedNodeId}
+                        onJumpToMessage={jumpToMessage}
+                        onCiteOpen={handleCite}
+                        highlightedCitationId={highlightedCitationId}
+                        onNodeFeedback={handleNodeFeedback}
+                        previewFile={previewFile}
+                        onPreviewFileChange={setPreviewFile}
+                        resizeHandleProps={panelLayout.workspace.handleProps}
+                    />
+                ) : null}
+
+                {/* 右栏开关：位置固定在页面右上角，与右栏是否展开无关（见 App.module.css）。 */}
+                {active ? (
+                    <div className={styles.workspaceToggle}>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            shape="circle"
+                            aria-label={workspaceOpen ? '收起工作空间' : '展开工作空间'}
+                            aria-pressed={workspaceOpen}
+                            onClick={() => setWorkspaceOpen(value => !value)}
+                            icon={<PanelRightIcon size={16} strokeWidth={1} aria-hidden="true" />}
+                        />
+                    </div>
+                ) : null}
+            </div>
+        </UIProviders>
+    );
+}

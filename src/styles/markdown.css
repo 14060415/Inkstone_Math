@@ -1,0 +1,254 @@
+/**
+ * 消息正文排版：由 lib/markdown.ts 生成的固定标签使用 .md-* 类名，
+ * 因此这些规则写在全局样式里（不受 CSS Modules 哈希影响）。
+ * 字号、颜色、间距全部取 Token；正文默认 14px，行高使用阅读行高。
+ */
+.md {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+}
+
+.md > * + * {
+    margin-top: var(--spacing-12);
+}
+
+.md .md-h2,
+.md .md-h3,
+.md .md-h4 {
+    margin-top: var(--spacing-20);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--foreground);
+}
+
+.md .md-h2 {
+    font-size: var(--font-size-lg);
+}
+
+.md .md-h3 {
+    font-size: var(--font-size-md);
+}
+
+.md .md-h4 {
+    font-size: var(--font-size-md);
+    color: var(--muted-foreground);
+}
+
+.md > :first-child {
+    margin-top: 0;
+}
+
+.md strong {
+    font-weight: var(--font-weight-semibold);
+}
+
+.md em {
+    font-style: italic;
+}
+
+.md ul,
+.md ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    padding-left: var(--spacing-20);
+    list-style-position: outside;
+}
+
+.md ul {
+    list-style: disc;
+}
+
+.md ol {
+    list-style: decimal;
+}
+
+.md li::marker {
+    color: var(--muted-foreground);
+}
+
+/* 待办项：方框用边框画出来，勾选态由 data-done 控制，
+   不引入原生 checkbox（原型里所有可交互控件都走设计系统组件）。 */
+.md .md-task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+    list-style: none;
+}
+
+.md .md-task-box {
+    position: relative;
+    flex: none;
+    width: var(--spacing-12);
+    height: var(--spacing-12);
+    margin-top: var(--spacing-4);
+    border: var(--dimension-border-width) solid var(--input);
+    border-radius: var(--radius-xs);
+}
+
+.md .md-task-item[data-done='true'] {
+    color: var(--muted-foreground);
+}
+
+.md .md-task-item[data-done='true'] .md-task-box {
+    border-color: var(--foreground);
+    background: var(--foreground);
+}
+
+/* 对勾用两条边转过 40° 画出来：不需要额外图标文件，颜色跟随底板。 */
+.md .md-task-item[data-done='true'] .md-task-box::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: 4px;
+    width: var(--spacing-4);
+    height: var(--spacing-6);
+    border-right: var(--dimension-border-width) solid var(--background);
+    border-bottom: var(--dimension-border-width) solid var(--background);
+    transform: rotate(40deg);
+}
+
+.md .md-quote {
+    padding: var(--spacing-10) var(--spacing-12);
+    border-left: var(--spacing-2) solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    color: var(--foreground);
+}
+
+.md .md-hr {
+    height: var(--dimension-border-width);
+    background: var(--separator);
+}
+
+/* 表格：窄容器里允许横向滚动，不让列宽把卡片撑破。 */
+.md .md-table-wrap {
+    overflow-x: auto;
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.md .md-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.md .md-table th,
+.md .md-table td {
+    padding: var(--spacing-6) var(--spacing-12);
+    border-bottom: var(--dimension-border-width) solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.md .md-table th {
+    background: var(--muted);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+}
+
+.md .md-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.md code {
+    padding: 0 var(--spacing-4);
+    border-radius: var(--radius-xs);
+    background: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+}
+
+.md .md-code {
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--secondary);
+    overflow: hidden;
+}
+
+.md .md-code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-6) var(--spacing-12);
+    border-bottom: var(--dimension-border-width) solid var(--border);
+    background: var(--muted);
+}
+
+.md .md-code-lang {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-label);
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.md .md-copy {
+    cursor: pointer;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.md .md-copy:hover,
+.md .md-copy:focus-visible {
+    color: var(--link);
+}
+
+.md .md-code pre {
+    margin: 0;
+    padding: var(--spacing-12);
+    overflow-x: auto;
+}
+
+.md .md-code code {
+    padding: 0;
+    background: transparent;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+    white-space: pre;
+}
+
+.md .md-math-block {
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-12);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    overflow-x: auto;
+}
+
+.md math {
+    font-size: var(--font-size-lg);
+}
+
+.md .md-link {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: var(--spacing-2);
+}
+
+.md .cite {
+    margin-left: var(--spacing-2);
+    padding: 0 var(--spacing-4);
+    border-radius: var(--radius-xs);
+    background: var(--selection);
+    color: var(--selection-foreground);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    line-height: var(--line-height-tight);
+}
+
+.md .cite:hover {
+    background: var(--selection-border);
+}
+
+.math-block,
+.math-inline {
+    font-family: var(--font-serif);
+}

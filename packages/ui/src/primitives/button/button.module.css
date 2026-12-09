@@ -1,0 +1,260 @@
+/*
+ * Button 外观。antd 的样式以 :where() 降权并先于本文件注入，所以基础、尺寸和变体静息态
+ * 只需单类权重；调用方 className 在其后加载，可以覆盖布局、定位与静息态颜色。
+ * 尺寸只改组件内变量，调用方覆盖 height / padding 不会与尺寸规则冲突。
+ * antd 的悬停、禁用、焦点规则带多个伪类，这里的状态规则保持同等权重以接管状态外观。
+ */
+.root {
+    --button-border-width: var(--dimension-border-width);
+    --button-height: var(--control-height-medium);
+    --button-padding-inline: var(--spacing-12);
+    --button-font-size: var(--font-size-sm);
+    --button-radius: var(--radius-md);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-4);
+    height: var(--button-height);
+    min-width: var(--button-height);
+    padding: 0 var(--button-padding-inline);
+    border: var(--button-border-width) solid transparent;
+    border-radius: var(--button-radius);
+    font-family: var(--font-sans);
+    font-size: var(--button-font-size);
+    font-weight: var(--font-weight-regular);
+    /* 定高 flex 行里用 tight：1.5 的行距把半行距摊在字形上下，看着偏离几何中心；行盒收到 em 盒后 align-items 才是真居中。 */
+    line-height: var(--line-height-tight);
+    box-shadow: none;
+}
+
+/* antd 6 的状态规则会重写 border 简写，宽度仍须遵循组件的布局变量。 */
+.root:not(:disabled):not([aria-disabled='true']):is(:hover, :active) {
+    border-width: var(--button-border-width);
+}
+
+/* xs 对应设计稿「Button / Small」：高 24、左右 8px、12px 字；只放图标时左右留白由 data-icon-only 归零。 */
+.root[data-size='xs'] {
+    --button-height: var(--control-height-small);
+    --button-padding-inline: var(--spacing-8);
+    --button-font-size: var(--font-size-xs);
+}
+
+.root[data-size='sm'] {
+    /* sm 与默认档同高（工具栏按钮的方框容器按 control-height-medium 排版），只差字号与左右留白。 */
+    --button-padding-inline: var(--spacing-8);
+    --button-font-size: var(--font-size-xs);
+}
+
+.root[data-size='lg'] {
+    --button-height: var(--control-height-large);
+    --button-padding-inline: var(--spacing-16);
+    --button-font-size: var(--font-size-md);
+}
+
+.root[data-shape] {
+    --button-radius: var(--radius-full);
+}
+
+/* antd 的 icon-only 规则按自身尺寸设宽度，这里按当前尺寸档改回正方形。 */
+.root[data-icon-only] {
+    width: var(--button-height);
+    padding-inline: 0;
+}
+
+.primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+/* 次按钮是白底加 --border 描边（设计稿默认、悬停、按下都是 #eeeeeb），悬停铺 --accent；--secondary 的弱实底留给 soft。 */
+.secondary {
+    background: var(--card);
+    color: var(--foreground);
+    border-color: var(--border);
+}
+
+.soft {
+    background: var(--secondary);
+    color: var(--foreground);
+}
+
+.ghost,
+.link {
+    background: transparent;
+    color: var(--foreground);
+}
+
+.muted-ghost {
+    background: transparent;
+    color: var(--muted-foreground);
+}
+
+.link {
+    color: var(--link);
+}
+
+/*
+ * 危险按钮（primary / secondary）三态：
+ * 静息 = 默认按钮底（--card）+ --error 描边与文字；悬停 = --error 实底；按下 = --error-active 实底；
+ * 实底上的文字统一 --primary-foreground。幽灵 / 链接危险只改文字色，悬停铺 --error-surface。
+ */
+.root[data-danger] {
+    color: var(--error);
+}
+
+.primary[data-danger],
+.secondary[data-danger] {
+    border-color: var(--error);
+    background: var(--card);
+    color: var(--error);
+}
+
+.root[data-active],
+.root:not(.primary)[aria-haspopup][aria-expanded='true'] {
+    background: var(--accent);
+    color: var(--foreground);
+}
+
+/* 实底主按钮展开时不换成浅色，仅用按下色表示展开。 */
+.primary[aria-haspopup][aria-expanded='true'] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.root[data-feedback='success'] {
+    color: var(--status-success-foreground);
+}
+
+.root[data-feedback='warning'] {
+    color: var(--status-warning-foreground);
+}
+
+.secondary[data-feedback='success'] {
+    border-color: var(--status-success-border);
+}
+
+.secondary[data-feedback='warning'] {
+    border-color: var(--status-warning-border);
+}
+
+/* 悬停 / 按下：与 antd 的 `.ant-btn:not(:disabled):not(.ant-btn-disabled):hover` 同权重，后加载者胜出。 */
+.primary:not(:disabled):not([aria-disabled='true']):hover {
+    border-color: transparent;
+    background: var(--primary-hover);
+    color: var(--primary-foreground);
+}
+
+.primary:not(:disabled):not([aria-disabled='true']):active {
+    background: var(--primary);
+}
+
+.secondary:not(:disabled):not([aria-disabled='true']):hover,
+.soft:not(:disabled):not([aria-disabled='true']):hover {
+    background: var(--accent);
+    color: var(--foreground);
+}
+
+.secondary:not(:disabled):not([aria-disabled='true']):hover {
+    border-color: var(--border);
+    background: var(--accent);
+}
+
+.soft:not(:disabled):not([aria-disabled='true']):hover {
+    border-color: transparent;
+}
+
+.secondary:not(:disabled):not([aria-disabled='true']):active,
+.soft:not(:disabled):not([aria-disabled='true']):active {
+    background: var(--accent-active);
+}
+
+.ghost:not(:disabled):not([aria-disabled='true']):hover,
+.muted-ghost:not(:disabled):not([aria-disabled='true']):hover {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--foreground);
+}
+
+.ghost:not(:disabled):not([aria-disabled='true']):active,
+.muted-ghost:not(:disabled):not([aria-disabled='true']):active {
+    background: var(--accent-active);
+}
+
+.link:not(:disabled):not([aria-disabled='true']):hover {
+    border-color: transparent;
+    background: transparent;
+    color: var(--link-hover);
+}
+
+.link:not(:disabled):not([aria-disabled='true']):active {
+    color: var(--link-active);
+}
+
+.primary[data-danger]:not(:disabled):not([aria-disabled='true']):hover,
+.secondary[data-danger]:not(:disabled):not([aria-disabled='true']):hover {
+    border-color: var(--error);
+    background: var(--error);
+    color: var(--primary-foreground);
+}
+
+.primary[data-danger]:not(:disabled):not([aria-disabled='true']):active,
+.secondary[data-danger]:not(:disabled):not([aria-disabled='true']):active {
+    border-color: var(--error-active);
+    background: var(--error-active);
+    color: var(--primary-foreground);
+}
+
+.root:not(.primary):not(.secondary)[data-danger]:not(:disabled):not(
+        [aria-disabled='true']
+    ):hover {
+    background: var(--error-surface);
+    color: var(--error);
+}
+
+.root[data-active]:not(:disabled):not([aria-disabled='true']):hover,
+.root:not(.primary)[aria-haspopup][aria-expanded='true']:not(:disabled):not(
+        [aria-disabled='true']
+    ):hover {
+    background: var(--accent);
+    color: var(--foreground);
+}
+
+.root[data-feedback='success']:not(:disabled):not(
+        [aria-disabled='true']
+    ):hover {
+    color: var(--status-success-foreground);
+}
+
+.root[data-feedback='warning']:not(:disabled):not(
+        [aria-disabled='true']
+    ):hover {
+    color: var(--status-warning-foreground);
+}
+
+/* 禁用：实底变体换禁用底；文字类变体的底色由 antd 的文字按钮禁用规则保持透明。 */
+.root:disabled,
+.root[aria-disabled='true'] {
+    border-color: transparent;
+    color: var(--disabled-foreground);
+    cursor: not-allowed;
+}
+
+.primary:disabled,
+.secondary:disabled,
+.soft:disabled {
+    background: var(--muted);
+}
+
+.secondary:disabled {
+    border-color: var(--separator);
+}
+
+.root[aria-busy='true'] {
+    cursor: wait;
+}
+
+.root:not(:disabled):focus-visible {
+    outline: var(--dimension-ring-width) solid var(--ring);
+    outline-offset: var(--dimension-ring-offset);
+}

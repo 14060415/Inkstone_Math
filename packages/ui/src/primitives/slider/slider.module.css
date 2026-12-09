@@ -1,0 +1,57 @@
+/*
+ * 按 antd 横向滑块的几何：主题把轨道设成 1px，根节点高 3px，轨道在根节点内 1px 处；滑块节点 12px 高、竖直居中在
+ * 轨道上，上下各探出根节点 4.5px；刻度文字从根节点底边（轨道下方 2px）开始排。左右不留边：首尾刻度贴着容器两端。
+ */
+.root {
+    margin: 4.5px 0;
+}
+
+/* 有刻度时，下方留出刻度文字的位置（文字上方的 7px 加一行 18px）。 */
+.root.withMarks {
+    margin-bottom: 25px;
+}
+
+/*
+ * 滑块：6×12 的竖向胶囊，卡片底色加 1px 深色描边；直接画在 handle 节点上，antd 的圆形 ::after 已在主题里透明。
+ * 刻度文字在 DOM 里排在滑块后面，滑块要压在刻度竖线上面。
+ */
+.root .handle {
+    z-index: 1;
+    box-sizing: border-box;
+    width: 6px;
+    height: 12px;
+    border: var(--dimension-border-width) solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--card);
+}
+
+.root .handle:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/* 刻度文字：12px 次要色，挂在轨道下方 9px；所有档位同色，不随当前值加深。 */
+.mark {
+    position: relative;
+    display: block;
+    padding-top: 7px;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: 18px;
+}
+
+/* 刻度：轨道上 1×3 的竖线（轨道上方探出 1px），当前值之前的用已选段的颜色，之后的用轨道色。 */
+.mark::before {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 1px;
+    height: 3px;
+    background: var(--border-strong);
+    content: '';
+    transform: translateX(-50%);
+}
+
+.mark[data-passed]::before {
+    background: var(--primary);
+}

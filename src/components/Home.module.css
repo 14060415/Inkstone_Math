@@ -1,0 +1,286 @@
+.home {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* 主画布 surface/Light（--background = warm-gray/050 #FEFEFB）。 */
+    background: var(--background);
+    /* 动态点阵的墨色：line/Light 的暖灰（warm-gray/250），比 --border-strong 浅一档。
+       引擎按主题重读这个变量，深浅色都跟着设计 Token 走。 */
+    --ascii-ink: var(--border);
+}
+
+.content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    width: 100%;
+    max-width: var(--app-chat-max-width);
+    margin-block: auto;
+    padding: var(--spacing-32) var(--spacing-24);
+}
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+    text-align: center;
+}
+
+/* 方案二没有副标题，标题与模式胶囊之间留出一级间距，避免胶囊贴住大字。 */
+.hero[data-plan='two'] {
+    gap: var(--spacing-16);
+}
+
+.title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--foreground);
+}
+
+/* 方案二标题上方已有 ASCII 装饰图，不再负向偏移，避免与上方图形重叠。 */
+.hero[data-plan='two'] .title {
+    position: relative;
+}
+
+.subtitle {
+    font-size: var(--font-size-md);
+    color: var(--muted-foreground);
+}
+
+/* 模式胶囊 + 一行说明：说明只有一行，预留行高，切换模式时输入框不会上下窜。 */
+.modes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+/* 方案二模式切换：白底轨道 + 黑色胶囊白字选中态，略增内边距提升首屏主入口体量。 */
+.modeSegmented {
+    padding: var(--spacing-4);
+    background: var(--card);
+    border: var(--dimension-border-width) solid var(--border);
+}
+
+.modeSegmented :global(.ant-segmented-group) {
+    background: var(--card);
+    border-radius: var(--radius-full);
+}
+
+.modeSegmented :global(.ant-segmented-item-selected),
+.modeSegmented :global(.ant-segmented-thumb) {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: none;
+}
+
+.modeSegmented :global(.ant-segmented-item-selected:hover),
+.modeSegmented :global(.ant-segmented-item-selected:focus-visible) {
+    color: var(--primary-foreground);
+}
+
+/* antd 的 label 是 block + 固定行高，文字会贴顶；改成 flex 才能在胶囊里真正垂直居中。 */
+.modeLabel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height-large);
+    padding: var(--spacing-6) var(--spacing-20);
+}
+
+/* 胶囊里只放中文入口名：16px、单行、居中，胶囊高度交回 Segmented 自己算。 */
+.modeOption {
+    display: block;
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-heading);
+    white-space: nowrap;
+}
+
+/* 说明行居中排版：Agent 名加粗打头，后面接该模式的输入提示。 */
+.modeHint {
+    max-width: 100%;
+    min-height: calc(var(--font-size-sm) * var(--line-height-reading));
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+    text-align: center;
+    color: var(--muted-foreground);
+}
+
+.modeHintAgent {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    vertical-align: middle;
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+    cursor: pointer;
+}
+
+/* 方案二模式胶囊：与右下角方案切换同构——外面一层白底外壳（白边 + --border 描边 + --shadow-sm 轻投影），
+   里面是暖灰 --muted 轨道，选中块是白底深色字（--card / --foreground）。
+   轨道内距 4px，也就是灰底比选中块每边再宽 4px，选中块是「躺在轨道里」而不是贴边，包裹感从这里来。
+   每条选择器都比 antd 自带的（.ant-segmented + 类名）多一层 .modes，
+   否则同样命中时会被运行时注入的样式压回去。 */
+.modesShell {
+    padding: var(--spacing-4);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+}
+
+.modes :global(.ant-segmented) {
+    padding: var(--spacing-4);
+    background: var(--muted);
+    border: 0;
+    border-radius: var(--radius-full);
+}
+
+.modes :global(.ant-segmented) :global(.ant-segmented-group) {
+    background: transparent;
+}
+
+.modes :global(.ant-segmented) :global(.ant-segmented-item-label) {
+    padding-block: var(--spacing-2);
+    padding-inline: var(--spacing-16);
+}
+
+/* 选中块原地淡入 300ms，不平移。
+   antd 的白底平时也由 .ant-segmented-thumb 画，那块是会平移的滑块；这里改由选中项自己
+   承载底色，位置直接跳到位、只有颜色在过渡。进入选中 300ms 淡入，离开选中立刻消失，
+   否则轨道里会同时出现两块半透明的选中块。 */
+.modes :global(.ant-segmented) :global(.ant-segmented-thumb) {
+    display: none;
+}
+
+.modes :global(.ant-segmented) :global(.ant-segmented-item),
+.modes :global(.ant-segmented) :global(.ant-segmented-item-label) {
+    transition: none;
+}
+
+/* 初次渲染的选中项带 -selected，用户切换后只剩 -selected-text，两种都要覆盖成白底深色字。 */
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected),
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected-text) {
+    background-color: var(--card);
+    color: var(--foreground);
+    /* 白胶囊压在暖灰轨道上只差一档明度，靠一层极浅投影把边缘勾出来，否则会糊成一片。 */
+    box-shadow: var(--shadow-sm);
+    transition:
+        background-color var(--duration-slow) var(--easing-standard),
+        color var(--duration-slow) var(--easing-standard);
+}
+
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected) :global(.ant-segmented-item-label),
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected-text) :global(.ant-segmented-item-label) {
+    color: var(--foreground);
+    transition: color var(--duration-slow) var(--easing-standard);
+}
+
+/* 选中项悬停/聚焦保持白底深色字，别让 antd 的 itemHoverBg 灰底把白底顶掉。 */
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected):hover,
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected-text):hover,
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected):focus-visible,
+.modes :global(.ant-segmented) :global(.ant-segmented-item-selected-text):focus-visible {
+    background-color: var(--card);
+    color: var(--foreground);
+}
+
+.modes :global(.ant-segmented) :global(.ant-segmented-item):focus-visible {
+    outline: var(--dimension-ring-width) solid var(--ring);
+    outline-offset: var(--dimension-ring-offset);
+}
+
+.composer {
+    width: 100%;
+}
+
+/* 案例区：一行说明 + 一组入口。说明在前，先把「点了会发生什么」讲清楚。 */
+.cases {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.casesHint {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    text-align: center;
+}
+
+/* 三句话都是完整的一句，横向排两行会断成一长两短；改成竖排逐条读，
+   每条都按自己的长度出宽，读起来像三个可点选的入口而不是一堆零散标签。 */
+.suggestions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+/* 方案一 6 条精简案例：每条宽度贴合自己的文字，行满即换行、整行居中。
+   不用 grid：grid 的列宽取该列最宽的一条，同列按钮会被拉成等宽，短句白白多出留白。 */
+.suggestions[data-plan='one'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+}
+
+/* 案例字号固定 13px（--font-size-sm，与 Button md 档一致），窄视口下允许单行省略不撑破中栏。 */
+.caseButton {
+    max-width: 100%;
+    font-size: var(--font-size-sm);
+}
+
+/* 按钮内容两段：产物类型（弱化、不换行）+ 标题（可省略）。
+   类型在前是因为「点进去能拿到什么」比「研究的是什么题」更先决定要不要点。 */
+.caseText {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    min-width: 0;
+}
+
+.caseKind {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+/* 类型与标题之间用一条竖线分隔：两段都是文字，只靠间距会读成一句话。 */
+.caseKind::after {
+    content: '';
+    display: inline-block;
+    width: var(--dimension-border-width);
+    height: var(--font-size-xs);
+    margin-inline-start: var(--spacing-6);
+    background: var(--border-strong);
+    vertical-align: baseline;
+}
+
+.caseTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.leanApply {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height-medium);
+    margin-top: var(--spacing-8);
+}
+
+.leanApplyLink {
+    font-size: var(--font-size-xs);
+}

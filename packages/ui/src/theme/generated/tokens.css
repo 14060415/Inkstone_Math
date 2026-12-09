@@ -1,0 +1,463 @@
+/* 由 packages/ui/scripts/build-tokens.mjs 从 packages/ui/tokens/ 生成，勿手改；改 token 后运行 pnpm tokens:build。 */
+
+:root,
+[data-theme='light'] {
+    color-scheme: light;
+    --background: #fefefb;
+    --card: #ffffff;
+    --popover: #ffffff;
+    --muted: #f6f6f3;
+    --overlay: rgba(26, 35, 50, 0.3);
+    --disabled-foreground: #a8afbb;
+    --shadow-color: #1a2332;
+    --foreground: #1a2332;
+    --foreground-hover: #000000;
+    --muted-foreground: #7a8394;
+    --border: #eeeeeb;
+    --border-strong: #d0d0cd;
+    --separator: #f3f3f0;
+    --brand-mark: #0c3c80;
+    --primary: #1a2332;
+    --primary-foreground: #ffffff;
+    --primary-hover: #3a4556;
+    --secondary: #f9f9f6;
+    --accent: #f6f6f3;
+    --accent-active: #f3f3f0;
+    --link: #1554a8;
+    --link-hover: #3f7dcf;
+    --link-active: #0c3c80;
+    --error: #c03030;
+    --error-active: #9a2020;
+    --error-surface: #fdefef;
+    --error-border: #df7878;
+    --input: #c2c2bf;
+    --ring: #1554a8;
+    --status-warning-surface: #faf5ec;
+    --status-warning-foreground: #865b2b;
+    --status-warning-border: #d2ab7b;
+    --status-success-surface: #f3f5e9;
+    --status-success-foreground: #495812;
+    --status-success-border: #9ead5d;
+    --status-unread: #1554a8;
+    --status-info-surface: #f4f7fb;
+    --status-info-foreground: #1554a8;
+    --status-info-border: #88addd;
+    --sidebar: #f9f9f6;
+    --sidebar-foreground: #1a2332;
+    --sidebar-accent: #eeeeeb;
+    --sidebar-accent-foreground: #1a2332;
+    --toast: #1a2332;
+    --toast-foreground: #ffffff;
+    --toast-error: #df7878;
+    --toast-warning: #d2ab7b;
+    --toast-success: #9bd5be;
+    --toast-info: #88addd;
+    --chart-1: #467d5f;
+    --chart-2: #6e5d8f;
+    --chart-3: #467a83;
+    --chart-4: #50598c;
+    --chart-5: #817042;
+    --chart-6: #4e759b;
+    --chart-7: #946459;
+    --selection: #f4f7fb;
+    --selection-foreground: #1554a8;
+    --selection-border: #b8ceea;
+    --text-selection: #dde7f4;
+    --window-background: #f9f9f6;
+    --category-scp-surface: #e4f0f0;
+    --category-scp-foreground: #12575c;
+    --category-scp-border: #9bd0d5;
+    --category-skill-surface: #ece4f0;
+    --category-skill-foreground: #42125c;
+    --category-skill-border: #be9bd5;
+    --sidebar-theme-background: #fefefb;
+    --sidebar-theme-card: #ffffff;
+    --sidebar-theme-overlay: rgba(26, 35, 50, 0.3);
+    --sidebar-theme-sidebar: #f9f9f6;
+    --sidebar-theme-sidebar-foreground: #1a2332;
+    --sidebar-theme-sidebar-accent: #eeeeeb;
+    --sidebar-theme-sidebar-accent-foreground: #1a2332;
+    --sidebar-theme-foreground: #1a2332;
+    --sidebar-theme-muted-foreground: #7a8394;
+    --sidebar-theme-disabled-foreground: #a8afbb;
+    --sidebar-theme-popover: #ffffff;
+    --sidebar-theme-border: #eeeeeb;
+    --sidebar-theme-border-strong: #d0d0cd;
+    --sidebar-theme-separator: #f3f3f0;
+    --sidebar-theme-primary: #1a2332;
+    --sidebar-theme-primary-foreground: #ffffff;
+    --sidebar-theme-primary-hover: #3a4556;
+    --sidebar-theme-accent: #f6f6f3;
+    --sidebar-theme-accent-active: #f3f3f0;
+    --sidebar-theme-secondary: #f9f9f6;
+    --sidebar-theme-muted: #f6f6f3;
+    --sidebar-theme-error: #c03030;
+    --sidebar-theme-error-active: #9a2020;
+    --sidebar-theme-error-surface: #fdefef;
+    --sidebar-theme-error-border: #df7878;
+    --sidebar-theme-ring: #1554a8;
+    --sidebar-theme-brand-mark: #1554a8;
+    --sidebar-theme-status-warning-surface: #faf5ec;
+    --sidebar-theme-status-warning-foreground: #865b2b;
+    --sidebar-theme-status-warning-border: #d2ab7b;
+    --sidebar-theme-status-info-surface: #f4f7fb;
+    --sidebar-theme-status-info-foreground: #1554a8;
+    --sidebar-theme-status-info-border: #88addd;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --radius-3xl: 24px;
+    --radius-4xl: 32px;
+    --radius-full: 9999px;
+    --control-height-small: 24px;
+    --control-height-medium: 32px;
+    --control-height-large: 36px;
+    --control-height-extralarge: 40px;
+    --font-size-2xs: 10px;
+    --font-size-xs: 12px;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-title: 24px;
+    --font-size-display: 32px;
+    --font-sans:
+        'PingFang SC', 'Noto Sans SC', 'Inter', 'Microsoft YaHei',
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-serif:
+        'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong',
+        'Georgia', serif;
+    --font-mono:
+        'SF Mono', 'SFMono-Regular', 'JetBrains Mono', 'Menlo', 'Consolas',
+        ui-monospace, monospace;
+    --font-sidebar-sans:
+        'PingFang SC', 'Noto Sans SC', 'Inter', 'Microsoft YaHei',
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-sidebar-serif:
+        'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC',
+        'Georgia', serif;
+    --font-sidebar-mono:
+        'JetBrains Mono', 'SF Mono', 'SFMono-Regular', 'Menlo', 'Consolas',
+        ui-monospace, monospace;
+    --layout-title-bar: 46px;
+    --layout-title-bar-windows: 36px;
+    --layout-traffic-light-inset: 84px;
+    --layout-windows-chat-title: 48px;
+    --layout-auth-login-card-height: 470px;
+    --layout-auth-expanded-card-min-height: 480px;
+    --spacing-2: 2px;
+    --spacing-4: 4px;
+    --spacing-6: 6px;
+    --spacing-8: 8px;
+    --spacing-10: 10px;
+    --spacing-12: 12px;
+    --spacing-14: 14px;
+    --spacing-16: 16px;
+    --spacing-20: 20px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --line-height-tight: 1;
+    --line-height-heading: 1.25;
+    --line-height-label: 1.4;
+    --line-height-body: 1.5;
+    --line-height-reading: 1.7;
+    --duration-instant: 0ms;
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+    --duration-slow: 300ms;
+    --duration-spin: 900ms;
+    --easing-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --easing-enter: cubic-bezier(0, 0, 0.2, 1);
+    --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+    --easing-linear: cubic-bezier(0, 0, 1, 1);
+    --dimension-border-width: 1px;
+    --dimension-ring-width: 2px;
+    --dimension-ring-offset: 2px;
+    --dimension-icon-sm: 14px;
+    --dimension-icon-md: 18px;
+    --opacity-disabled: 0.5;
+    --shadow-composer: 0px 4px 16px 0px rgba(26, 35, 50, 0.04);
+    --shadow-sm: 0px 1px 3px 0px rgba(26, 35, 50, 0.1);
+    --shadow-popover: 0px 4px 12px 0px rgba(26, 35, 50, 0.1);
+    --shadow-sidebar-preview: 0px 6px 10px 0px rgba(26, 35, 50, 0.08);
+    --shadow-toast: 0px 12px 32px 0px rgba(26, 35, 50, 0.3);
+    --shadow-dialog: 0px 12px 40px 0px rgba(26, 35, 50, 0.2);
+    --letter-spacing-tight: -0.02em;
+    --letter-spacing-label: 0.04em;
+    --letter-spacing-eyebrow: 0.12em;
+    --number-icon-stroke: 1.5;
+    --gradient-category-scp-avatar: linear-gradient(
+        135deg,
+        #12575c,
+        color-mix(in srgb, #12575c 50%, #ffffff)
+    );
+    --gradient-paper-dots: radial-gradient(
+        circle,
+        color-mix(in srgb, #1a2332 5%, transparent) 1px,
+        transparent 1.25px
+    );
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+    --background: #101010;
+    --card: #1b1b1b;
+    --popover: #1b1b1b;
+    --muted: #2b2b2b;
+    --overlay: rgba(26, 35, 50, 0.6);
+    --disabled-foreground: #717171;
+    --shadow-color: #000000;
+    --foreground: #ffffff;
+    --foreground-hover: #eeeeee;
+    --muted-foreground: #9e9e9e;
+    --border: #3c3c3c;
+    --border-strong: #545454;
+    --separator: #323232;
+    --brand-mark: #ffffff;
+    --primary: #ffffff;
+    --primary-foreground: #101010;
+    --primary-hover: #eeeeee;
+    --secondary: #242424;
+    --accent: #2b2b2b;
+    --accent-active: #323232;
+    --link: #76a1da;
+    --link-hover: #6495d6;
+    --link-active: #88addd;
+    --error: #e58b8a;
+    --error-active: #ea9e9d;
+    --error-surface: #4b0a0a;
+    --error-border: #c63e3e;
+    --input: #c2c2bf;
+    --ring: #76a1da;
+    --status-warning-surface: #3b260e;
+    --status-warning-foreground: #dfc39e;
+    --status-warning-border: #bf8f49;
+    --status-success-surface: #212905;
+    --status-success-foreground: #b8c487;
+    --status-success-border: #70842a;
+    --status-unread: #1554a8;
+    --status-info-surface: #031e46;
+    --status-info-foreground: #76a1da;
+    --status-info-border: #2b68bb;
+    --sidebar: #242424;
+    --sidebar-foreground: #ffffff;
+    --sidebar-accent: #3c3c3c;
+    --sidebar-accent-foreground: #ffffff;
+    --toast: #ffffff;
+    --toast-foreground: #101010;
+    --toast-error: #c63e3e;
+    --toast-warning: #bf8f49;
+    --toast-success: #259675;
+    --toast-info: #2b68bb;
+    --chart-1: #9fc4b0;
+    --chart-2: #c1add3;
+    --chart-3: #9ec8cb;
+    --chart-4: #acb2cf;
+    --chart-5: #c7b083;
+    --chart-6: #a1bbd9;
+    --chart-7: #d1a398;
+    --selection: #031e46;
+    --selection-foreground: #76a1da;
+    --selection-border: #1554a8;
+    --text-selection: #0c3c80;
+    --window-background: #242424;
+    --category-scp-surface: #12575c;
+    --category-scp-foreground: #e4f0f0;
+    --category-scp-border: #258e96;
+    --category-skill-surface: #42125c;
+    --category-skill-foreground: #ece4f0;
+    --category-skill-border: #6d2596;
+    --sidebar-theme-background: #101010;
+    --sidebar-theme-card: #1b1b1b;
+    --sidebar-theme-overlay: rgba(26, 35, 50, 0.6);
+    --sidebar-theme-sidebar: #242424;
+    --sidebar-theme-sidebar-foreground: #ffffff;
+    --sidebar-theme-sidebar-accent: #3c3c3c;
+    --sidebar-theme-sidebar-accent-foreground: #ffffff;
+    --sidebar-theme-foreground: #ffffff;
+    --sidebar-theme-muted-foreground: #9e9e9e;
+    --sidebar-theme-disabled-foreground: #717171;
+    --sidebar-theme-popover: #1b1b1b;
+    --sidebar-theme-border: #3c3c3c;
+    --sidebar-theme-border-strong: #545454;
+    --sidebar-theme-separator: #323232;
+    --sidebar-theme-primary: #ffffff;
+    --sidebar-theme-primary-foreground: #101010;
+    --sidebar-theme-primary-hover: #eeeeee;
+    --sidebar-theme-accent: #2b2b2b;
+    --sidebar-theme-accent-active: #323232;
+    --sidebar-theme-secondary: #242424;
+    --sidebar-theme-muted: #2b2b2b;
+    --sidebar-theme-error: #e58b8a;
+    --sidebar-theme-error-active: #ea9e9d;
+    --sidebar-theme-error-surface: #4b0a0a;
+    --sidebar-theme-error-border: #c63e3e;
+    --sidebar-theme-ring: #76a1da;
+    --sidebar-theme-brand-mark: #ffffff;
+    --sidebar-theme-status-warning-surface: #3b260e;
+    --sidebar-theme-status-warning-foreground: #dfc39e;
+    --sidebar-theme-status-warning-border: #bf8f49;
+    --sidebar-theme-status-info-surface: #031e46;
+    --sidebar-theme-status-info-foreground: #76a1da;
+    --sidebar-theme-status-info-border: #2b68bb;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --radius-3xl: 24px;
+    --radius-4xl: 32px;
+    --radius-full: 9999px;
+    --control-height-small: 24px;
+    --control-height-medium: 32px;
+    --control-height-large: 36px;
+    --control-height-extralarge: 40px;
+    --font-size-2xs: 10px;
+    --font-size-xs: 12px;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-title: 24px;
+    --font-size-display: 32px;
+    --font-sans:
+        'PingFang SC', 'Noto Sans SC', 'Inter', 'Microsoft YaHei',
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-serif:
+        'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong',
+        'Georgia', serif;
+    --font-mono:
+        'SF Mono', 'SFMono-Regular', 'JetBrains Mono', 'Menlo', 'Consolas',
+        ui-monospace, monospace;
+    --font-sidebar-sans:
+        'PingFang SC', 'Noto Sans SC', 'Inter', 'Microsoft YaHei',
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-sidebar-serif:
+        'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC',
+        'Georgia', serif;
+    --font-sidebar-mono:
+        'JetBrains Mono', 'SF Mono', 'SFMono-Regular', 'Menlo', 'Consolas',
+        ui-monospace, monospace;
+    --layout-title-bar: 46px;
+    --layout-title-bar-windows: 36px;
+    --layout-traffic-light-inset: 84px;
+    --layout-windows-chat-title: 48px;
+    --layout-auth-login-card-height: 470px;
+    --layout-auth-expanded-card-min-height: 480px;
+    --spacing-2: 2px;
+    --spacing-4: 4px;
+    --spacing-6: 6px;
+    --spacing-8: 8px;
+    --spacing-10: 10px;
+    --spacing-12: 12px;
+    --spacing-14: 14px;
+    --spacing-16: 16px;
+    --spacing-20: 20px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --line-height-tight: 1;
+    --line-height-heading: 1.25;
+    --line-height-label: 1.4;
+    --line-height-body: 1.5;
+    --line-height-reading: 1.7;
+    --duration-instant: 0ms;
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+    --duration-slow: 300ms;
+    --duration-spin: 900ms;
+    --easing-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --easing-enter: cubic-bezier(0, 0, 0.2, 1);
+    --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+    --easing-linear: cubic-bezier(0, 0, 1, 1);
+    --dimension-border-width: 1px;
+    --dimension-ring-width: 2px;
+    --dimension-ring-offset: 2px;
+    --dimension-icon-sm: 14px;
+    --dimension-icon-md: 18px;
+    --opacity-disabled: 0.5;
+    --shadow-composer: 0px 4px 16px 0px rgba(0, 0, 0, 0.04);
+    --shadow-sm: 0px 1px 3px 0px rgba(0, 0, 0, 0.25);
+    --shadow-popover: 0px 6px 20px 0px rgba(0, 0, 0, 0.35);
+    --shadow-sidebar-preview: 0px 6px 10px 0px rgba(0, 0, 0, 0.08);
+    --shadow-toast: 0px 12px 32px 0px rgba(0, 0, 0, 0.35);
+    --shadow-dialog: 0px 12px 40px 0px rgba(0, 0, 0, 0.4);
+    --letter-spacing-tight: -0.02em;
+    --letter-spacing-label: 0.04em;
+    --letter-spacing-eyebrow: 0.12em;
+    --number-icon-stroke: 1.5;
+    --gradient-category-scp-avatar: linear-gradient(
+        135deg,
+        #e4f0f0,
+        color-mix(in srgb, #e4f0f0 50%, #1b1b1b)
+    );
+    --gradient-paper-dots: radial-gradient(
+        circle,
+        color-mix(in srgb, #ffffff 5%, transparent) 1px,
+        transparent 1.25px
+    );
+}
+
+.inkstone-appearance-sidebar {
+    --background: var(--sidebar-theme-background);
+    --card: var(--sidebar-theme-card);
+    --overlay: var(--sidebar-theme-overlay);
+    --sidebar: var(--sidebar-theme-sidebar);
+    --sidebar-foreground: var(--sidebar-theme-sidebar-foreground);
+    --sidebar-accent: var(--sidebar-theme-sidebar-accent);
+    --sidebar-accent-foreground: var(--sidebar-theme-sidebar-accent-foreground);
+    --foreground: var(--sidebar-theme-foreground);
+    --muted-foreground: var(--sidebar-theme-muted-foreground);
+    --disabled-foreground: var(--sidebar-theme-disabled-foreground);
+    --popover: var(--sidebar-theme-popover);
+    --border: var(--sidebar-theme-border);
+    --border-strong: var(--sidebar-theme-border-strong);
+    --separator: var(--sidebar-theme-separator);
+    --primary: var(--sidebar-theme-primary);
+    --primary-foreground: var(--sidebar-theme-primary-foreground);
+    --primary-hover: var(--sidebar-theme-primary-hover);
+    --accent: var(--sidebar-theme-accent);
+    --accent-active: var(--sidebar-theme-accent-active);
+    --secondary: var(--sidebar-theme-secondary);
+    --muted: var(--sidebar-theme-muted);
+    --error: var(--sidebar-theme-error);
+    --error-active: var(--sidebar-theme-error-active);
+    --error-surface: var(--sidebar-theme-error-surface);
+    --error-border: var(--sidebar-theme-error-border);
+    --ring: var(--sidebar-theme-ring);
+    --brand-mark: var(--sidebar-theme-brand-mark);
+    --status-warning-surface: var(--sidebar-theme-status-warning-surface);
+    --status-warning-foreground: var(--sidebar-theme-status-warning-foreground);
+    --status-warning-border: var(--sidebar-theme-status-warning-border);
+    --status-info-surface: var(--sidebar-theme-status-info-surface);
+    --status-info-foreground: var(--sidebar-theme-status-info-foreground);
+    --status-info-border: var(--sidebar-theme-status-info-border);
+    --font-sans: var(--font-sidebar-sans);
+    --font-serif: var(--font-sidebar-serif);
+    --font-mono: var(--font-sidebar-mono);
+    --radius-md: var(--radius-sm);
+    --radius-xl: var(--radius-lg);
+}
+
+/* 应用级层叠顺序，与主题无关；源在 packages/ui/tokens/。 */
+:root {
+    --layer-popup-base: 1400;
+    --layer-app-dialog: 3000;
+    --layer-diagnostic-drawer: 5000;
+    --layer-app-message: 7000;
+}

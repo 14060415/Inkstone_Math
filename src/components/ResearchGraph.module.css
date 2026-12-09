@@ -1,0 +1,557 @@
+/**
+ * 研究图谱面板：工具条 + 画布/树 + 节点详情。
+ *
+ * 形态对齐 ref/inkstone-math-artifacts.html 的「探索证明」：卡片 + 连线的画布、可折叠问题树、
+ * 带审查说明的节点详情、从节点续推的表单。颜色一律取 Token，尺寸按面板最窄档（300）设计。
+ */
+
+.pane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-10);
+}
+
+.emptyWrap {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--spacing-24);
+}
+
+/* ── 工具条 ─────────────────────────────────────────────────────────── */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+}
+
+.toolbarRight {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    flex: none;
+}
+
+.count {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+/* ── 画布 ───────────────────────────────────────────────────────────── */
+
+/* 画布支持拖拽平移与缩放：普通面板下定高 360px，全屏模式下自动撑满视口。 */
+.canvas {
+    position: relative;
+    height: 360px;
+    overflow: hidden;
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    /* 点阵底：与首页 hero 的机构点阵同源，用 --border 做墨色，深浅色都跟主题走。 */
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 16px 16px;
+    background-color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.canvas[data-dragging='true'] {
+    cursor: grabbing;
+}
+
+.viewportLayer {
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+.canvasControls {
+    position: absolute;
+    inset-block-end: var(--spacing-8);
+    inset-inline-end: var(--spacing-8);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    cursor: default;
+}
+
+.zoomValue {
+    min-width: calc(var(--spacing-32) + var(--spacing-8));
+    padding-inline: var(--spacing-4);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+}
+
+.canvas:focus-visible {
+    outline: var(--dimension-ring-width) solid var(--ring);
+    outline-offset: var(--dimension-ring-offset);
+}
+
+.stage {
+    position: relative;
+    margin: var(--spacing-8);
+}
+
+/* 折线：竖段沿缩进槽从父卡片落到子卡片，横段在子卡片上缘抵到它左边缘，
+   合成一个 ⌐ 形折角。两段都是 1px 边框——直角折线不需要 SVG，项目规范也不许在业务代码里新画 svg。
+   颜色取 muted-foreground 而不是 border-strong：点阵底上的 1px #d0d0cd 根本看不见。 */
+.connectorV {
+    position: absolute;
+    width: 0;
+    border-inline-start: var(--dimension-border-width) solid var(--muted-foreground);
+}
+
+.connectorH {
+    position: absolute;
+    height: 0;
+    border-block-start: var(--dimension-border-width) solid var(--muted-foreground);
+}
+
+/* 被否决的分支用虚线：一眼能看出「这条路走过但不成立」，不用读状态标签。 */
+.connectorV[data-rejected='true'],
+.connectorH[data-rejected='true'] {
+    border-color: var(--status-warning-border);
+    border-style: dashed;
+}
+
+/* 卡片定宽 188px（由布局算法传入），支持横向多分支平铺与缩放拖拽。 */
+.canvas .card {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-4);
+    padding: var(--spacing-6) var(--spacing-8);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    /* 卡片高度是布局算法的常量，内容超了必须自己裁：溢出会压到下一张卡上。 */
+    overflow: hidden;
+    /* Button 默认 nowrap（按钮文字不换行），卡片要换行才能两行截断。 */
+    white-space: normal;
+    text-align: start;
+    box-shadow: var(--shadow-sm);
+    transition:
+        border-color var(--duration-fast) var(--easing-standard),
+        box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.canvas .card:hover {
+    border-color: var(--border-strong);
+}
+
+/* 选中：描边换设计系统蓝色（--ring）+ 轻投影，清晰区分当前选中节点。 */
+.canvas .card[data-selected='true'] {
+    border-color: var(--ring);
+    box-shadow: var(--shadow-popover);
+}
+
+/* 否决分支：虚线描边 + 警示底色，形状与颜色双通道。 */
+.canvas .card[data-state='rejected'] {
+    border-style: dashed;
+    border-color: var(--status-warning-border);
+    background: var(--status-warning-surface);
+}
+
+/* 续推分支：左侧一条主色条，表达「这条是用户挂上来的，不是模型自己展开的」。 */
+.canvas .card[data-state='continuation'] {
+    border-inline-start: calc(var(--dimension-border-width) * 3) solid var(--primary);
+}
+
+.canvas .cardHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+}
+
+.canvas .cardLabel {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+}
+
+.nodeId {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--muted-foreground);
+}
+
+/* ── 问题树 ─────────────────────────────────────────────────────────── */
+
+.treeScroll {
+    max-height: 320px;
+    overflow: auto;
+    padding-inline-end: var(--spacing-2);
+}
+
+.tree,
+.branch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.branch {
+    padding-inline-start: var(--spacing-16);
+}
+
+/* 子层用一条竖线收口：折叠一片时，仍看得出这些节点同属一个父节点。 */
+.treeItem:not([data-depth='0']) > .treeRow {
+    position: relative;
+}
+
+.treeItem:not([data-depth='0']) > .treeRow::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--spacing-10) * -1);
+    top: 0;
+    bottom: 0;
+    border-inline-start: var(--dimension-border-width) solid var(--border);
+}
+
+.treeRow {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+}
+
+.toggle {
+    flex: none;
+    margin-top: var(--spacing-2);
+}
+
+.toggleSpacer {
+    flex: none;
+    width: var(--control-height-small);
+}
+
+/* 行内容撑满剩余宽度：摘要换行时，状态标签跟着往下走，不挤在窄条里。 */
+.treeButton {
+    flex: 1;
+    height: auto;
+    min-width: 0;
+    padding: var(--spacing-6) var(--spacing-8);
+    justify-content: flex-start;
+    text-align: start;
+}
+
+.treeText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+}
+
+.treeSummary {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-label);
+    color: var(--foreground);
+    white-space: normal;
+}
+
+.treeSummary .nodeId {
+    margin-inline-end: var(--spacing-6);
+}
+
+.treeMeta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+/* ── 节点详情 ───────────────────────────────────────────────────────── */
+
+.detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+}
+
+.detailMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+}
+
+/* 卡片内的行内操作左对齐，不跟按钮默认的居中排布。 */
+.metaLink {
+    padding-inline: 0;
+}
+
+.detailTitle {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--foreground);
+}
+
+.detailBody {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+/* 用户续推的节点：把「问了什么 / 补了什么」与回答分开排，读起来才有因果。 */
+.request,
+.response {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    padding: var(--spacing-8) var(--spacing-10);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+}
+
+.request b,
+.response b {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--muted-foreground);
+}
+
+.request p,
+.response p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+/* 结论公式单独成块：与正文同一条 TeX 渲染链，只换背景与对齐。 */
+.formula {
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-8) var(--spacing-6);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    font-size: var(--font-size-xs);
+    overflow-x: auto;
+}
+
+.formula :global(.md-math-block) {
+    margin: 0;
+}
+
+/* 审查说明：artifact 里的 callout，用状态色的浅底 + 左条，和正文段落区分开。 */
+.callout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    padding: var(--spacing-8) var(--spacing-10);
+    border-inline-start: calc(var(--dimension-border-width) * 2) solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+}
+
+.callout[data-tone='warning'] {
+    border-inline-start-color: var(--status-warning-border);
+    background: var(--status-warning-surface);
+}
+
+.callout b {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--muted-foreground);
+}
+
+.callout p {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+.deps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+}
+
+.depsLabel {
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.feedbackNote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding-top: var(--spacing-8);
+    border-top: var(--dimension-border-width) solid var(--separator);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+.feedbackNote b {
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--muted-foreground);
+}
+
+.detailActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-6);
+}
+
+/* ── 续推表单 ───────────────────────────────────────────────────────── */
+
+.research {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-8);
+    border-top: var(--dimension-border-width) solid var(--separator);
+}
+
+/* 继承关系先说清楚：续推不是从零问一个新问题，而是在这条结论上加条件。 */
+.scope {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.origin {
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.origin summary {
+    cursor: pointer;
+    padding: var(--spacing-2) 0;
+    color: var(--link);
+}
+
+.origin summary:hover {
+    color: var(--link-hover);
+}
+
+.origin p {
+    margin: var(--spacing-4) 0 0;
+    padding-inline-start: var(--spacing-8);
+    border-inline-start: var(--dimension-border-width) solid var(--border);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+.originFormula {
+    font-family: var(--font-mono);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.formActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-6);
+}
+
+/* ── 全屏画布视图 ───────────────────────────────────────────────────── */
+
+.fullscreenOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-app-dialog);
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--foreground);
+}
+
+.fullscreenHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-12) var(--spacing-24);
+    border-bottom: var(--dimension-border-width) solid var(--border);
+    background: var(--background);
+}
+
+.fullscreenTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--foreground);
+}
+
+.fullscreenBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--spacing-48) * 8);
+    gap: var(--spacing-16);
+    flex: 1;
+    min-height: 0;
+    padding: var(--spacing-16) var(--spacing-24);
+}
+
+.fullscreenCanvas {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.fullscreenCanvas .canvas,
+.fullscreenCanvas .treeScroll {
+    flex: 1;
+    max-height: none;
+    height: 100%;
+}
+
+.fullscreenDetail {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+@media (max-width: 960px) {
+    .fullscreenBody {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+}

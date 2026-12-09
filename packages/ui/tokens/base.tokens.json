@@ -1,0 +1,916 @@
+{
+    "$description": "端砚语义 token 唯一设计输入。颜色只对外暴露 L2 语义角色（roles）；L1 原始色板见 palette.raw.json，角色与色板的对应见 warm-token-map.json，色板引用使用 palette:family/step，构建时解析，不输出原始色板 CSS 变量。",
+    "$extensions": {
+        "com.inkstone.theme": {
+            "id": "light",
+            "label": "浅色",
+            "mode": "light",
+            "status": "stable",
+            "scopes": {
+                "sidebar": {
+                    "color.background": "{color.sidebar-theme-background}",
+                    "color.card": "{color.sidebar-theme-card}",
+                    "color.overlay": "{color.sidebar-theme-overlay}",
+                    "color.sidebar": "{color.sidebar-theme-sidebar}",
+                    "color.sidebar-foreground": "{color.sidebar-theme-sidebar-foreground}",
+                    "color.sidebar-accent": "{color.sidebar-theme-sidebar-accent}",
+                    "color.sidebar-accent-foreground": "{color.sidebar-theme-sidebar-accent-foreground}",
+                    "color.foreground": "{color.sidebar-theme-foreground}",
+                    "color.muted-foreground": "{color.sidebar-theme-muted-foreground}",
+                    "color.disabled-foreground": "{color.sidebar-theme-disabled-foreground}",
+                    "color.popover": "{color.sidebar-theme-popover}",
+                    "color.border": "{color.sidebar-theme-border}",
+                    "color.border-strong": "{color.sidebar-theme-border-strong}",
+                    "color.separator": "{color.sidebar-theme-separator}",
+                    "color.primary": "{color.sidebar-theme-primary}",
+                    "color.primary-foreground": "{color.sidebar-theme-primary-foreground}",
+                    "color.primary-hover": "{color.sidebar-theme-primary-hover}",
+                    "color.accent": "{color.sidebar-theme-accent}",
+                    "color.accent-active": "{color.sidebar-theme-accent-active}",
+                    "color.secondary": "{color.sidebar-theme-secondary}",
+                    "color.muted": "{color.sidebar-theme-muted}",
+                    "color.error": "{color.sidebar-theme-error}",
+                    "color.error-active": "{color.sidebar-theme-error-active}",
+                    "color.error-surface": "{color.sidebar-theme-error-surface}",
+                    "color.error-border": "{color.sidebar-theme-error-border}",
+                    "color.ring": "{color.sidebar-theme-ring}",
+                    "color.brand-mark": "{color.sidebar-theme-brand-mark}",
+                    "color.status-warning-surface": "{color.sidebar-theme-status-warning-surface}",
+                    "color.status-warning-foreground": "{color.sidebar-theme-status-warning-foreground}",
+                    "color.status-warning-border": "{color.sidebar-theme-status-warning-border}",
+                    "color.status-info-surface": "{color.sidebar-theme-status-info-surface}",
+                    "color.status-info-foreground": "{color.sidebar-theme-status-info-foreground}",
+                    "color.status-info-border": "{color.sidebar-theme-status-info-border}",
+                    "font-family.sans": "{font-family.sidebar-sans}",
+                    "font-family.serif": "{font-family.sidebar-serif}",
+                    "font-family.mono": "{font-family.sidebar-mono}",
+                    "radius.md": "{radius.sm}",
+                    "radius.xl": "{radius.lg}"
+                }
+            }
+        }
+    },
+    "color": {
+        "background": {
+            "$value": "#fefefb",
+            "$description": "默认画布：应用最底层背景"
+        },
+        "card": {
+            "$value": "#ffffff",
+            "$description": "静态内容容器表面"
+        },
+        "popover": {
+            "$value": "#ffffff",
+            "$description": "浮层表面：菜单、气泡、弹出面板"
+        },
+        "muted": {
+            "$value": "#f6f6f3",
+            "$description": "弱表面：比 secondary 更弱的衬底；文字用 muted-foreground"
+        },
+        "overlay": {
+            "$value": {
+                "hex": "#1a2332",
+                "alpha": 0.3
+            },
+            "$description": "模态遮罩"
+        },
+        "disabled-foreground": {
+            "$value": "#a8afbb",
+            "$description": "禁用控件内容"
+        },
+        "shadow-color": {
+            "$value": "#1a2332",
+            "$description": "阴影混色基底"
+        },
+        "foreground": {
+            "$value": "#1a2332",
+            "$description": "默认正文：画布上的主要文字与图标"
+        },
+        "foreground-hover": {
+            "$value": "#000000",
+            "$description": "正文色文字动作的悬停状态"
+        },
+        "muted-foreground": {
+            "$value": "#7a8394",
+            "$description": "次级文字：描述、占位与面板次要内容"
+        },
+        "border": {
+            "$value": "#eeeeeb",
+            "$description": "容器边界"
+        },
+        "border-strong": {
+            "$value": "#d0d0cd",
+            "$description": "加强的装饰边线"
+        },
+        "separator": {
+            "$value": "#f3f3f0",
+            "$description": "可见分隔线"
+        },
+        "brand-mark": {
+            "$value": "palette:blue/800",
+            "$description": "品牌标识色"
+        },
+        "primary": {
+            "$value": "#1a2332",
+            "$description": "主要动作实底"
+        },
+        "primary-foreground": {
+            "$value": "#ffffff",
+            "$description": "primary 实底上的文字与图标"
+        },
+        "primary-hover": {
+            "$value": "#3a4556",
+            "$description": "主要动作悬停实底"
+        },
+        "secondary": {
+            "$value": "#f9f9f6",
+            "$description": "次级动作与弱表面"
+        },
+        "accent": {
+            "$value": "#f6f6f3",
+            "$description": "瞬时交互强调"
+        },
+        "accent-active": {
+            "$value": "#f3f3f0",
+            "$description": "交互强调按下"
+        },
+        "link": {
+            "$value": "#1554a8",
+            "$description": "链接文字"
+        },
+        "link-hover": {
+            "$value": "#3f7dcf",
+            "$description": "链接悬停"
+        },
+        "link-active": {
+            "$value": "#0c3c80",
+            "$description": "链接按下"
+        },
+        "error": {
+            "$value": "#c03030",
+            "$description": "危险/错误主色：错误文字、危险按钮描边、危险按钮悬停实底、图标"
+        },
+        "error-active": {
+            "$value": "#9a2020",
+            "$description": "危险按钮按下实底"
+        },
+        "error-surface": {
+            "$value": "#fdefef",
+            "$description": "错误衬底：提示条、标签、危险幽灵按钮悬停底"
+        },
+        "error-border": {
+            "$value": "#df7878",
+            "$description": "错误描边：输入框错误态、标签、卡片边"
+        },
+        "input": {
+            "$value": "palette:warm-gray/450",
+            "$description": "输入类控件激活边框"
+        },
+        "ring": {
+            "$value": "#1554a8",
+            "$description": "键盘焦点环"
+        },
+        "status-warning-surface": {
+            "$value": "#faf5ec",
+            "$description": "warning 状态衬底"
+        },
+        "status-warning-foreground": {
+            "$value": "#865b2b",
+            "$description": "warning 状态文字与图标"
+        },
+        "status-warning-border": {
+            "$value": "#d2ab7b",
+            "$description": "warning 状态边界"
+        },
+        "status-success-surface": {
+            "$value": "#f3f5e9",
+            "$description": "success 状态衬底"
+        },
+        "status-success-foreground": {
+            "$value": "#495812",
+            "$description": "success 状态文字与图标"
+        },
+        "status-success-border": {
+            "$value": "#9ead5d",
+            "$description": "success 状态边界"
+        },
+        "status-unread": {
+            "$value": "palette:blue/700",
+            "$description": "未读状态标记"
+        },
+        "status-info-surface": {
+            "$value": "#f4f7fb",
+            "$description": "info 状态衬底"
+        },
+        "status-info-foreground": {
+            "$value": "#1554a8",
+            "$description": "info 状态文字与图标"
+        },
+        "status-info-border": {
+            "$value": "#88addd",
+            "$description": "info 状态边界"
+        },
+        "sidebar": {
+            "$value": "#f9f9f6",
+            "$description": "侧栏表面"
+        },
+        "sidebar-foreground": {
+            "$value": "#1a2332",
+            "$description": "侧栏正文"
+        },
+        "sidebar-accent": {
+            "$value": "#eeeeeb",
+            "$description": "侧栏交互强调"
+        },
+        "sidebar-accent-foreground": {
+            "$value": "#1a2332",
+            "$description": "侧栏交互强调上的文字"
+        },
+        "toast": {
+            "$value": "#1a2332",
+            "$description": "轻提示底色"
+        },
+        "toast-foreground": {
+            "$value": "#ffffff",
+            "$description": "轻提示文字"
+        },
+        "toast-error": {
+            "$value": "#df7878",
+            "$description": "轻提示 error 图标"
+        },
+        "toast-warning": {
+            "$value": "#d2ab7b",
+            "$description": "轻提示 warning 图标"
+        },
+        "toast-success": {
+            "$value": "#9bd5be",
+            "$description": "轻提示 success 图标"
+        },
+        "toast-info": {
+            "$value": "#88addd",
+            "$description": "轻提示 info 图标"
+        },
+        "chart-1": {
+            "$value": "#467d5f",
+            "$description": "图表系列 1：学科 700 色 Life（填充与文字均 ≥4.5:1）"
+        },
+        "chart-2": {
+            "$value": "#6e5d8f",
+            "$description": "图表系列 2：学科 700 色 Matter（填充与文字均 ≥4.5:1）；代码高亮「关键字」"
+        },
+        "chart-3": {
+            "$value": "#467a83",
+            "$description": "图表系列 3：学科 700 色 Neuro（填充与文字均 ≥4.5:1）；代码高亮「类型/属性」"
+        },
+        "chart-4": {
+            "$value": "#50598c",
+            "$description": "图表系列 4：学科 700 色 Other（填充与文字均 ≥4.5:1）"
+        },
+        "chart-5": {
+            "$value": "#817042",
+            "$description": "图表系列 5：学科 700 色 Space（填充与文字均 ≥4.5:1）；代码高亮「字符串」"
+        },
+        "chart-6": {
+            "$value": "#4e759b",
+            "$description": "图表系列 6：学科 700 色 Earth（填充与文字均 ≥4.5:1）；代码高亮「函数/标题」"
+        },
+        "chart-7": {
+            "$value": "#946459",
+            "$description": "图表系列 7：学科 700 色 Aero（填充与文字均 ≥4.5:1）；代码高亮「数字/字面量」"
+        },
+        "selection": {
+            "$value": "#f4f7fb",
+            "$description": "持久选择表面"
+        },
+        "selection-foreground": {
+            "$value": "#1554a8",
+            "$description": "持久选择项的内容"
+        },
+        "selection-border": {
+            "$value": "#b8ceea",
+            "$description": "持久选择项的边界"
+        },
+        "text-selection": {
+            "$value": "#dde7f4",
+            "$description": "文字选区底色"
+        },
+        "window-background": {
+            "$value": "#f9f9f6",
+            "$description": "原生窗口底色"
+        },
+        "category-scp-surface": {
+            "$value": "#e4f0f0",
+            "$description": "SCP 类别衬底"
+        },
+        "category-scp-foreground": {
+            "$value": "#12575c",
+            "$description": "SCP 类别文字与图标"
+        },
+        "category-scp-border": {
+            "$value": "#9bd0d5",
+            "$description": "SCP 类别边界"
+        },
+        "category-skill-surface": {
+            "$value": "#ece4f0",
+            "$description": "Skill 类别衬底"
+        },
+        "category-skill-foreground": {
+            "$value": "#42125c",
+            "$description": "Skill 类别文字与图标"
+        },
+        "category-skill-border": {
+            "$value": "#be9bd5",
+            "$description": "Skill 类别边界"
+        },
+        "sidebar-theme-background": {
+            "$value": "#fefefb"
+        },
+        "sidebar-theme-card": {
+            "$value": "#ffffff"
+        },
+        "sidebar-theme-overlay": {
+            "$value": {
+                "hex": "#1a2332",
+                "alpha": 0.3
+            }
+        },
+        "sidebar-theme-sidebar": {
+            "$value": "#f9f9f6"
+        },
+        "sidebar-theme-sidebar-foreground": {
+            "$value": "#1a2332"
+        },
+        "sidebar-theme-sidebar-accent": {
+            "$value": "#eeeeeb"
+        },
+        "sidebar-theme-sidebar-accent-foreground": {
+            "$value": "#1a2332"
+        },
+        "sidebar-theme-foreground": {
+            "$value": "#1a2332"
+        },
+        "sidebar-theme-muted-foreground": {
+            "$value": "#7a8394"
+        },
+        "sidebar-theme-disabled-foreground": {
+            "$value": "#a8afbb"
+        },
+        "sidebar-theme-popover": {
+            "$value": "#ffffff"
+        },
+        "sidebar-theme-border": {
+            "$value": "#eeeeeb"
+        },
+        "sidebar-theme-border-strong": {
+            "$value": "{color.border-strong}"
+        },
+        "sidebar-theme-separator": {
+            "$value": "#f3f3f0"
+        },
+        "sidebar-theme-primary": {
+            "$value": "#1a2332"
+        },
+        "sidebar-theme-primary-foreground": {
+            "$value": "#ffffff"
+        },
+        "sidebar-theme-primary-hover": {
+            "$value": "#3a4556"
+        },
+        "sidebar-theme-accent": {
+            "$value": "#f6f6f3"
+        },
+        "sidebar-theme-accent-active": {
+            "$value": "#f3f3f0"
+        },
+        "sidebar-theme-secondary": {
+            "$value": "#f9f9f6"
+        },
+        "sidebar-theme-muted": {
+            "$value": "#f6f6f3"
+        },
+        "sidebar-theme-error": {
+            "$value": "#c03030"
+        },
+        "sidebar-theme-error-active": {
+            "$value": "#9a2020"
+        },
+        "sidebar-theme-error-surface": {
+            "$value": "#fdefef"
+        },
+        "sidebar-theme-error-border": {
+            "$value": "#df7878"
+        },
+        "sidebar-theme-ring": {
+            "$value": "#1554a8"
+        },
+        "sidebar-theme-brand-mark": {
+            "$value": "#1554a8"
+        },
+        "sidebar-theme-status-warning-surface": {
+            "$value": "#faf5ec"
+        },
+        "sidebar-theme-status-warning-foreground": {
+            "$value": "#865b2b"
+        },
+        "sidebar-theme-status-warning-border": {
+            "$value": "#d2ab7b"
+        },
+        "sidebar-theme-status-info-surface": {
+            "$value": "#f4f7fb"
+        },
+        "sidebar-theme-status-info-foreground": {
+            "$value": "#1554a8"
+        },
+        "sidebar-theme-status-info-border": {
+            "$value": "#88addd"
+        }
+    },
+    "radius": {
+        "$type": "dimension",
+        "xs": {
+            "$value": "2px",
+            "$description": "细小装饰"
+        },
+        "sm": {
+            "$value": "4px",
+            "$description": "默认圆角"
+        },
+        "md": {
+            "$value": "6px",
+            "$description": "中等圆角"
+        },
+        "lg": {
+            "$value": "8px",
+            "$description": "卡片、弹窗"
+        },
+        "xl": {
+            "$value": "12px",
+            "$description": "大圆角"
+        },
+        "2xl": {
+            "$value": "16px",
+            "$description": "加大圆角"
+        },
+        "3xl": {
+            "$value": "24px",
+            "$description": "超大圆角"
+        },
+        "4xl": {
+            "$value": "32px",
+            "$description": "特大圆角"
+        },
+        "full": {
+            "$value": "9999px",
+            "$description": "胶囊和圆形；无圆角直接写 0"
+        }
+    },
+    "control-height": {
+        "$type": "dimension",
+        "small": {
+            "$value": "24px",
+            "$description": "紧凑行内动作（Figma control/small）"
+        },
+        "medium": {
+            "$value": "32px",
+            "$description": "工具栏、图标按钮（Figma control/medium）"
+        },
+        "large": {
+            "$value": "36px",
+            "$description": "表单控件（Figma control/large）"
+        },
+        "extralarge": {
+            "$value": "40px",
+            "$description": "大号输入（Figma control/extralarge）"
+        }
+    },
+    "font-size": {
+        "$type": "dimension",
+        "2xs": {
+            "$value": "10px",
+            "$description": "Figma typography/size/2xs"
+        },
+        "xs": {
+            "$value": "12px",
+            "$description": "辅助文字（Figma typography/size/xs）"
+        },
+        "sm": {
+            "$value": "13px",
+            "$description": "正文与按钮（Figma typography/size/sm）"
+        },
+        "md": {
+            "$value": "14px",
+            "$description": "输入正文、导航行（Figma typography/size/md）"
+        },
+        "lg": {
+            "$value": "16px",
+            "$description": "卡片标题、三级标题（Figma typography/size/lg）"
+        },
+        "xl": {
+            "$value": "18px",
+            "$description": "小节标题（Figma typography/size/xl）"
+        },
+        "title": {
+            "$value": "24px",
+            "$description": "页面标题（Figma typography/size/title）"
+        },
+        "display": {
+            "$value": "32px",
+            "$description": "展示标题（Figma typography/size/display）"
+        }
+    },
+    "font-family": {
+        "$type": "fontFamily",
+        "sans": {
+            "$value": [
+                "PingFang SC",
+                "Noto Sans SC",
+                "Inter",
+                "Microsoft YaHei",
+                "-apple-system",
+                "BlinkMacSystemFont",
+                "Segoe UI",
+                "system-ui",
+                "sans-serif"
+            ],
+            "$description": "界面与正文字体：所有文字默认继承，antd 的 fontFamily 同源"
+        },
+        "serif": {
+            "$value": [
+                "Source Han Serif SC",
+                "Noto Serif SC",
+                "Songti SC",
+                "STSong",
+                "Georgia",
+                "serif"
+            ],
+            "$description": "标题 / 展示字体：页面一级标题、品牌与强调标题"
+        },
+        "mono": {
+            "$value": [
+                "SF Mono",
+                "SFMono-Regular",
+                "JetBrains Mono",
+                "Menlo",
+                "Consolas",
+                "ui-monospace",
+                "monospace"
+            ],
+            "$description": "等宽字体：代码、路径、ID、日志与数字编号；antd 的 fontFamilyCode 同源"
+        },
+        "sidebar-sans": {
+            "$value": [
+                "PingFang SC",
+                "Noto Sans SC",
+                "Inter",
+                "Microsoft YaHei",
+                "-apple-system",
+                "BlinkMacSystemFont",
+                "Segoe UI",
+                "system-ui",
+                "sans-serif"
+            ],
+            "$description": "侧栏与侧栏浮层的 sans 字体：与界面正文一致，PingFang SC 优先"
+        },
+        "sidebar-serif": {
+            "$value": [
+                "Songti SC",
+                "STSong",
+                "Noto Serif SC",
+                "Source Han Serif SC",
+                "Georgia",
+                "serif"
+            ],
+            "$description": "侧栏与侧栏浮层的 serif 字体"
+        },
+        "sidebar-mono": {
+            "$value": [
+                "JetBrains Mono",
+                "SF Mono",
+                "SFMono-Regular",
+                "Menlo",
+                "Consolas",
+                "ui-monospace",
+                "monospace"
+            ],
+            "$description": "侧栏与侧栏浮层的 mono 字体"
+        }
+    },
+    "layout": {
+        "$type": "dimension",
+        "title-bar": {
+            "$value": "46px",
+            "$description": "应用标题行高度（macOS 自绘标题栏）"
+        },
+        "title-bar-windows": {
+            "$value": "36px",
+            "$description": "Windows 标题行高度（系统标题栏按钮区，左侧放应用菜单）"
+        },
+        "traffic-light-inset": {
+            "$value": "84px",
+            "$description": "macOS 窗口左上角红绿灯按钮的让位宽度"
+        },
+        "windows-chat-title": {
+            "$value": "48px",
+            "$description": "Windows 任务页顶部标题条高度"
+        },
+        "auth-login-card-height": {
+            "$value": "470px",
+            "$description": "外部登录卡与验证码初始遮罩高度"
+        },
+        "auth-expanded-card-min-height": {
+            "$value": "480px",
+            "$description": "外部注册与找回密码卡最小高度"
+        }
+    },
+    "layer": {
+        "$type": "number",
+        "popup-base": {
+            "$value": 1400,
+            "$description": "应用浮层基准"
+        },
+        "app-dialog": {
+            "$value": 3000,
+            "$description": "应用级弹窗"
+        },
+        "diagnostic-drawer": {
+            "$value": 5000,
+            "$description": "诊断抽屉"
+        },
+        "app-message": {
+            "$value": 7000,
+            "$description": "全局消息"
+        }
+    },
+    "spacing": {
+        "2": {
+            "$value": "2px"
+        },
+        "4": {
+            "$value": "4px"
+        },
+        "6": {
+            "$value": "6px"
+        },
+        "8": {
+            "$value": "8px"
+        },
+        "10": {
+            "$value": "10px"
+        },
+        "12": {
+            "$value": "12px"
+        },
+        "14": {
+            "$value": "14px"
+        },
+        "16": {
+            "$value": "16px"
+        },
+        "20": {
+            "$value": "20px"
+        },
+        "24": {
+            "$value": "24px"
+        },
+        "32": {
+            "$value": "32px"
+        },
+        "40": {
+            "$value": "40px"
+        },
+        "48": {
+            "$value": "48px"
+        },
+        "$type": "dimension",
+        "$description": "统一间距阶梯，token 名即像素数"
+    },
+    "font-weight": {
+        "$type": "number",
+        "regular": {
+            "$value": 400,
+            "$description": "正文"
+        },
+        "medium": {
+            "$value": 500,
+            "$description": "标签"
+        },
+        "semibold": {
+            "$value": 600,
+            "$description": "强调"
+        },
+        "bold": {
+            "$value": 700,
+            "$description": "标题"
+        }
+    },
+    "line-height": {
+        "$type": "number",
+        "tight": {
+            "$value": 1,
+            "$description": "图标及短控件"
+        },
+        "heading": {
+            "$value": 1.25,
+            "$description": "标题"
+        },
+        "label": {
+            "$value": 1.4,
+            "$description": "短标签"
+        },
+        "body": {
+            "$value": 1.5,
+            "$description": "界面正文"
+        },
+        "reading": {
+            "$value": 1.7,
+            "$description": "长文阅读"
+        }
+    },
+    "duration": {
+        "$type": "duration",
+        "instant": {
+            "$value": "0ms",
+            "$description": "无动画"
+        },
+        "fast": {
+            "$value": "120ms",
+            "$description": "短反馈"
+        },
+        "normal": {
+            "$value": "180ms",
+            "$description": "常规反馈"
+        },
+        "slow": {
+            "$value": "300ms",
+            "$description": "面板过渡"
+        },
+        "spin": {
+            "$value": "900ms",
+            "$description": "加载循环"
+        }
+    },
+    "easing": {
+        "$type": "cubicBezier",
+        "standard": {
+            "$value": [0.25, 0.1, 0.25, 1],
+            "$description": "标准：同向移动与状态切换"
+        },
+        "enter": {
+            "$value": [0, 0, 0.2, 1],
+            "$description": "进入：元素进入画面，先快后慢"
+        },
+        "exit": {
+            "$value": [0.4, 0, 1, 1],
+            "$description": "离开：元素离开画面，先慢后快"
+        },
+        "linear": {
+            "$value": [0, 0, 1, 1],
+            "$description": "匀速：循环动画与进度"
+        }
+    },
+    "dimension": {
+        "$type": "dimension",
+        "border-width": {
+            "$value": "1px",
+            "$description": "普通边界"
+        },
+        "ring-width": {
+            "$value": "2px",
+            "$description": "键盘焦点宽度"
+        },
+        "ring-offset": {
+            "$value": "2px",
+            "$description": "键盘焦点偏移"
+        },
+        "icon-sm": {
+            "$value": "14px",
+            "$description": "紧凑图标"
+        },
+        "icon-md": {
+            "$value": "18px",
+            "$description": "默认图标"
+        }
+    },
+    "opacity": {
+        "$type": "number",
+        "disabled": {
+            "$value": 0.5,
+            "$description": "禁用透明度"
+        }
+    },
+    "shadow": {
+        "$type": "shadow",
+        "composer": {
+            "$value": {
+                "color": {
+                    "hex": "{color.shadow-color}",
+                    "alpha": 0.04
+                },
+                "offsetX": "0px",
+                "offsetY": "4px",
+                "blur": "16px",
+                "spread": "0px"
+            },
+            "$description": "输入框悬浮阴影"
+        },
+        "sm": {
+            "$value": {
+                "color": {
+                    "hex": "{color.shadow-color}",
+                    "alpha": 0.1
+                },
+                "offsetX": "0px",
+                "offsetY": "1px",
+                "blur": "3px",
+                "spread": "0px"
+            },
+            "$description": "轻阴影"
+        },
+        "popover": {
+            "$value": {
+                "color": {
+                    "hex": "{color.shadow-color}",
+                    "alpha": 0.1
+                },
+                "offsetX": "0px",
+                "offsetY": "4px",
+                "blur": "12px",
+                "spread": "0px"
+            },
+            "$description": "浮层阴影：提示气泡、菜单、弹出面板共用"
+        },
+        "sidebar-preview": {
+            "$value": {
+                "color": {
+                    "hex": "{color.shadow-color}",
+                    "alpha": 0.08
+                },
+                "offsetX": "0px",
+                "offsetY": "6px",
+                "blur": "10px",
+                "spread": "0px"
+            },
+            "$description": "收起侧边栏后的悬停预览阴影"
+        },
+        "toast": {
+            "$value": {
+                "color": {
+                    "hex": "{color.shadow-color}",
+                    "alpha": 0.3
+                },
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "32px",
+                "spread": "0px"
+            },
+            "$description": "轻提示阴影"
+        },
+        "dialog": {
+            "$value": {
+                "color": {
+                    "hex": "{color.shadow-color}",
+                    "alpha": 0.2
+                },
+                "offsetX": "0px",
+                "offsetY": "12px",
+                "blur": "40px",
+                "spread": "0px"
+            },
+            "$description": "对话框阴影"
+        }
+    },
+    "letter-spacing": {
+        "$type": "dimension",
+        "tight": {
+            "$value": "-0.02em",
+            "$description": "紧凑字距：大标题"
+        },
+        "label": {
+            "$value": "0.04em",
+            "$description": "加宽字距：短标签"
+        },
+        "eyebrow": {
+            "$value": "0.12em",
+            "$description": "最宽字距：眉题小字"
+        }
+    },
+    "number": {
+        "$type": "number",
+        "icon-stroke": {
+            "$value": 1.5,
+            "$description": "默认图标线宽"
+        }
+    },
+    "gradient": {
+        "$type": "gradient",
+        "category-scp-avatar": {
+            "$value": "linear-gradient(135deg, {color.category-scp-foreground}, color-mix(in srgb, {color.category-scp-foreground} 50%, {color.card}))",
+            "$description": "SCP 类别头像底"
+        },
+        "paper-dots": {
+            "$value": "radial-gradient(circle, color-mix(in srgb, {color.foreground} 5%, transparent) 1px, transparent 1.25px)",
+            "$description": "纸面点阵纹理"
+        },
+        "$description": "跨组件共享的装饰渐变；只写 CSS 表达式，颜色只能用 {color.*} 引用。单个组件独有的渐变写在该组件的 CSS Module。"
+    }
+}

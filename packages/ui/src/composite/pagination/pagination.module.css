@@ -1,0 +1,91 @@
+/*
+ * 分页器：三档尺寸只在 .nav 上换变量（按钮边长、间距、页码字号行高），按钮和省略号共用。
+ * 页码默认色：设计稿 #4e5969 无 token，取最接近的 --primary-hover。
+ * 箭头和页码一样不带边框：悬停 #f3f3f0（--accent-active），按下和页码悬停 #eeeeeb，设计稿没有
+ * 对应的底色 token，取同值的 --border；禁用 #c8ccd4 无 token，取最接近的 --disabled-foreground。
+ */
+.nav {
+    --pagination-size: var(--control-height-large);
+    --pagination-gap: 12px;
+    --pagination-font-size: var(--font-size-md);
+    --pagination-line-height: 22px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pagination-gap);
+}
+
+.nav[data-size='medium'] {
+    --pagination-size: var(--control-height-medium);
+    --pagination-gap: 8px;
+}
+
+.nav[data-size='small'] {
+    --pagination-size: var(--control-height-small);
+    --pagination-gap: 4px;
+    --pagination-font-size: var(--font-size-xs);
+    --pagination-line-height: 20px;
+}
+
+.arrow,
+.page,
+.ellipsis {
+    display: inline-flex;
+    box-sizing: border-box;
+    width: var(--pagination-size);
+    height: var(--pagination-size);
+    align-items: center;
+    justify-content: center;
+}
+
+.arrow,
+.page {
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.page,
+.ellipsis {
+    color: var(--primary-hover);
+    font-size: var(--pagination-font-size);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--pagination-line-height);
+}
+
+.arrow {
+    color: var(--foreground);
+}
+
+.arrow:not(:disabled):hover {
+    background: var(--accent-active);
+}
+
+.arrow:not(:disabled):active {
+    background: var(--border);
+}
+
+.arrow:disabled {
+    color: var(--disabled-foreground);
+    cursor: not-allowed;
+}
+
+.page {
+    font-variant-numeric: tabular-nums;
+}
+
+.page:not([aria-current='page']):hover {
+    background: var(--border);
+}
+
+.page[aria-current='page'] {
+    background: var(--accent-active);
+    color: var(--foreground);
+}
+
+.ellipsis {
+    user-select: none;
+}

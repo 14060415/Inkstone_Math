@@ -1,0 +1,13 @@
+/* 方案切换：浮在首页右下角，胶囊外壳包住 Segmented 的轨道，避免裸轨道混进正文层级。 */
+.root {
+    position: absolute;
+    inset-block-end: var(--spacing-24);
+    inset-inline-end: var(--spacing-24);
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-4);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+}

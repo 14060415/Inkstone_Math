@@ -1,0 +1,5 @@
+/* 标题栏落在可拖拽区域里，按钮必须显式退出拖拽才能点击。 */
+.root {
+    app-region: no-drag;
+    -webkit-app-region: no-drag;
+}

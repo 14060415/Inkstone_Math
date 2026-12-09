@@ -1,0 +1,9 @@
+/* 无图头像：弱表面底 + 首字；单类权重，调用方 className 可以换底色与字体。 */
+.root {
+    flex-shrink: 0;
+    border: var(--dimension-border-width) solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-medium);
+}

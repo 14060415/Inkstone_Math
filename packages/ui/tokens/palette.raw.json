@@ -1,0 +1,3987 @@
+{
+    "$description": "Storybook 原始色阶色板结构；color.neutral 已替换为 Figma 书生·端砚 Primitives 当前色号。",
+    "$extensions": {
+        "com.inkstone.palette": {
+            "source": "figma",
+            "fileKey": "EnDl2lL8zsKVPyRDR5zIpS",
+            "fileUrl": "https://www.figma.com/design/EnDl2lL8zsKVPyRDR5zIpS/?node-id=1690-3541&view=variables",
+            "collections": ["Color Semantic", "Brand · Discipline Colors"],
+            "primitiveCollection": "Primitives",
+            "cssEmission": "none",
+            "stepNaming": "display steps strip leading zeros (050→50, 000→0); Figma path kept under $extensions.com.inkstone.figma.path",
+            "neutralSource": {
+                "figmaFileKey": "EnDl2lL8zsKVPyRDR5zIpS",
+                "collection": "Primitives",
+                "mode": "Value",
+                "exportedAt": "2026-10-17T09:38:35+08:00",
+                "note": "neutral 替换为 Figma Primitives 实时色号；其余色族保持 Storybook palette.raw.json",
+                "changedSteps": {
+                    "500": {
+                        "from": "#636363",
+                        "to": "#606060"
+                    },
+                    "550": {
+                        "from": "#555555",
+                        "to": "#545454"
+                    },
+                    "650": {
+                        "from": "#3a3a3a",
+                        "to": "#3c3c3c"
+                    },
+                    "700": {
+                        "from": "#2e2e2e",
+                        "to": "#323232"
+                    },
+                    "750": {
+                        "from": "#222222",
+                        "to": "#2b2b2b"
+                    },
+                    "800": {
+                        "from": "#161616",
+                        "to": "#242424"
+                    },
+                    "850": {
+                        "from": "#0b0b0b",
+                        "to": "#1b1b1b"
+                    },
+                    "900": {
+                        "from": "#030303",
+                        "to": "#101010"
+                    }
+                }
+            }
+        }
+    },
+    "color": {
+        "amber": {
+            "50": {
+                "$type": "color",
+                "$value": "#faf5ec",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/050",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#f4e9da",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#f0e1cd",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#ecdac2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#e6cfb0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#dfc39e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#d9b78d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#d2ab7b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/400",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#cba26d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#c49860",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#c29252",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#bf8f49",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/600",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#b9843c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/650",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#a57335",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#956730",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#865b2b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/800",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#5f401c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#3b260e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#1a0f04",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "amber/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "blue": {
+            "50": {
+                "$type": "color",
+                "$value": "#f4f7fb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/050",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#dde7f4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#cadaef",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#b8ceea",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/200",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#a0bde4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#88addd",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/300",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#76a1da",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#6495d6",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#5289d3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#3f7dcf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#3573c5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#2b68bb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#205eb2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#1554a8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/700",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#104894",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#0c3c80",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/800",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#072d62",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#031e46",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#01102c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "blue/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "cyan": {
+            "50": {
+                "$type": "color",
+                "$value": "#eff5f5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#e4f0f0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#d2e8e9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#c0e0e2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#aed8dc",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#9bd0d5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/300",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#88c9d0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#73c3ca",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#5cbcc5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#40b5bf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#39abb5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#33a1aa",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#2c98a0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#258e96",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/700",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#208087",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#1b7278",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#17646a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#12575c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/900",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#021517",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "cyan/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "indigo": {
+            "50": {
+                "$type": "color",
+                "$value": "#f4f5f9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#e7e9f2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#dee1ed",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#d6d9e9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#cdd1e4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#c5c9df",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#b9bdd7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#acb2cf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#a0a6c8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#949bc0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#898fb8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#7d84b0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#666e9e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#50598c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#3b447a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#272f68",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#1d2452",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#14193d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#0b0e29",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "indigo/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "lavender": {
+            "50": {
+                "$type": "color",
+                "$value": "#f7f4fa",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#eee8f4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#e7dff0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#e1d6ec",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#dacde7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#d4c4e3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#cab9db",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#c1add3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#b7a2cb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#ae97c4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#a48cbc",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#9b81b4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#846fa1",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#6e5d8f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#584c7d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#443b6b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#322b51",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#211c38",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#120e21",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "lavender/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "magenta": {
+            "50": {
+                "$type": "color",
+                "$value": "#f5eff1",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#f0e4e9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#ead2dd",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#e3bfd0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#dcadc4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#d59bb8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/300",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#d186aa",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#cc709d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#c6598f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#bf4082",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#b5397b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#aa3374",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#a02c6d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#962566",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/700",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#87205c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#781b52",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#6a1748",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#5c123f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/900",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#240316",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "magenta/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "mint": {
+            "50": {
+                "$type": "color",
+                "$value": "#eff5f3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#e4f0ec",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#d2e9e0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#c0e3d5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#aedcc9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#9bd5be",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/300",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#88d0b4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#73caa9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#5cc59f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#40bf95",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#39b58d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#33aa85",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#2ca07d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#259675",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/700",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#208769",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#1b785e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#176a52",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#125c47",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/900",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#02160f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "mint/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "neutral": {
+            "0": {
+                "$type": "color",
+                "$value": "#ffffff",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/000",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "50": {
+                "$type": "color",
+                "$value": "#eeeeee",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#dedede",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#cecece",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#bebebe",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#aeaeae",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#9e9e9e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#8f8f8f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#808080",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#717171",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#606060",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#545454",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#484848",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#3c3c3c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#323232",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#2b2b2b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#242424",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#1b1b1b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#101010",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#000000",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "neutral/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false,
+                        "updatedFromFigma": true
+                    }
+                }
+            }
+        },
+        "olive": {
+            "50": {
+                "$type": "color",
+                "$value": "#f3f5e9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/050",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#e3e9d0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#dae2bd",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#d2dbaf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#c5cf9b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#b8c487",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#abb872",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#9ead5d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/400",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#92a350",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#869942",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#788c32",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#70842a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/600",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#657a1f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/650",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#596c1a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#516216",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#495812",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/800",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#34400b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#212905",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#0f1401",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "olive/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "red": {
+            "50": {
+                "$type": "color",
+                "$value": "#fdefef",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/050",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#f7dcdc",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#f6cece",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#f3c2c2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#efb0af",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#ea9e9d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#e58b8a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#df7878",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/400",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#d96a6a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#d35b5b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#cb4949",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#c63e3e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/600",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#c03030",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/650",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#b12a2a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#a52525",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#9a2020",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/800",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#711515",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#4b0a0a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#270303",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "red/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "sage": {
+            "50": {
+                "$type": "color",
+                "$value": "#f3f8f5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#e5f1ea",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#daebe1",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#cee4d8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#c3ded0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#b8d8c7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#abcebc",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#9fc4b0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#93bba5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#86b19a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#7aa78f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#6e9e84",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#5e9276",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#4e8567",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#3e795a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#2d6d4c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#1e4e35",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#103020",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#04160c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sage/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "sand": {
+            "50": {
+                "$type": "color",
+                "$value": "#faf7ef",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#f1e8d7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#ebdfc8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#e4d5b8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#decca9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#d8c39a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#cfb98e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#c7b083",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#bea777",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#b69d6c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#ad9460",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#a58b55",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#96814e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#887748",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#796d41",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#6b633b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#4c4628",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#2f2b17",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#141207",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "sand/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "slate-alpha": {
+            "900-010": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.1)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-010",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-020": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.2)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-020",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-030": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.3)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-030",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-040": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.4)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-040",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-050": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.5)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-060": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.6)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-060",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-070": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.7)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-070",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-080": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.8)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-080",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900-090": {
+                "$type": "color",
+                "$value": "rgba(26,35,50,0.9)",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate-alpha/900-090",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "slate": {
+            "50": {
+                "$type": "color",
+                "$value": "#e1e3e7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#d8dbe1",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#d0d4da",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#c8ccd4",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/200",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#b8bdc7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#a8afbb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/300",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#9ca4b1",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#9199a7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#858e9e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#7a8394",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#697384",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#596374",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#495465",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#3a4556",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/700",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#323c4d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#2a3444",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#222b3b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#1a2332",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/900",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#0c121b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "slate/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "steel-blue": {
+            "50": {
+                "$type": "color",
+                "$value": "#f2f6fa",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#e3ecf5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#d8e4f2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#cdddf0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#c3d5ed",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#b8ceea",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#acc4e1",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#a1bbd9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#95b1d0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#8aa8c8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#7e9ebf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#7395b7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#6085a9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#4e759b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#3c668e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#295780",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#1c3f5e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#0f283e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#051320",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "steel-blue/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "teal": {
+            "50": {
+                "$type": "color",
+                "$value": "#f1f7f7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#dcebec",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#d2e6e7",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#c9e0e2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#bfdbdd",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#b5d6d8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#a9cfd2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#9ec8cb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#92c1c5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#86bbbf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#7ab4b8",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#6eadb2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#5e989f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#4f838c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#406f7a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#325b68",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#22424b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#142a31",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#071418",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "teal/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "terracotta": {
+            "50": {
+                "$type": "color",
+                "$value": "#faf4f2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#f2e3df",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/100",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#edd8d2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#e7ccc5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#e2c1b9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#dcb6ac",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#d6ada2",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#d1a398",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#cb9a8e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#c59084",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#bf877a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#b97e70",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#a67164",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#946459",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#82574e",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#714b43",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#52352f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": true
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#35211d",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#1a0e0c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "terracotta/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "violet": {
+            "50": {
+                "$type": "color",
+                "$value": "#f3eff5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/050",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#ece4f0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#e0d2ea",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/150",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#d5bfe3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/200",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#c9addc",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/250",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#be9bd5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/300",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#b186d0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/350",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#a570cb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#9859c5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#8c40bf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/500",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#8439b5",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#7c33aa",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#752ca0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#6d2596",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/700",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#622087",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#571b78",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#4c176a",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#42125c",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/900",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#1c0429",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "violet/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        },
+        "warm-gray": {
+            "50": {
+                "$type": "color",
+                "$value": "#fefefb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/050",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "100": {
+                "$type": "color",
+                "$value": "#f9f9f6",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/100",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "150": {
+                "$type": "color",
+                "$value": "#f6f6f3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/150",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "200": {
+                "$type": "color",
+                "$value": "#f3f3f0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/200",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "250": {
+                "$type": "color",
+                "$value": "#eeeeeb",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/250",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "300": {
+                "$type": "color",
+                "$value": "#e6e6e3",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/300",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "350": {
+                "$type": "color",
+                "$value": "#dcdcd9",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/350",
+                        "referencedBySemantic": true,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "400": {
+                "$type": "color",
+                "$value": "#d0d0cd",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/400",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "450": {
+                "$type": "color",
+                "$value": "#c2c2bf",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/450",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "500": {
+                "$type": "color",
+                "$value": "#b4b3b0",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/500",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "550": {
+                "$type": "color",
+                "$value": "#9f9f9b",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/550",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "600": {
+                "$type": "color",
+                "$value": "#8b8b88",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/600",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "650": {
+                "$type": "color",
+                "$value": "#787875",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/650",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "700": {
+                "$type": "color",
+                "$value": "#656563",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/700",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "750": {
+                "$type": "color",
+                "$value": "#535351",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/750",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "800": {
+                "$type": "color",
+                "$value": "#414140",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/800",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "850": {
+                "$type": "color",
+                "$value": "#30302f",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/850",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "900": {
+                "$type": "color",
+                "$value": "#202020",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/900",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            },
+            "950": {
+                "$type": "color",
+                "$value": "#121211",
+                "$extensions": {
+                    "com.inkstone.figma": {
+                        "path": "warm-gray/950",
+                        "referencedBySemantic": false,
+                        "referencedByDiscipline": false
+                    }
+                }
+            }
+        }
+    }
+}

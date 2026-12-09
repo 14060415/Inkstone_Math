@@ -1,0 +1,68 @@
+.root {
+    display: inline-grid;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    place-items: center;
+    overflow: hidden;
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-md);
+}
+.root[data-size='sm'] {
+    width: var(--control-height-medium);
+    height: var(--control-height-medium);
+}
+.root[data-size='md'] {
+    width: var(--control-height-large);
+    height: var(--control-height-large);
+}
+.root[data-size='lg'] {
+    width: var(--control-height-extralarge);
+    height: var(--control-height-extralarge);
+}
+.root[data-shape='round'] {
+    border-radius: var(--radius-full);
+}
+.root[data-tone='neutral'] {
+    background: var(--secondary);
+    color: var(--foreground);
+    border-color: var(--border);
+}
+.root[data-tone='info'] {
+    background: var(--status-info-surface);
+    color: var(--status-info-foreground);
+    border-color: var(--status-info-border);
+}
+.root[data-tone='warning'] {
+    background: var(--status-warning-surface);
+    color: var(--status-warning-foreground);
+    border-color: var(--status-warning-border);
+}
+.root[data-tone='success'] {
+    background: var(--status-success-surface);
+    color: var(--status-success-foreground);
+    border-color: var(--status-success-border);
+}
+.root[data-tone='error'] {
+    background: var(--error-surface);
+    color: var(--error);
+    border-color: var(--error-border);
+}
+.root[data-tone='scp'] {
+    background: var(--category-scp-surface);
+    color: var(--category-scp-foreground);
+    border-color: var(--category-scp-border);
+}
+.root[data-tone='skill'] {
+    background: var(--category-skill-surface);
+    color: var(--category-skill-foreground);
+    border-color: var(--category-skill-border);
+}
+.root[data-tone='runtime'] {
+    background: var(--status-warning-surface);
+    color: var(--status-warning-foreground);
+    border-color: var(--status-warning-border);
+}
+/* 不占 1px 透明边框：否则方块底色会从边框处透出，围着内容显出一圈色边。 */
+.root[data-bordered='false'] {
+    border: none;
+}

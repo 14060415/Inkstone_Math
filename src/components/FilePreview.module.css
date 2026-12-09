@@ -1,0 +1,176 @@
+/**
+ * 文件正文预览的排版：正文从抽屉搬进工作空间面板后，可用宽度从 520 降到 300 上下，
+ * 所以字号、代码块内边距都按面板宽度取小一档；颜色与分割线全部用 Token。
+ */
+
+.markdown {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+.codeBox {
+    display: flex;
+    flex-direction: column;
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    overflow: hidden;
+}
+
+.codeHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-10);
+    border-bottom: var(--dimension-border-width) solid var(--separator);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+.code {
+    margin: 0;
+    padding: var(--spacing-8) var(--spacing-10);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+/* 一行一个 code-line（flex 两列：行号 + 正文）。类名由 lib/preview.ts 直接拼进 HTML，
+   CSS Modules 会给本地类名加哈希，所以这里必须用 :global，否则样式一条都落不上。 */
+.code :global(.code-line) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+}
+
+/* 行号列固定宽度右对齐：三位数行号（长脚本）也不会把正文推歪；复制时不会被选中。 */
+.code :global(.code-no) {
+    flex: none;
+    width: var(--spacing-20);
+    text-align: end;
+    color: var(--muted-foreground);
+    user-select: none;
+}
+
+/* 正文列：面板只有 300 上下，源码软换行折开，续行自然对齐正文列，不用横向拖着读。 */
+.code :global(.code-text) {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 三类 token：关键字用主色、字符串用下划线、注释压到弱化色。
+   只做「能一眼分出结构」的强度，不做编辑器级的语法着色。 */
+.code :global(.tok-key) {
+    color: var(--primary);
+}
+
+.code :global(.tok-string) {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+}
+
+.code :global(.tok-comment) {
+    color: var(--muted-foreground);
+    font-style: italic;
+}
+
+/* CSV 产物：面板只有 300 上下，表格自己横向滚，不能把面板顶宽。
+   单元格 nowrap + 表宽取内容宽，列多时才出现滚动条；列少时仍铺满面板。 */
+.tableWrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    overflow: auto;
+}
+
+.table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+}
+
+.table th,
+.table td {
+    padding: var(--spacing-6) var(--spacing-10);
+    border-bottom: var(--dimension-border-width) solid var(--separator);
+    text-align: start;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.table th {
+    position: sticky;
+    top: 0;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+/* 数字列：右对齐 + 等宽字体，位数对齐才看得出量级差。 */
+.table [data-align='end'] {
+    text-align: end;
+}
+
+.table td[data-mono='true'] {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.tableNote {
+    margin: 0;
+    padding: 0 var(--spacing-10) var(--spacing-8);
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+/* 图像产物：原型不内嵌位图，用一个可读的占位块说明它是什么。 */
+.imageBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-24) var(--spacing-12);
+    border: var(--dimension-border-width) dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+.imageBox small {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+}
+
+/* 没有内嵌正文时的提示：一行说明，不铺满整块画布，也不伪装成渲染结果。 */
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+}
+
+.notice svg {
+    flex: none;
+    margin-top: var(--spacing-2);
+}

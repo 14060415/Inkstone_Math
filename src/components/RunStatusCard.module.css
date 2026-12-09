@@ -1,0 +1,223 @@
+/* 任务结果卡：状态色只用在图标与细线上，正文保持前景色，避免整块变彩色。 */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-14);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+}
+
+.card[data-status='queued'] {
+    background: var(--muted);
+}
+
+.card[data-status='done'] {
+    border-color: var(--status-success-border);
+}
+
+.card[data-status='partial'] {
+    border-color: var(--status-warning-border);
+}
+
+.card[data-status='failed'] {
+    border-color: var(--error-border);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+.glyph {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--muted-foreground);
+}
+
+.card[data-status='active'] .glyph {
+    color: var(--status-info-foreground);
+}
+
+.card[data-status='done'] .glyph {
+    color: var(--status-success-foreground);
+}
+
+.card[data-status='partial'] .glyph {
+    color: var(--status-warning-foreground);
+}
+
+.card[data-status='failed'] .glyph {
+    color: var(--error);
+}
+
+.headline {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+}
+
+.stamp {
+    margin-inline-start: auto;
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.body {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+.hint {
+    flex: 1;
+    min-width: 0;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+}
+
+/* 进度条只有 4px：它表达「还在动」，不承担精确读数的职责（百分比在文案里）。 */
+.progress {
+    height: var(--spacing-4);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+}
+
+.progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--status-info-foreground);
+    transition: width 320ms ease;
+}
+
+.facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+}
+
+.facts > div {
+    display: flex;
+    gap: var(--spacing-8);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+}
+
+.facts dt {
+    flex: none;
+    min-width: calc(var(--spacing-32) * 2);
+    color: var(--muted-foreground);
+}
+
+.facts dd {
+    margin: 0;
+    color: var(--foreground);
+}
+
+.split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-4);
+}
+
+.splitLabel {
+    margin-bottom: var(--spacing-4);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+.plainList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding-inline-start: var(--spacing-16);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-reading);
+    color: var(--foreground);
+}
+
+.plainList[data-open='true'] li::marker {
+    color: var(--status-warning-foreground);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.artifacts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding-top: var(--spacing-8);
+    border-top: var(--dimension-border-width) solid var(--separator);
+}
+
+.artifactsLabel {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+.artifactList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.artifact {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-6);
+    border: var(--dimension-border-width) solid transparent;
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+}
+
+.artifact:hover,
+.artifact:focus-within {
+    border-color: var(--border);
+    background: var(--accent);
+}
+
+.artifactText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+}
+
+.artifactName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    color: var(--foreground);
+}
+
+.artifactMeta {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}

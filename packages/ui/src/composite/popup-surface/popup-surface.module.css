@@ -1,0 +1,5 @@
+/* 与菜单弹层同一套浮层外观；内嵌的 antd 菜单去掉自己的边框，由这里的外框统一承担。 */
+.root {
+    composes: root from '../../shared/menu-surface.module.css';
+    padding: var(--spacing-4);
+}

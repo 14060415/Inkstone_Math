@@ -1,0 +1,25 @@
+{
+    "name": "@inkstone/icons",
+    "version": "0.1.0",
+    "private": true,
+    "description": "端砚 Renderer 图标库：转发 lucide-react，并用 createLucideIcon 扩展自定义图标；由宿主 Vite 直接编译 TS 源",
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./src/index.ts",
+            "default": "./src/index.ts"
+        }
+    },
+    "sideEffects": [
+        "*.css"
+    ],
+    "files": [
+        "src"
+    ],
+    "peerDependencies": {
+        "react": "catalog:"
+    },
+    "dependencies": {
+        "lucide-react": "catalog:"
+    }
+}

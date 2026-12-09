@@ -1,0 +1,465 @@
+.sidebar {
+    /* 侧栏表面 surface/Background（--sidebar = warm-gray/100 #F9F9F6）；
+       悬停统一 surface/Focus（--accent-active #F3F3F0），选中 surface/Deep（--sidebar-accent #EEEEEB）。 */
+    --accent: var(--accent-active);
+
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    /* 品牌区 / 新对话 / 会话列表三段之间按间距规范取一档 24；
+       段内的紧凑度交给各自的 padding-block，不靠外层 gap 兼顾两件事。 */
+    gap: var(--spacing-24);
+    width: var(--app-sidebar-width);
+    height: 100%;
+    padding: var(--spacing-12);
+    border-right: var(--dimension-border-width) solid var(--border);
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+}
+
+.sidebar[data-collapsed='true'] {
+    width: var(--app-sidebar-rail-width);
+    padding-inline: var(--spacing-8);
+}
+
+/* 分隔条压在右侧边框上：10px 命中区居中于边框，指示线正好落在 1px 边框处。 */
+.resizeHandle {
+    inset-inline-end: calc(var(--spacing-4) * -1 - var(--dimension-border-width));
+}
+
+.brand {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-4);
+}
+
+/* 品牌区：横版 Logo（品牌资产，非通用图标）+ 右侧「数学」tag（产品域，用中性 tag 而非状态色）。 */
+.brandIdentity {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+/* Logo 按钮：复用 Button link 变体保留键盘焦点环，去掉默认内边距与描边以免悬停抖动；
+   Logo 始终保持原尺寸不缩放，横向空间不足时经容器查询切为仅头像版本。 */
+.brandHome {
+    --button-border-width: 0;
+    --button-padding-inline: 0;
+
+    flex: none;
+}
+
+.brandHome > span {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 保持原比例不缩放，避免拖拽窄侧栏时横版 Logo 被压小。 */
+.brandLogo {
+    flex: none;
+    align-self: center;
+    display: block;
+    width: auto;
+    height: var(--control-height-medium);
+    object-fit: contain;
+    object-position: left center;
+}
+
+/* 窄侧栏时的仅头像版本：与收起态头像同源同尺寸，默认隐藏。 */
+.brandLogoCompact {
+    flex: none;
+    align-self: center;
+    display: none;
+    width: var(--control-height-medium);
+    height: var(--control-height-medium);
+    object-fit: contain;
+}
+
+/* 横向空间放不下完整横版 Logo +「数学」tag + 收起按钮时，切换为仅头像版本。 */
+@container (max-width: 212px) {
+    .brandLogo {
+        display: none;
+    }
+
+    .brandLogoCompact {
+        display: block;
+    }
+}
+
+/* tag 不参与收缩，宽度不够时让 logo 让位。 */
+.brandTag {
+    flex: none;
+}
+
+.collapseToggle {
+    margin-left: auto;
+    color: var(--muted-foreground);
+}
+
+/* 收起态：头像与展开按钮叠在同一个 24px 槽位里，靠 hover / 焦点切换，宽度不变不跳动。 */
+.brandMark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--control-height-medium);
+    height: var(--control-height-medium);
+}
+
+.brandMarkImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* 收起态：头像与展开按钮叠在同一个居中槽位里，靠 hover / 展开按钮的键盘焦点切换，位置不动不跳。
+   只响应展开按钮自身的 :focus-visible（不绑整条侧栏的 :focus-within），避免鼠标点收起或点会话后
+   焦点留在侧栏内导致两套方案在收起态一直卡在展开按钮、露不出书生头像。 */
+.sidebar[data-collapsed='true'] .brand {
+    display: grid;
+    place-items: center;
+    padding-inline: 0;
+}
+
+.sidebar[data-collapsed='true'] .brandMark,
+.sidebar[data-collapsed='true'] .collapseToggle {
+    grid-area: 1 / 1;
+    margin-inline: 0;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+/* 默认：只露头像；按钮淡出且不吃点击，但仍留在 Tab 顺序里，键盘能聚焦到它。 */
+.sidebar[data-collapsed='true'] .collapseToggle {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* hover 侧栏任意区域、或键盘 Tab 聚焦到展开按钮：换成展开按钮。 */
+.sidebar[data-collapsed='true']:is(:hover, :has(.collapseToggle:focus-visible)) .brandMark {
+    opacity: 0;
+}
+
+.sidebar[data-collapsed='true']:is(:hover, :has(.collapseToggle:focus-visible)) .collapseToggle {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.newChat {
+    padding-block: var(--spacing-8);
+}
+
+.sidebar[data-collapsed='true'] .newChat {
+    display: flex;
+    justify-content: center;
+}
+
+.list {
+    flex: 1;
+    min-height: 0;
+}
+
+/* 会话行不再逐行留白：行距由行高与菜单内部的 gap 决定，列表整体更紧凑；
+   两套方案共用 .item，方案一的时间徽标、方案二的模式 tag 都跟着一起收紧。 */
+.item {
+    min-width: 0;
+    margin-block: 0;
+}
+
+/* 行尾留出时间徽标与「更多」按钮的位置，标题在到达前先省略。 */
+.item .itemButton {
+    padding-inline-end: var(--spacing-48);
+}
+
+/* 左侧图标位：Agent 识别图标 + 右下角状态点（同一 16px 槽位，不额外占宽度）。 */
+.itemIcon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--spacing-16);
+    height: var(--spacing-16);
+    color: var(--muted-foreground);
+}
+
+.itemButton[data-active] .itemIcon {
+    color: var(--sidebar-accent-foreground);
+}
+
+/* 会话状态点：贴在图标右下角，10px 尺寸搭配侧栏底色描边，与 Logo 清晰分离。 */
+.statusDot {
+    position: absolute;
+    inset-block-end: calc(var(--spacing-4) * -1);
+    inset-inline-end: calc(var(--spacing-4) * -1);
+    width: var(--spacing-10);
+    height: var(--spacing-10);
+    border: var(--spacing-2) solid var(--sidebar);
+    border-radius: var(--radius-full);
+    background: var(--muted-foreground);
+}
+
+/* 会话行悬停：surface/Focus；选中保持 surface/Deep。 */
+.item:is(:hover, :focus-within) > .itemButton:not([data-active]) {
+    background: var(--accent-active);
+}
+
+.item:is(:hover, :focus-within) > .itemButton:not([data-active]) .statusDot {
+    border-color: var(--accent-active);
+}
+
+.itemButton[data-active] .statusDot {
+    border-color: var(--sidebar-accent);
+}
+
+/* 运行中：旋转的蓝色环形，底色与侧栏表面一致以与 Agent Logo 清晰分离。
+   显式限定内部 svg 尺寸，避免被 SidebarMenuButton 的通用 svg 规则拉成 16px。 */
+.statusSpinner {
+    position: absolute;
+    inset-block-end: calc(var(--spacing-2) * -1);
+    inset-inline-end: calc(var(--spacing-2) * -1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--sidebar);
+    color: var(--link-active);
+}
+
+.statusSpinner svg {
+    flex: none;
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+    stroke-width: 3.2;
+}
+
+.item:is(:hover, :focus-within) > .itemButton:not([data-active]) .statusSpinner {
+    background: var(--accent-active);
+}
+
+.itemButton[data-active] .statusSpinner {
+    background: var(--sidebar-accent);
+}
+
+/* 排队中：中性等待色 + 舒缓呼吸微动效，表达「已提交、排队调度中」。 */
+.statusDot[data-status='queued'] {
+    background: var(--muted-foreground);
+    animation: statusBreathe 2.2s var(--easing-standard) infinite;
+}
+
+/* 运行中：信息蓝 + 外圈扩散脉冲，直观呈现任务正在执行。 */
+.statusDot[data-status='active'] {
+    background: var(--status-info-foreground);
+}
+
+.statusDot[data-status='active']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background: var(--status-info-foreground);
+    opacity: 0.45;
+    animation: statusPulse 2.2s var(--easing-standard) infinite;
+    pointer-events: none;
+}
+
+.statusDot[data-status='waiting'] {
+    background: var(--status-warning-foreground);
+    animation: statusBreathe 2.4s var(--easing-standard) infinite;
+}
+
+@keyframes statusPulse {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.5;
+    }
+    70%,
+    100% {
+        transform: scale(1.45);
+        opacity: 0;
+    }
+}
+
+@keyframes statusBreathe {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(0.84);
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .statusDot[data-status='queued'],
+    .statusDot[data-status='waiting'],
+    .statusDot[data-status='active']::after {
+        animation: none;
+    }
+}
+
+/* 部分完成：与等待确认同色（都需要留意），形状差异交给方案二的行首图标。 */
+.statusDot[data-status='partial'] {
+    background: var(--status-warning-foreground);
+}
+
+.statusDot[data-status='done'] {
+    background: var(--status-success-foreground);
+}
+
+.statusDot[data-status='failed'] {
+    background: var(--error);
+}
+
+.statusDot[data-status='stopped'] {
+    background: var(--border);
+}
+
+.itemMeta {
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 方案二的模式 tag：不使用状态色，状态交给行首图标；tag 只说明这个会话用哪种模式跑。 */
+.itemMode {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    pointer-events: none;
+}
+
+/* 标题占满剩余宽度、自己省略；右侧留给模式 tag（参与流式布局，不需要额外 padding 预留）。 */
+.item .itemTitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 方案二行尾不再是时间徽标，把方案一为徽标预留的 48 收回给标题。 */
+.item[data-plan='two'] .itemButton {
+    padding-inline-end: var(--spacing-8);
+}
+
+/* 悬停时行尾换成「更多」按钮：时间徽标淡出、模式 tag 退出流式占位，
+   标题区域动态加宽至紧邻「更多」按钮左缘（仅保留 32px 按钮槽位）。 */
+.item:has(> .itemAction):is(:hover, :focus-within) .itemMeta {
+    opacity: 0;
+}
+
+.item:has(> .itemAction):is(:hover, :focus-within) .itemMode {
+    display: none;
+}
+
+.item:has(> .itemAction):is(:hover, :focus-within) .itemButton {
+    padding-inline-end: var(--spacing-32);
+}
+
+.itemAction {
+    inset-inline-end: var(--spacing-4);
+}
+
+/* 底栏一行：左侧账号，右侧通知与帮助。 */
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-8);
+    border-top: var(--dimension-border-width) solid var(--border);
+}
+
+/* 账号区是一个可悬停展开面板的按钮：外观交给 Button 的 ghost 档，这里只收紧留白。 */
+.userBlock {
+    flex: none;
+    min-width: 0;
+    padding-inline: var(--spacing-4);
+    color: var(--foreground);
+}
+
+/* antd 把 children 包进一个无类名的 span，两端对齐要在它内部完成。 */
+.userBlockInner {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+.userName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    color: var(--foreground);
+}
+
+.footerTools {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    flex-shrink: 0;
+}
+
+/* 「查看全部」：与对话行共用同一条起始线，弱文字、无底色，只在打开全部对话页时按下去。
+   字号与分组标题「最近对话」同一档（13px），故覆写 Button sm 档的 --button-font-size；
+   用 .sidebar 提升特异性，避免被 Primitive 内部的字号声明压回去。 */
+.sidebar .viewAll {
+    --button-font-size: var(--font-size-sm);
+    justify-content: flex-start;
+    margin-block-start: var(--spacing-4);
+    padding-inline: var(--spacing-8);
+    color: var(--muted-foreground);
+    text-align: start;
+}
+
+/* 收起态：两套方案的会话图标行、查看全部与底部账号工具列全部沿轨道中线居中对齐。 */
+.sidebar[data-collapsed='true'] .item {
+    justify-content: center;
+}
+
+.sidebar[data-collapsed='true'] .item .itemButton {
+    width: var(--control-height-large);
+    justify-content: center;
+    padding-inline: 0;
+}
+
+/* 收起态没有文字位，只剩一枚图标：转成块级 flex 让 auto 外边距真正沿轨道居中。 */
+.sidebar .viewAllRail {
+    display: flex;
+    margin-block-start: var(--spacing-4);
+    margin-inline: auto;
+    color: var(--muted-foreground);
+}
+
+/* 折叠态 64px 轨道放不下一行，账号与工具改为纵向居中堆叠。 */
+.sidebar[data-collapsed='true'] .footer {
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+.sidebar[data-collapsed='true'] .userBlock {
+    width: var(--control-height-medium);
+    padding-inline: 0;
+    border-radius: var(--radius-full);
+}
+
+.sidebar[data-collapsed='true'] .footerTools {
+    flex-direction: column;
+}
+
+.modalBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+}

@@ -1,0 +1,121 @@
+.foregroundMedium {
+    color: var(--foreground);
+    font-size: var(--font-size-md);
+}
+.body {
+    composes: foregroundMedium;
+    line-height: 20px;
+}
+.label,
+.formLabels label {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+    line-height: 20px;
+}
+/* 标题行：中等字重，行高 24 随字号缩放；字号由使用方定（插件行标题是 14px）。 */
+.titleLine {
+    font-weight: var(--font-weight-medium);
+    line-height: 24px;
+}
+.title {
+    composes: titleLine;
+}
+.title.title {
+    font-size: var(--font-size-lg);
+}
+.mutedCaption {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+.caption {
+    composes: mutedCaption;
+    line-height: 18px;
+}
+.mutedSmall {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    line-height: 20px;
+}
+.wrappingSmall {
+    color: var(--foreground);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-body);
+    overflow-wrap: anywhere;
+}
+.singleLine {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ellipsis {
+    composes: singleLine;
+    min-width: 0;
+}
+.regularSmallSingleLine {
+    composes: singleLine;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+}
+.clippedMedium {
+    composes: ellipsis foregroundMedium;
+}
+.errorText {
+    margin: 0;
+    color: var(--error);
+    font-size: var(--font-size-xs);
+}
+.truncateFirstChild > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.inheritedText {
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--font-size-md);
+}
+.popupText {
+    background: var(--popover);
+    box-shadow: var(--shadow-popover);
+    color: var(--foreground);
+    font-size: var(--font-size-md);
+}
+/* Default offset matches base.css; compose insetFocus to pull the ring inward. */
+.focusVisible {
+    --focus-ring-offset: var(--dimension-ring-offset);
+}
+.focusVisible:focus-visible {
+    outline: var(--dimension-ring-width) solid var(--ring);
+    outline-offset: var(--focus-ring-offset);
+}
+.insetFocus {
+    composes: focusVisible;
+    --focus-ring-offset: -2px;
+}
+.offsetFocus {
+    composes: focusVisible;
+}
+/* role="button" spans: base.css focus ring does not cover them. */
+.roleButtonFocus {
+    composes: focusVisible;
+}
+.roleButtonFocus:focus:not(:focus-visible) {
+    outline: 0;
+}
+.roleButtonFocus:focus-visible {
+    border-radius: var(--radius-md);
+}
+.spacedRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-8);
+}
+
+/* Disabled switch 不触发 hover；外包一层供 Tooltip 锚定。 */
+.disabledSwitchTooltipAnchor {
+    display: inline-flex;
+    cursor: not-allowed;
+}

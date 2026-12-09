@@ -1,0 +1,5 @@
+/* Checkbox 未选中时悬停边框：antd 默认取 --primary 深墨，这里改为同色相深一级的 --border-strong；
+   已选中 / 禁用不变。类名经 ui-providers 的 checkbox 语义槽挂上。 */
+.root:hover:not(:has(input:disabled, input:checked)) .icon {
+    border-color: var(--border-strong);
+}

@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="组件/概览" />
+
+# @inkstone/ui
+
+Renderer 共享 UI primitive 库，基于 antd，源码直出，由宿主 Vite 编译；React / antd 单例由宿主提供。
+
+- **基础控件**（`primitives/`）：antd 控件的直出与薄包装。Renderer 只能从 `@inkstone/ui` 引 antd 控件，需要新控件时在 `primitives/` 增加出口。
+- **组合组件**（`composite/`）：`ConfirmModal`、`ScrollArea`、`StatePanel` 等组合件。
+- 颜色、字号、尺寸、层级与滚动条在侧栏「基础」下；token 源在 `packages/ui/tokens/`，`pnpm tokens:build` 生成 `theme/generated/tokens.css`，宿主入口 import 一次。
+
+依赖方向固定为 elements → ui → icons；本包不得引用 `@inkstone/elements` 或直接依赖 `lucide-react`。

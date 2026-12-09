@@ -1,0 +1,84 @@
+.root {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.divider {
+    border-bottom: 1px solid var(--border);
+}
+
+.text {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.titleRow {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.title {
+    /* 可聚焦标题（titleProps）的焦点环与全局按钮、链接一致。 */
+    composes: offsetFocus from '../presentation/presentation.module.css';
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: var(--panel-header-title-font-size, var(--font-size-lg));
+    /* 普通标题可由宿主配置字重；未配置时保持半粗，lg 仍使用自己的字重。 */
+    font-weight: var(
+        --panel-header-title-font-weight,
+        var(--font-weight-semibold)
+    );
+    line-height: var(--panel-header-title-line-height, 24px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sm .title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+}
+
+.lg .title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-title);
+    font-weight: 500;
+    line-height: 32px;
+}
+
+/* 同行弱信息先于标题收缩并省略，标题尽量保持完整。 */
+.meta {
+    min-width: 0;
+    flex: 0 100 auto;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-xs);
+    line-height: 18px;
+}
+
+.subtitle {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-md);
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}

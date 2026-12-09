@@ -1,0 +1,90 @@
+/*
+ * 开关（Base UI Switch）：整体形态参照 shadcn/ui 的 Switch —— 胶囊轨道 + 圆形把手、
+ * 选中态取主色（本仓是墨色）、未选中态取浅暖灰（明显弱于 ON，开/关有主次）、把手取面板色；
+ * 两套主题都保持「轨道与把手不同色系」，把手与轨道都不加描边或投影。
+ * 尺寸：默认 36×20（把手 16），小号 28×16（把手 12），把手四周留 2px 间隙。
+ * 尺寸与定位写在 :where() 里（零特异性），调用方的类名总能覆盖；底色这类绘制属性必须留在
+ * `.root` 上——base.css 的 `button { background-color: transparent }` 是元素选择器，
+ * 零特异性的 :where 压不过它。焦点环沿用 base.css 给原生 button 的全站规则（2px 蓝色外描边）。
+ */
+:where(.root) {
+    --switch-gap: 2px;
+    --switch-thumb: 16px;
+    --switch-width: 36px;
+
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    width: var(--switch-width);
+    height: 20px;
+    flex: none;
+    align-items: center;
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+}
+
+.root {
+    background: var(--border);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.root[data-checked] {
+    background: var(--primary);
+}
+
+.root[data-checked] > .thumb {
+    background: var(--primary-foreground);
+}
+
+.root[data-disabled] {
+    cursor: not-allowed;
+    opacity: var(--opacity-disabled);
+}
+
+.root[data-readonly] {
+    cursor: default;
+}
+
+.small {
+    --switch-thumb: 12px;
+    --switch-width: 28px;
+
+    height: 16px;
+}
+
+.thumb {
+    position: absolute;
+    inset-inline-start: var(--switch-gap);
+    display: grid;
+    box-sizing: border-box;
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    place-items: center;
+    border-radius: 50%;
+    background: var(--primary-foreground);
+    transition: translate 150ms ease;
+}
+
+.root[data-checked] > .thumb {
+    translate: calc(
+        var(--switch-width) - var(--switch-thumb) - var(--switch-gap) * 2
+    );
+}
+
+/* 加载图标画在把手上：OFF 轨道改浅后主色在把手上不可读，固定取辅助文字色。 */
+.loading {
+    color: var(--muted-foreground);
+}
+
+.root[data-checked] .loading {
+    color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root,
+    .thumb {
+        transition: none;
+    }
+}

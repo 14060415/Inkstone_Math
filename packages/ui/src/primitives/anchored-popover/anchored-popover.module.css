@@ -1,0 +1,33 @@
+/*
+ * 锚定浮层的外观，与 antd Popover（popover.module.css）同一套：文字排版直接组合它的 .root，
+ * 细边框、阴影、--popover 底色照它的 .container，圆角同 antd 的 borderRadiusLG（--radius-xl）。
+ * 层级与 antd 浮层同取 --layer-popup-base。
+ */
+.positioner {
+    z-index: var(--layer-popup-base);
+}
+
+.popup {
+    composes: root from '../popover/popover.module.css';
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-12);
+    box-shadow: var(--shadow-popover);
+    background: var(--popover);
+}
+
+/* 内部聚焦的控件被移除时（如输入框收起），Base UI 把焦点接到弹层自身；它不是可操作控件，不画焦点环。 */
+.popup:focus-visible {
+    outline: none;
+}
+
+.flush {
+    padding: 0;
+}
+
+.bare {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}

@@ -1,0 +1,115 @@
+/* 触发器去外框后与输入区同处一块画布，只保留文字与箭头。高度钉成中等控件高，
+   与左侧附件按钮、右侧发送按钮同高；但文字是否同基线不靠这条，见下方 `.option`。 */
+.agentSelect,
+.modelSelect {
+    flex: none;
+    height: var(--control-height-medium);
+    color: var(--foreground);
+}
+
+/* 给弹层留出放右侧对勾的余量，但不留多余空白：最长的「Co Forest」加图标约 116px，
+   取 120 作下限，三个 Agent 之间切换时宽度也不跳动。 */
+.agentSelect {
+    min-width: calc(var(--spacing-48) * 2 + var(--spacing-24));
+}
+
+/* 模型名最长到 Deepseek-v4.1-Flash-1017，超出按规范省略，不撑宽工具栏。 */
+.modelSelect {
+    max-width: calc(var(--spacing-48) * 5);
+}
+
+/* 展开态：去掉 antd 的焦点描边，改用一层浅暖灰表面色标示「已打开」，文字回到常规前景色。 */
+.agentSelect.agentSelect:global(.ant-select-open):global(.ant-select-borderless),
+.modelSelect.modelSelect:global(.ant-select-open):global(.ant-select-borderless) {
+    background: var(--muted);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+}
+
+/* antd 的描边挂在 `:has(input:focus-visible)` 上，权重 0,4,1，比上面那条高；
+   把同样的条件再写一遍并多压一层类名，描边才让位给填色——展开本身已经是一眼可见的状态。 */
+.agentSelect.agentSelect:global(.ant-select-open):global(.ant-select-borderless):has(input:focus-visible),
+.modelSelect.modelSelect:global(.ant-select-open):global(.ant-select-borderless):has(input:focus-visible) {
+    outline: 0;
+}
+
+/* antd 展开态把已选值压到 0.25 不透明度（暗示「可以直接输入替换」）。这两个选择器不支持输入，
+   压暗只会让文字看起来像禁用态。antd 那条是 `.ant-select-single:not(.ant-select-customize)
+   .ant-select-open .ant-select-content-has-value`（权重 0,4,0），这里多压一层类名把不透明度拉回。 */
+.agentSelect.agentSelect:global(.ant-select-single):global(.ant-select-open) :global(.ant-select-content),
+.modelSelect.modelSelect:global(.ant-select-single):global(.ant-select-open) :global(.ant-select-content) {
+    color: var(--foreground);
+    opacity: 1;
+}
+
+/* 选中项与下拉选项共用同一行版式：图标 + 名称（+ 右侧次级说明）。 */
+.option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+/* 触发器里这一行是 inline-flex，浏览器把它首项（14px 图标）的底边当基线，
+   行盒被顶到 22.25px，文字于是比模型触发器高 1.37px——工具栏里看着就是 Agent 偏高。
+   触发器内它独占一行，改成块级 flex 后行盒回落到 19.5px，两个触发器的文字同线；
+   下拉选项里它要和档位说明同行，仍保留 inline-flex，所以只收窄到触发器内的这一处。 */
+.agentSelect :global(.ant-select-content) > .option {
+    display: flex;
+}
+
+.agentOption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+    padding-block: var(--spacing-2);
+}
+
+.agentOptionHead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+/* 名称与说明同字号（下拉小号 13px），层级靠「深色 + 中黑」压出来，不改字号免得触发器跟着变。 */
+.agentOptionHead .optionLabel {
+    font-weight: var(--font-weight-medium);
+}
+
+.agentOptionHint {
+    padding-inline-start: calc(var(--spacing-14) + var(--spacing-8));
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-label);
+    /* 弹层是定宽的：文案再长也只省略，不折行、不把面板撑开。 */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 弹层宽度按两行文案定（比 120px 的触发器宽一档，说明不至于折行）。
+   用 width 而不是 min-width：antd 在弹层根节点上内联了 min-width，内联优先于类。 */
+.agentPopup {
+    width: calc(var(--spacing-48) * 5);
+}
+
+/* 选项行高交给内容撑开：antd 默认钉在中等控件高，两行字会被压扁。 */
+.agentItem {
+    height: auto;
+    min-height: var(--control-height-medium);
+    line-height: var(--line-height-body);
+}
+
+.optionLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.optionMeta {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}

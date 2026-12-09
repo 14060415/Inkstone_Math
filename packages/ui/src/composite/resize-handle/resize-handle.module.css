@@ -1,0 +1,54 @@
+/*
+ * 分隔条手柄：10px 宽的命中区，第 5px 画一条 1px 指示线。调用方只负责定位
+ * （left / right 让指示线压在面板边框上），外观与拖拽期间的光标锁定都在这里。
+ */
+.root {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    width: 10px;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+    app-region: no-drag;
+    -webkit-app-region: no-drag;
+}
+
+.root[hidden] {
+    display: none;
+}
+
+.root::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 1px;
+    background: transparent;
+    content: '';
+    pointer-events: none;
+}
+
+/* 拖拽期间指针被手柄捕获，:active 一直保持到松手。 */
+.root:is(:hover, :active)::after {
+    background: var(--border-strong);
+}
+
+.root:focus-visible::after {
+    width: 2px;
+    background: var(--ring);
+}
+
+/* 拖拽期间整页锁定列宽光标并禁止选中文字；类名由 useResizableWidth 加在 html / body 上。 */
+:global(.inkstone-resizing),
+:global(.inkstone-resizing *) {
+    /* stylelint-disable declaration-no-important -- 交互锁必须压过所有组件自己的 cursor / user-select，松手即由 useResizableWidth 移除。 */
+    cursor: col-resize !important;
+    user-select: none !important;
+    /* stylelint-enable declaration-no-important */
+}

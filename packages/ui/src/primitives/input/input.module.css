@@ -1,0 +1,42 @@
+/* antd 不重置继承的字重；单行输入按控件高度档固定高度，与同档按钮对齐。 */
+.root,
+.root input {
+    font-weight: var(--font-weight-regular);
+}
+
+.singleLine.sm {
+    height: var(--control-height-medium);
+}
+
+.singleLine.md {
+    height: var(--control-height-large);
+}
+
+.singleLine.lg {
+    height: var(--control-height-extralarge);
+}
+
+.root.countedRoot {
+    overflow: hidden;
+    padding-bottom: calc(var(--spacing-20) + var(--spacing-8));
+    resize: vertical;
+    transition-property: border-color, box-shadow, background-color, color;
+}
+
+.root.countedRoot.autoSize {
+    resize: none;
+}
+
+.root .countedTextarea {
+    height: 100%;
+    resize: none;
+    transition-property: border-color, box-shadow, background-color, color;
+}
+
+.root .count {
+    bottom: var(--spacing-6);
+    inset-inline-end: var(--spacing-12);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+}

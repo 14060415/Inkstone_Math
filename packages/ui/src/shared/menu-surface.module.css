@@ -1,0 +1,8 @@
+.root {
+    --dropdown-menu-border: 0;
+
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--popover);
+    box-shadow: var(--shadow-popover);
+}

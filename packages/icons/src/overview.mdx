@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as GalleryStories from './gallery.stories';
+import manifest from '../icons.manifest.json';
+
+<Meta of={GalleryStories} name="概览" />
+
+# @inkstone/icons {manifest.version}
+
+转发 lucide-react {manifest.lucide} 全部图标，并用 `createLucideIcon` 扩展产品自定义图标。业务代码只从 `@inkstone/icons` 引入 `XxxIcon`；默认尺寸 18、线宽 1.8 由 `UIProviders` 注入。
+
+- **自定义**：自定义与品牌图标（`svg/`、`svg/brand/` → `pnpm icons:build`），带画布尺寸与版本徽标。
+- **Lucide**：官方图标，按名称过滤。
+- **Changelog**：图标集独立版本，`pnpm icons:release <patch|minor|major>` 定版。

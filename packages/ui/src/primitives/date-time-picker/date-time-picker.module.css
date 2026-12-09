@@ -1,0 +1,20 @@
+/*
+ * 所有 antd DatePicker 弹层的时间列，经 UIProviders 的 ConfigProvider 全局挂到弹层内容区（popup.content
+ * 语义槽），时间列是它的直接子元素 ul（日期表格是 table，不受影响）。antd 给时间列写了 scrollbar-width:
+ * thin 与轨道透明的 scrollbar-color，Chromium 见到标准属性就不再用 ::-webkit-scrollbar，时间列只剩没有
+ * 轨道的系统滑块；复位后沿用全局滚动条（scrollbar.css），antd 另写的 8px 宽、小圆角滑块也改回全局外观。
+ * 重复类名只为压过 antd 的两级选择器，不写 .ant-*。
+ */
+.content.content > ul {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+}
+
+.content.content > ul::-webkit-scrollbar {
+    width: var(--spacing-10);
+}
+
+.content.content > ul::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: var(--native-scrollbar-thumb);
+}

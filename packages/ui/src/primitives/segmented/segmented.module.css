@@ -1,0 +1,16 @@
+.root {
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-regular);
+}
+
+.root.sm {
+    font-size: var(--font-size-xs);
+}
+
+.root.md {
+    font-size: var(--font-size-sm);
+}
+
+.root.lg {
+    font-size: var(--font-size-md);
+}

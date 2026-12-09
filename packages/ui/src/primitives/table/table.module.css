@@ -1,0 +1,8 @@
+/*
+ * 所有 antd Table 的滚动条，经 UIProviders 的 ConfigProvider 全局挂到表格容器（section 语义槽）。
+ * antd 在表格上写了会继承的 scrollbar-color，Chromium 见到它就不再用 ::-webkit-scrollbar，横向滚动的
+ * 表格退回系统滚动条（macOS 是没有轨道的悬浮滚动条）；在容器上复位，沿用全局滚动条（scrollbar.css）。
+ */
+.section {
+    scrollbar-color: auto;
+}

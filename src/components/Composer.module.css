@@ -1,0 +1,108 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-2xl);
+    background: var(--card);
+    box-shadow: var(--shadow-composer);
+    transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+.root:focus-within {
+    border-color: var(--border-strong);
+}
+
+.root[data-variant='hero'] {
+    padding: var(--spacing-16);
+    gap: var(--spacing-12);
+}
+
+.textarea {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-reading);
+    /* 输入区只是文字的载体：悬停、聚焦都不额外描边或铺底色，容器自身已有焦点反馈。 */
+    box-shadow: none;
+    outline: none;
+}
+
+/* 输入区只是文字的载体：悬停、聚焦都不额外描边或铺底色，容器自身已有焦点反馈。
+   提高一级特异性，压过 antd 输入框自带的状态样式。 */
+.root .textarea,
+.root .textarea:hover,
+.root .textarea:focus,
+.root .textarea:focus-visible,
+.root .textarea:active {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+.textarea::placeholder {
+    color: var(--muted-foreground);
+}
+
+/* 附件区最多三行，再多就在这层内部滚动，不再把输入框往下推。
+   行高常量 --attachment-row 由 chip 自身高度（--control-height-small）+ 上下描边组成，
+   三行 = 3 × 行高 + 2 × 行距；这里不再留 padding-bottom——max-height 在 border-box 下
+   会把内边距算进去，多留 4px 就会把第三行切掉一条边。与输入框的间距交给 .root 的 gap。 */
+.attachments {
+    --attachment-row: calc(var(--control-height-small) + var(--dimension-border-width) * 2);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: var(--spacing-4);
+    max-height: calc(var(--attachment-row) * 3 + var(--spacing-4) * 2);
+    overflow-y: auto;
+    /* 滚到底不把整页带着一起滚。 */
+    overscroll-behavior: contain;
+}
+
+/* chip 高度钉死，附件区的三行上限才是确定的：文字行高小于这个高度，撑不开。 */
+.attachmentChip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    height: var(--control-height-small);
+    min-width: 0;
+}
+
+.attachmentIcon {
+    flex: none;
+    color: var(--muted-foreground);
+}
+
+/* 被拦下的材料的提示：一行小字，不与附件区抢高度。 */
+.rejected {
+    margin: 0;
+    padding-bottom: var(--spacing-4);
+    color: var(--status-warning-foreground);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-body);
+}
+
+/* Popover 的触发槽位：Upload 外面套一层，浮层的 hover 由这层承接。 */
+.attachSlot {
+    display: inline-flex;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+}
+
+.tools {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-width: 0;
+}

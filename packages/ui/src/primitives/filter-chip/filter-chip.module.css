@@ -1,0 +1,46 @@
+/*
+ * 筛选标签：设计稿标签文字 #3a4556 在 Figma 绑 --muted-foreground，代码 token 为 #7a8394，与插件广场原筛选一致取 --primary-hover。
+ * 悬停边框：设计稿 line/Deep #d0d0cd 无对应 token，用 color-mix(in srgb, var(--input) 70%, var(--border)) 近似。
+ */
+.root {
+    composes: label from '../../composite/presentation/presentation.module.css';
+    display: inline-flex;
+    box-sizing: border-box;
+    height: var(--control-height-medium);
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    padding: 4px 8px;
+    color: var(--primary-hover);
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 24px;
+    white-space: nowrap;
+}
+
+.root:hover {
+    border-color: color-mix(in srgb, var(--input) 70%, var(--border));
+}
+
+.root[aria-pressed='true'] {
+    background: var(--muted);
+}
+
+.icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+}
+
+.icon svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+}

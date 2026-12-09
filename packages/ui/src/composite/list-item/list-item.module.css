@@ -1,0 +1,83 @@
+.root {
+    min-width: 0;
+}
+
+.card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    background: var(--card);
+}
+
+.plain {
+    padding: 12px 0;
+}
+
+.row {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 图标与文字同进退：行尾操作放不下时整体换行，图标不会和标题拆开。 */
+.main {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 240px;
+    align-items: center;
+    gap: 12px;
+}
+
+.main[data-icon-align='start'] {
+    align-items: flex-start;
+}
+
+.text {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+/* 调用方传入的标题元素（h3 等）同样省略。 */
+.title,
+.title > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.title {
+    composes: label from '../../shared/typography.module.css';
+}
+
+/* 仅配置主标题；高于共享 label 的优先级，不依赖样式加载顺序。默认仍为半粗。 */
+.root .title {
+    font-weight: var(
+        --list-item-title-font-weight,
+        var(--font-weight-semibold)
+    );
+}
+
+.description {
+    display: -webkit-box;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: 18px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.extra {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.body {
+    margin-top: 12px;
+}

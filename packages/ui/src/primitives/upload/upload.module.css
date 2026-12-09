@@ -1,0 +1,29 @@
+/* Upload 文件列表行。antd 的删除 / 预览 / 下载按钮按 controlHeightSM 出 32px 方块，比行本身还高，
+   悬停底远大于图标；按图标热区规范（14 / 16px 图标配 24px）收成 24px 方块，行高同步到 24px。
+   类名经 ui-providers 的 upload 语义槽挂上；antd 的行规则是三类权重、图标按钮是两类权重，
+   这里叠类名压过它们。 */
+.item.item.item {
+    height: var(--control-height-small);
+}
+
+.item.item button {
+    width: var(--control-height-small);
+    min-width: var(--control-height-small);
+    height: var(--control-height-small);
+    font-size: var(--dimension-icon-sm);
+}
+
+/* 文件图标与操作图标（upload.tsx 挂在 icons 包的 svg 上）：antd 的弱化色 / 错误色只写在它自带的
+   图标类上，这里按行状态补回。 */
+.icon {
+    color: var(--muted-foreground);
+}
+
+.icon[data-error] {
+    color: var(--error);
+}
+
+/* Dragger 的内部上传按钮没有语义槽；在 UI 包内移除该层 padding，匹配 antd 的三类选择器权重。 */
+.noContentPadding.noContentPadding.noContentPadding > div > span {
+    padding: 0;
+}

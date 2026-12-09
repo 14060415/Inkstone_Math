@@ -1,0 +1,64 @@
+/*
+ * 所有 antd Tooltip 的基础外观，经 UIProviders 的 ConfigProvider 全局挂载；底色、文字色与圆角来自
+ * tooltip.theme.ts（与 Toast 共用深色浮层 --toast / --toast-foreground，与菜单等弹出面板的 --popover 区分）。12px 常规字重，高度随文字不设下限。
+ */
+/* pointer-events: none 让气泡不拦截鼠标事件，避免遮挡其下方内容（tooltip 纯展示，不需要交互）。 */
+.root {
+    filter: none;
+    pointer-events: none;
+}
+
+/* antd 给气泡设了 min-width / min-height（= 控件高 36px），短标签会被撑成方块。 */
+.root .container {
+    min-width: 0;
+    min-height: 0;
+    padding: var(--spacing-6) var(--spacing-8);
+    border: var(--dimension-border-width) solid var(--toast);
+    box-shadow: var(--shadow-popover);
+    color: var(--toast-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+}
+
+.standard {
+    max-width: 250px;
+}
+
+.compact {
+    max-width: min(240px, calc(100vw - 24px));
+}
+
+.compact .container {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-heading);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.preview {
+    max-width: min(320px, calc(100vw - 64px));
+}
+
+.preview .container {
+    width: 320px;
+    border-radius: var(--radius-xl);
+    /* 预览的是正文片段，和 main 的问题预览一样用白色阅读面，不用提示气泡的浅灰底。 */
+    border-color: var(--border);
+    background: var(--popover);
+    color: var(--foreground);
+    line-height: var(--line-height-body);
+    max-width: calc(100vw - 64px);
+    padding: var(--spacing-16);
+    font-size: var(--font-size-md);
+}
+
+.help {
+    max-width: 292px;
+}
+
+/* 多行说明用正文行高，同 main 的不可用原因提示（12px / 18px）。 */
+.help .container {
+    line-height: var(--line-height-body);
+}

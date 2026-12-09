@@ -1,0 +1,64 @@
+/* 浮层内部版式：左列类别名按最长的一条（LaTeX 与参考文献）撑开，右列扩展名与用途对齐；
+   不写死列宽，否则长标签会被折成两行。外框交给 Popover。 */
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    width: calc(var(--spacing-48) * 7 + var(--spacing-24));
+    padding: var(--spacing-12);
+}
+
+.title {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.groups {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: var(--spacing-12);
+    row-gap: var(--spacing-8);
+    margin: 0;
+}
+
+/* 行容器只做语义分组：dt / dd 直接成为两列网格项，行距由 grid 的 row-gap 统一管。 */
+.row {
+    display: contents;
+}
+
+.label {
+    color: var(--foreground);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+
+.value {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    min-width: 0;
+}
+
+.extensions {
+    color: var(--foreground);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.usage {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-body);
+}
+
+.hint {
+    margin: 0;
+    padding-top: var(--spacing-8);
+    border-top: var(--dimension-border-width) solid var(--border);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-body);
+}

@@ -1,0 +1,39 @@
+.root {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+.label {
+    composes: label from '../../shared/typography.module.css';
+    display: block;
+    padding: 0;
+}
+
+/* legend 不参与 fieldset 内容区的 flex 排版，需要单独保留标题间距。 */
+.root > legend.label {
+    margin-bottom: var(--spacing-8);
+}
+
+.required {
+    margin-left: 4px;
+    color: var(--error);
+}
+
+.hint {
+    margin-left: 8px;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+}
+
+.error {
+    margin: 0;
+    color: var(--error);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+}

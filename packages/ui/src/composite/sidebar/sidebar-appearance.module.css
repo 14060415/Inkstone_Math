@@ -1,0 +1,19 @@
+.appearance {
+    composes: inkstone-appearance-sidebar from global;
+    --dropdown-danger-hover-background: var(--sidebar-theme-accent);
+    --dropdown-item-gap: 0px;
+
+    font-family: var(--font-sans);
+}
+
+.appearance.appearance button[data-size] {
+    gap: var(--spacing-8);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+}
+
+.appearance.appearance [data-tone] {
+    --tag-padding: var(--spacing-2) var(--spacing-6);
+
+    font-weight: var(--font-weight-medium);
+}

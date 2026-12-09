@@ -1,0 +1,209 @@
+/*
+ * 全部对话页：主区里的一整页列表。
+ * 版式对齐产品里已有的「列表页」范式——返回、标题 + 整体检索、筛选、结果数 + 排序、列表。
+ * 尺寸只用布局/间距/字号 Token，颜色只取语义变量，不引入新色值。
+ */
+.page {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--background);
+}
+
+.scroll {
+    flex: 1;
+    min-height: 0;
+}
+
+/* 内容列比对话列更宽：列表要同时放下标题、预览与时间，读起来才不挤。 */
+.inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    width: 100%;
+    max-width: var(--app-history-content-width);
+    margin-inline: auto;
+    padding: var(--spacing-8) var(--spacing-32) var(--spacing-48);
+}
+
+/* 返回按钮与内容左缘对齐；右侧留出的空白让标题不被顶到页边。 */
+.topbar {
+    display: flex;
+    align-items: center;
+    min-height: var(--app-titlebar-height);
+    margin-inline-start: calc(var(--spacing-12) * -1);
+}
+
+.header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--spacing-24);
+}
+
+.heading {
+    min-width: 0;
+}
+
+.title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-title);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--foreground);
+}
+
+.subtitle {
+    margin-top: var(--spacing-4);
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+}
+
+.search {
+    flex: none;
+    width: calc(var(--spacing-48) * 6);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    /* 与筛选胶囊之间收一档：两者是同一条工具带上的两行。 */
+    margin-top: calc(var(--spacing-8) * -1);
+}
+
+.count {
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 排序列走 ghost 按钮：静息态是弱文字，悬停才浮现底色。 */
+.sortTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    color: var(--muted-foreground);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 行是定位祖先：CardLink 的 stretched 会铺满它。 */
+.item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding: var(--spacing-12);
+    border-radius: var(--radius-lg);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.item:hover {
+    background: var(--muted);
+}
+
+.itemMain {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+}
+
+.itemTitleRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+/* 标题自己省略；两段类名压过 CardLink 自带的常规字重。 */
+.item .itemLink {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-label);
+    color: var(--foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.itemPreview {
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    color: var(--muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 方向 tag 不参与收缩：标题再长也只省略标题，tag 保持整块。 */
+.itemTag {
+    flex: none;
+}
+
+.itemMeta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.itemTime {
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 「更多」按钮常驻占位、只在悬停或焦点进入时显形：显隐不改变行宽，列表不会跟着抖。
+ * 用 opacity 而不是 visibility，按钮始终留在 Tab 顺序里，键盘照样能到达。
+ */
+.itemMenu {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+.item:is(:hover, :focus-within) .itemMenu,
+.itemMenu[data-open] {
+    opacity: 1;
+}
+
+.empty {
+    padding-block: var(--spacing-48);
+    border: var(--dimension-border-width) dashed var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.modalBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+}
+
+/* 窄窗口：检索框换到标题下方占满整行，行尾时间让位给标题与预览。 */
+@media (max-width: 1180px) {
+    .inner {
+        padding-inline: var(--spacing-24);
+    }
+
+    .search {
+        width: 100%;
+    }
+}

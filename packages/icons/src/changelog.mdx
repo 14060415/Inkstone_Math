@@ -1,0 +1,13 @@
+import { Meta, Markdown } from '@storybook/addon-docs/blocks';
+import * as GalleryStories from './gallery.stories';
+import changelog from '../CHANGELOG.md?raw';
+import manifest from '../icons.manifest.json';
+
+<Meta of={GalleryStories} name="更新日志" />
+
+# @inkstone/icons {manifest.version}
+
+基于 lucide-react {manifest.lucide}。清单 `icons.manifest.json` 记录每个自定义 / 手写图标的内容 hash、画布尺寸与加入 / 变更版本；
+`pnpm icons:build` 生成图标并把新增、更新、移除登记到「未发布」，`pnpm icons:release <patch|minor|major>` 定版。
+
+<Markdown>{changelog}</Markdown>

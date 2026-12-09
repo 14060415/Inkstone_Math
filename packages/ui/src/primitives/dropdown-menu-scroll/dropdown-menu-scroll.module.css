@@ -1,0 +1,61 @@
+/*
+ * 与菜单弹层相同的外观（圆角、细边框、浮层底与阴影取共享 token），由滚动区外框承担；
+ * 内嵌菜单的边框经 --dropdown-menu-border 去掉，免得双层。
+ */
+.root {
+    composes: root from '../../shared/menu-surface.module.css';
+}
+
+/*
+ * 出现滚动条时，菜单自带的 4px 内边距再让出到轨道宽度（10px）：悬浮滚动条不压在可点的菜单项上。
+ * 不溢出时不留，免得菜单右侧空出一条滚动条宽的白边、左右留白不一致。
+ */
+:is(.root, .scroll)[data-has-overflow-y] .content {
+    padding-right: 6px;
+}
+
+/*
+ * antd 6 给竖向菜单加了视口高度上限（max-height + overflow-y: auto）。外框限高比它小时，长菜单会在
+ * 外框里再滚一层，原生滚动条与悬浮滚动条并排出现；滚动只交给外框，内嵌菜单不限高。
+ * 阴影也只由外框承担，内层菜单的阴影会投到右侧滚动条留白上。
+ */
+.content > * {
+    max-height: none;
+}
+
+/* 重复根类以覆盖 antd 弹层菜单的三级选择器。 */
+.root.root .content > * {
+    box-shadow: none;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    flex: none;
+    padding: var(--spacing-8) var(--spacing-8) var(--spacing-4);
+}
+
+.scroll {
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.footer {
+    flex: none;
+}
+
+.panel .footer > * {
+    box-shadow: none;
+}
+
+.panel .content > [role='listbox'] {
+    padding-block: 0;
+}
+
+.panel .footer > [role='menu'] {
+    padding-top: 0;
+}

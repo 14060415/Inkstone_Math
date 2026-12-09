@@ -1,0 +1,1867 @@
+{
+    "generatedAt": "2026-10-17T09:45:00.000Z",
+    "policy": {
+        "expose": "roles-only",
+        "targetColorCssVars": 65,
+        "paletteKeptInCss": [],
+        "paletteReason": "源码与组件已全部改用 roles；L1 色板保留在 palette.raw.json 作为设计源，不输出 CSS 变量。",
+        "paletteSource": {
+            "figmaFileKey": "EnDl2lL8zsKVPyRDR5zIpS",
+            "collections": ["Color Semantic", "Brand · Discipline Colors"],
+            "primitiveCollection": "Primitives",
+            "displayForm": "family/step with leading zeros stripped (blue/050 → blue/50)",
+            "unmatchedExact": []
+        }
+    },
+    "before": {
+        "totalUniqueCssVars": 235,
+        "colorCssVars": 154,
+        "paletteInSource": 73,
+        "rolesInSource": 81
+    },
+    "roles": [
+        {
+            "role": "--input",
+            "group": "公共语义 / 边界·分隔",
+            "description": "输入类控件激活边框",
+            "source": "input/active-border",
+            "fromPalette": "warm-gray/450",
+            "light": "#c2c2bf",
+            "dark": "#c2c2bf"
+        },
+        {
+            "role": "--background",
+            "group": "公共语义 / 表面·背景",
+            "description": "默认画布：应用最底层背景",
+            "source": "surface/Light 极弱",
+            "fromPalette": "warm-gray/50",
+            "light": "#fefefb",
+            "dark": "#101010"
+        },
+        {
+            "role": "--card",
+            "group": "公共语义 / 表面·背景",
+            "description": "静态内容容器表面",
+            "source": "surface/White 纯白",
+            "fromPalette": "neutral/0",
+            "light": "#ffffff",
+            "dark": "#1b1b1b"
+        },
+        {
+            "role": "--popover",
+            "group": "公共语义 / 表面·背景",
+            "description": "弹出面板表面：菜单、下拉、Popover 面板（气泡提示见 --toast）",
+            "source": "surface/White 纯白",
+            "fromPalette": "neutral/0",
+            "light": "#ffffff",
+            "dark": "#1b1b1b"
+        },
+        {
+            "role": "--muted",
+            "group": "公共语义 / 表面·背景",
+            "description": "弱表面：比 secondary 更弱的衬底；文字用 muted-foreground",
+            "source": "surface/Fill 小面积填充",
+            "fromPalette": "warm-gray/150",
+            "light": "#f6f6f3",
+            "dark": "#2b2b2b"
+        },
+        {
+            "role": "--overlay",
+            "group": "公共语义 / 表面·背景",
+            "description": "模态遮罩",
+            "source": "surface/Overlay 蒙层",
+            "fromPalette": "slate-alpha/900-030",
+            "light": "rgba(26, 35, 50, 0.3)",
+            "dark": "rgba(26, 35, 50, 0.6)"
+        },
+        {
+            "role": "--disabled-foreground",
+            "group": "公共语义 / 表面·背景",
+            "description": "禁用控件内容",
+            "source": "text/Faint 占位",
+            "fromPalette": "slate/300",
+            "light": "#a8afbb",
+            "dark": "#808080"
+        },
+        {
+            "role": "--shadow-color",
+            "group": "公共语义 / 表面·背景",
+            "description": "阴影混色基底",
+            "source": "text/Strong 强调",
+            "fromPalette": "slate/900",
+            "light": "#1a2332",
+            "dark": "#000000"
+        },
+        {
+            "role": "--foreground",
+            "group": "公共语义 / 文本·前景",
+            "description": "默认正文：画布上的主要文字与图标",
+            "source": "text/Strong 强调; merged: --card-foreground; merged: --popover-foreground; merged: --secondary-foreground; merged: --accent-foreground",
+            "fromPalette": "slate/900",
+            "light": "#1a2332",
+            "dark": "#ffffff"
+        },
+        {
+            "role": "--muted-foreground",
+            "group": "公共语义 / 文本·前景",
+            "description": "辅助文字",
+            "source": "text/Default 默认; merged: --chart-8 (图表第 8 系列 + 代码注释/标点)",
+            "fromPalette": "slate/700",
+            "light": "#3a4556",
+            "dark": "#cecece"
+        },
+        {
+            "role": "--border",
+            "group": "公共语义 / 边框·分隔",
+            "description": "容器边界",
+            "source": "line/Light 分割线; merged: --brand-decoration",
+            "fromPalette": "warm-gray/250",
+            "light": "#eeeeeb",
+            "dark": "#3c3c3c"
+        },
+        {
+            "role": "--border-strong",
+            "group": "公共语义 / 边框·分隔",
+            "description": "加强的装饰边线",
+            "source": "line/Default 默认",
+            "fromPalette": "warm-gray/300",
+            "light": "#e6e6e3",
+            "dark": "#3c3c3c"
+        },
+        {
+            "role": "--separator",
+            "group": "公共语义 / 边框·分隔",
+            "description": "可见分隔线",
+            "source": "surface/Focus 强调",
+            "fromPalette": "warm-gray/200",
+            "light": "#f3f3f0",
+            "dark": "#323232"
+        },
+        {
+            "role": "--brand-mark",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "品牌标识色",
+            "source": "brand/custom",
+            "fromPalette": "blue/800",
+            "light": "#0c3c80",
+            "dark": "#ffffff"
+        },
+        {
+            "role": "--primary",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "主要动作实底",
+            "source": "action/Strong 强调",
+            "fromPalette": "slate/900",
+            "light": "#1a2332",
+            "dark": "#ffffff"
+        },
+        {
+            "role": "--primary-foreground",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "primary 实底上的文字与图标",
+            "source": "action/Invert 反色; merged: --error-foreground",
+            "fromPalette": "neutral/0",
+            "light": "#ffffff",
+            "dark": "#101010"
+        },
+        {
+            "role": "--primary-hover",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "主要动作悬停实底",
+            "source": "action/Default 默认",
+            "fromPalette": "slate/700",
+            "light": "#3a4556",
+            "dark": "#eeeeee"
+        },
+        {
+            "role": "--secondary",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "次级动作与弱表面",
+            "source": "surface/Background 大面积填充; merged: --code",
+            "fromPalette": "warm-gray/100",
+            "light": "#f9f9f6",
+            "dark": "#242424"
+        },
+        {
+            "role": "--accent",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "瞬时交互强调",
+            "source": "surface/Fill 小面积填充",
+            "fromPalette": "warm-gray/150",
+            "light": "#f6f6f3",
+            "dark": "#2b2b2b"
+        },
+        {
+            "role": "--accent-active",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "交互强调按下",
+            "source": "surface/Focus 强调",
+            "fromPalette": "warm-gray/200",
+            "light": "#f3f3f0",
+            "dark": "#323232"
+        },
+        {
+            "role": "--link",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "链接文字",
+            "source": "brand/blue-6",
+            "fromPalette": "blue/700",
+            "light": "#1554a8",
+            "dark": "#6495d6"
+        },
+        {
+            "role": "--link-hover",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "链接悬停",
+            "source": "brand/blue-5",
+            "fromPalette": "blue/500",
+            "light": "#3f7dcf",
+            "dark": "#76a1da"
+        },
+        {
+            "role": "--link-active",
+            "group": "公共语义 / 品牌·主次强调·链接",
+            "description": "链接按下",
+            "source": "brand/blue-7",
+            "fromPalette": "blue/800",
+            "light": "#0c3c80",
+            "dark": "#88addd"
+        },
+        {
+            "role": "--error",
+            "group": "公共语义 / 危险·错误色",
+            "description": "危险/错误主色：错误文字、危险按钮描边、危险按钮悬停实底、图标",
+            "source": "merged: --destructive, --destructive-hover, --status-error-foreground",
+            "fromPalette": "red/650",
+            "light": "#c03030",
+            "dark": "#df7878"
+        },
+        {
+            "role": "--error-active",
+            "group": "公共语义 / 危险·错误色",
+            "description": "危险按钮按下实底",
+            "source": "merged: --destructive-active",
+            "fromPalette": "red/800",
+            "light": "#9a2020",
+            "dark": "#ea9e9d"
+        },
+        {
+            "role": "--error-surface",
+            "group": "公共语义 / 危险·错误色",
+            "description": "错误衬底：提示条、标签、危险幽灵按钮悬停底",
+            "source": "merged: --status-error-surface",
+            "fromPalette": "red/50",
+            "light": "#fdefef",
+            "dark": "#4b0a0a"
+        },
+        {
+            "role": "--error-border",
+            "group": "公共语义 / 危险·错误色",
+            "description": "错误描边：输入框错误态、标签、卡片边",
+            "source": "merged: --status-error-border",
+            "fromPalette": "red/400",
+            "light": "#df7878",
+            "dark": "#c63e3e"
+        },
+        {
+            "role": "--ring",
+            "group": "公共语义 / 焦点环",
+            "description": "键盘焦点环",
+            "source": "brand/blue-6",
+            "fromPalette": "blue/700",
+            "light": "#1554a8",
+            "dark": "#6495d6"
+        },
+        {
+            "role": "--status-warning-surface",
+            "group": "公共语义 / 状态色",
+            "description": "warning 状态衬底",
+            "source": "state/warning/bg",
+            "fromPalette": "amber/50",
+            "light": "#faf5ec",
+            "dark": "#3b260e"
+        },
+        {
+            "role": "--status-warning-foreground",
+            "group": "公共语义 / 状态色",
+            "description": "warning 状态文字与图标",
+            "source": "state/warning/deep",
+            "fromPalette": "amber/800",
+            "light": "#865b2b",
+            "dark": "#dfc39e"
+        },
+        {
+            "role": "--status-warning-border",
+            "group": "公共语义 / 状态色",
+            "description": "warning 状态边界",
+            "source": "state/warning/soft",
+            "fromPalette": "amber/400",
+            "light": "#d2ab7b",
+            "dark": "#bf8f49"
+        },
+        {
+            "role": "--status-success-surface",
+            "group": "公共语义 / 状态色",
+            "description": "success 状态衬底",
+            "source": "state/success/bg",
+            "fromPalette": "olive/50",
+            "light": "#f3f5e9",
+            "dark": "#212905"
+        },
+        {
+            "role": "--status-success-foreground",
+            "group": "公共语义 / 状态色",
+            "description": "success 状态文字与图标",
+            "source": "state/success/deep",
+            "fromPalette": "olive/800",
+            "light": "#495812",
+            "dark": "#b8c487"
+        },
+        {
+            "role": "--status-success-border",
+            "group": "公共语义 / 状态色",
+            "description": "success 状态边界",
+            "source": "state/success/soft",
+            "fromPalette": "olive/400",
+            "light": "#9ead5d",
+            "dark": "#70842a"
+        },
+        {
+            "role": "--status-info-surface",
+            "group": "公共语义 / 状态色",
+            "description": "info 状态衬底",
+            "source": "brand/blue-1",
+            "fromPalette": "blue/50",
+            "light": "#f4f7fb",
+            "dark": "#031e46"
+        },
+        {
+            "role": "--status-info-foreground",
+            "group": "公共语义 / 状态色",
+            "description": "info 状态文字与图标",
+            "source": "brand/blue-6",
+            "fromPalette": "blue/700",
+            "light": "#1554a8",
+            "dark": "#6495d6"
+        },
+        {
+            "role": "--status-info-border",
+            "group": "公共语义 / 状态色",
+            "description": "info 状态边界",
+            "source": "brand/blue-4",
+            "fromPalette": "blue/300",
+            "light": "#88addd",
+            "dark": "#2b68bb"
+        },
+        {
+            "role": "--sidebar",
+            "group": "组件级 / 侧栏 sidebar",
+            "description": "侧栏表面（第三轮：与 --secondary 同值，但保留独立可调）",
+            "source": "surface/Light 极弱",
+            "fromPalette": "warm-gray/100",
+            "light": "#f9f9f6",
+            "dark": "#101010"
+        },
+        {
+            "role": "--sidebar-foreground",
+            "group": "组件级 / 侧栏 sidebar",
+            "description": "侧栏正文",
+            "source": "text/Strong 强调",
+            "fromPalette": "slate/900",
+            "light": "#1a2332",
+            "dark": "#ffffff"
+        },
+        {
+            "role": "--sidebar-accent",
+            "group": "组件级 / 侧栏 sidebar",
+            "description": "侧栏交互强调",
+            "source": "surface/Deep 加深",
+            "fromPalette": "warm-gray/250",
+            "light": "#eeeeeb",
+            "dark": "#3c3c3c"
+        },
+        {
+            "role": "--sidebar-accent-foreground",
+            "group": "组件级 / 侧栏 sidebar",
+            "description": "侧栏交互强调上的文字",
+            "source": "text/Strong 强调",
+            "fromPalette": "slate/900",
+            "light": "#1a2332",
+            "dark": "#ffffff"
+        },
+        {
+            "role": "--toast",
+            "group": "组件级 / Toast",
+            "description": "深色浮层底色：轻提示 Toast、提示气泡 Tooltip",
+            "source": "text/Strong 强调; merged: --tooltip",
+            "fromPalette": "slate/900",
+            "light": "#1a2332",
+            "dark": "#ffffff"
+        },
+        {
+            "role": "--toast-foreground",
+            "group": "组件级 / Toast",
+            "description": "深色浮层上的文字：Toast、Tooltip",
+            "source": "text/Invert 反色; merged: --tooltip-foreground",
+            "fromPalette": "neutral/0",
+            "light": "#ffffff",
+            "dark": "#101010"
+        },
+        {
+            "role": "--toast-error",
+            "group": "组件级 / Toast",
+            "description": "轻提示 error 图标",
+            "source": "state/error/soft",
+            "fromPalette": "red/400",
+            "light": "#df7878",
+            "dark": "#c63e3e"
+        },
+        {
+            "role": "--toast-warning",
+            "group": "组件级 / Toast",
+            "description": "轻提示 warning 图标",
+            "source": "state/warning/soft",
+            "fromPalette": "amber/400",
+            "light": "#d2ab7b",
+            "dark": "#bf8f49"
+        },
+        {
+            "role": "--toast-success",
+            "group": "组件级 / Toast",
+            "description": "轻提示 success 图标",
+            "source": "aux/mint-2",
+            "fromPalette": "mint/300",
+            "light": "#9bd5be",
+            "dark": "#9ead5d"
+        },
+        {
+            "role": "--toast-info",
+            "group": "组件级 / Toast",
+            "description": "轻提示 info 图标",
+            "source": "brand/blue-4",
+            "fromPalette": "blue/300",
+            "light": "#88addd",
+            "dark": "#2b68bb"
+        },
+        {
+            "role": "--chart-1",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 1：Life 700",
+            "source": "round7: discipline 700 Life (#4e8567 nudged OKLCH L to 4.5:1; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "sage/750",
+            "light": "#467d5f",
+            "dark": "#9fc4b0"
+        },
+        {
+            "role": "--chart-2",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 2：Matter 700；代码高亮「关键字」",
+            "source": "round7: discipline 700 Matter (#6e5d8f; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "lavender/700",
+            "light": "#6e5d8f",
+            "dark": "#c1add3"
+        },
+        {
+            "role": "--chart-3",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 3：Neuro 700；代码高亮「类型/属性」",
+            "source": "round7: discipline 700 Neuro (#4f838c nudged OKLCH L to 4.5:1; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "teal/750",
+            "light": "#467a83",
+            "dark": "#9ec8cb"
+        },
+        {
+            "role": "--chart-4",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 4：Other 700",
+            "source": "round7: discipline 700 Other (#50598c; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "indigo/700",
+            "light": "#50598c",
+            "dark": "#acb2cf"
+        },
+        {
+            "role": "--chart-5",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 5：Space 700；代码高亮「字符串」",
+            "source": "round7: discipline 700 Space (#887748 nudged OKLCH L to 4.5:1; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "sand/750",
+            "light": "#817042",
+            "dark": "#c7b083"
+        },
+        {
+            "role": "--chart-6",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 6：Earth 700；代码高亮「函数/标题」",
+            "source": "round7: discipline 700 Earth (#4e759b; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "steel-blue/700",
+            "light": "#4e759b",
+            "dark": "#a1bbd9"
+        },
+        {
+            "role": "--chart-7",
+            "group": "组件级 / 图表·语法高亮 chart·syntax",
+            "description": "图表系列 7：Aero 700；代码高亮「数字/字面量」",
+            "source": "round7: discipline 700 Aero (#946459; dark OKLCH L raised to >=4.6:1 on #232420)",
+            "fromPalette": "terracotta/700",
+            "light": "#946459",
+            "dark": "#d1a398"
+        },
+        {
+            "role": "--selection",
+            "group": "组件级 / 选区 selection",
+            "description": "持久选择表面",
+            "source": "brand/blue-1",
+            "fromPalette": "blue/50",
+            "light": "#f4f7fb",
+            "dark": "#031e46"
+        },
+        {
+            "role": "--selection-foreground",
+            "group": "组件级 / 选区 selection",
+            "description": "持久选择项的内容",
+            "source": "brand/blue-6",
+            "fromPalette": "blue/700",
+            "light": "#1554a8",
+            "dark": "#6495d6"
+        },
+        {
+            "role": "--selection-border",
+            "group": "组件级 / 选区 selection",
+            "description": "持久选择项的边界",
+            "source": "brand/blue-3",
+            "fromPalette": "steel-blue/300",
+            "light": "#b8ceea",
+            "dark": "#1554a8"
+        },
+        {
+            "role": "--text-selection",
+            "group": "组件级 / 选区 selection",
+            "description": "文字选区底色",
+            "source": "brand/blue-2",
+            "fromPalette": "blue/100",
+            "light": "#dde7f4",
+            "dark": "#0c3c80"
+        },
+        {
+            "role": "--window-background",
+            "group": "组件级 / 标题栏·窗口",
+            "description": "原生窗口底色",
+            "source": "surface/Background 大面积填充",
+            "fromPalette": "warm-gray/100",
+            "light": "#f9f9f6",
+            "dark": "#242424"
+        },
+        {
+            "role": "--category-scp-surface",
+            "group": "组件级 / 分类标签 category",
+            "description": "SCP 类别衬底",
+            "source": "aux/cyan-1",
+            "fromPalette": "cyan/100",
+            "light": "#e4f0f0",
+            "dark": "#12575c"
+        },
+        {
+            "role": "--category-scp-foreground",
+            "group": "组件级 / 分类标签 category",
+            "description": "SCP 类别文字与图标",
+            "source": "aux/cyan-5",
+            "fromPalette": "cyan/900",
+            "light": "#12575c",
+            "dark": "#e4f0f0"
+        },
+        {
+            "role": "--category-scp-border",
+            "group": "组件级 / 分类标签 category",
+            "description": "SCP 类别边界",
+            "source": "aux/cyan-1",
+            "fromPalette": "cyan/300",
+            "light": "#9bd0d5",
+            "dark": "#258e96"
+        },
+        {
+            "role": "--category-skill-surface",
+            "group": "组件级 / 分类标签 category",
+            "description": "Skill 类别衬底",
+            "source": "aux/violet-1",
+            "fromPalette": "violet/100",
+            "light": "#ece4f0",
+            "dark": "#42125c"
+        },
+        {
+            "role": "--category-skill-foreground",
+            "group": "组件级 / 分类标签 category",
+            "description": "Skill 类别文字与图标",
+            "source": "aux/violet-5",
+            "fromPalette": "violet/900",
+            "light": "#42125c",
+            "dark": "#ece4f0"
+        },
+        {
+            "role": "--category-skill-border",
+            "group": "组件级 / 分类标签 category",
+            "description": "Skill 类别边界",
+            "source": "aux/violet-2",
+            "fromPalette": "violet/300",
+            "light": "#be9bd5",
+            "dark": "#6d2596"
+        }
+    ],
+    "paletteRetired": [
+        {
+            "cssVar": "--brand-blue-1",
+            "light": "#f4f7fb",
+            "dark": "#f4f7fb",
+            "path": "brand/blue-1",
+            "drives": ["--selection", "--status-info-surface"]
+        },
+        {
+            "cssVar": "--brand-blue-2",
+            "light": "#dde7f4",
+            "dark": "#dde7f4",
+            "path": "brand/blue-2",
+            "drives": ["--text-selection"]
+        },
+        {
+            "cssVar": "--brand-blue-3",
+            "light": "#b8ceea",
+            "dark": "#b8ceea",
+            "path": "brand/blue-3",
+            "drives": ["--selection-border"]
+        },
+        {
+            "cssVar": "--brand-blue-4",
+            "light": "#88addd",
+            "dark": "#88addd",
+            "path": "brand/blue-4",
+            "drives": ["--status-info-border", "--toast-info"]
+        },
+        {
+            "cssVar": "--brand-blue-5",
+            "light": "#3f7dcf",
+            "dark": "#3f7dcf",
+            "path": "brand/blue-5",
+            "drives": ["--link-hover"]
+        },
+        {
+            "cssVar": "--brand-blue-6",
+            "light": "#1554a8",
+            "dark": "#1554a8",
+            "path": "brand/blue-6",
+            "drives": [
+                "--ring",
+                "--link",
+                "--selection-foreground",
+                "--status-info-foreground",
+                "--syntax-function",
+                "--chart-1",
+                "--brand-mark"
+            ]
+        },
+        {
+            "cssVar": "--brand-blue-7",
+            "light": "#0c3c80",
+            "dark": "#0c3c80",
+            "path": "brand/blue-7",
+            "drives": ["--link-active"]
+        },
+        {
+            "cssVar": "--text-strong",
+            "light": "#1a2332",
+            "dark": "#1a2332",
+            "path": "text/Strong 强调",
+            "drives": [
+                "--foreground",
+                "--shadow-color",
+                "--card-foreground",
+                "--popover-foreground",
+                "--secondary-foreground",
+                "--accent-foreground",
+                "--sidebar-foreground",
+                "--sidebar-accent-foreground",
+                "--toast"
+            ]
+        },
+        {
+            "cssVar": "--text-default",
+            "light": "#3a4556",
+            "dark": "#3a4556",
+            "path": "text/Default 默认",
+            "drives": ["--muted-foreground"]
+        },
+        {
+            "cssVar": "--text-mute",
+            "light": "#7a8394",
+            "dark": "#7a8394",
+            "path": "text/Mute 次要",
+            "drives": ["--syntax-comment", "--syntax-punctuation", "--chart-8"]
+        },
+        {
+            "cssVar": "--text-faint",
+            "light": "#a8afbb",
+            "dark": "#a8afbb",
+            "path": "text/Faint 占位",
+            "drives": ["--disabled-foreground"]
+        },
+        {
+            "cssVar": "--text-disabled",
+            "light": "#c8ccd4",
+            "dark": "#c8ccd4",
+            "path": "text/Disabled 置灰",
+            "drives": []
+        },
+        {
+            "cssVar": "--text-invert",
+            "light": "#ffffff",
+            "dark": "#ffffff",
+            "path": "text/Invert 反色",
+            "drives": ["--toast-foreground"]
+        },
+        {
+            "cssVar": "--icon-strong",
+            "light": "#1a2332",
+            "dark": "#1a2332",
+            "path": "icon/Strong 强调",
+            "drives": []
+        },
+        {
+            "cssVar": "--icon-default",
+            "light": "#3a4556",
+            "dark": "#3a4556",
+            "path": "icon/Default 默认",
+            "drives": []
+        },
+        {
+            "cssVar": "--icon-mute",
+            "light": "#7a8394",
+            "dark": "#7a8394",
+            "path": "icon/Mute 次要",
+            "drives": []
+        },
+        {
+            "cssVar": "--icon-disable",
+            "light": "#c8ccd4",
+            "dark": "#c8ccd4",
+            "path": "icon/Disable 置灰",
+            "drives": []
+        },
+        {
+            "cssVar": "--icon-invert",
+            "light": "#ffffff",
+            "dark": "#ffffff",
+            "path": "icon/Invert 反色",
+            "drives": []
+        },
+        {
+            "cssVar": "--action-strong",
+            "light": "#1a2332",
+            "dark": "#1a2332",
+            "path": "action/Strong 强调",
+            "drives": ["--primary"]
+        },
+        {
+            "cssVar": "--action-default",
+            "light": "#3a4556",
+            "dark": "#3a4556",
+            "path": "action/Default 默认",
+            "drives": ["--primary-hover"]
+        },
+        {
+            "cssVar": "--action-disabled",
+            "light": "#a8afbb",
+            "dark": "#a8afbb",
+            "path": "action/Disabled 置灰",
+            "drives": []
+        },
+        {
+            "cssVar": "--action-invert",
+            "light": "#ffffff",
+            "dark": "#ffffff",
+            "path": "action/Invert 反色",
+            "drives": ["--primary-foreground", "--destructive-foreground"]
+        },
+        {
+            "cssVar": "--line-default",
+            "light": "#eeeeeb",
+            "dark": "#eeeeeb",
+            "path": "line/Light 分割线",
+            "drives": ["--border"]
+        },
+        {
+            "cssVar": "--line-hover",
+            "light": "#e6e6e3",
+            "dark": "#e6e6e3",
+            "path": "line/Default 默认",
+            "drives": ["--border-strong"]
+        },
+        {
+            "cssVar": "--line-deep",
+            "light": "#dcdcd9",
+            "dark": "#dcdcd9",
+            "path": "line/Deep 加深",
+            "drives": []
+        },
+        {
+            "cssVar": "--surface-white",
+            "light": "#ffffff",
+            "dark": "#ffffff",
+            "path": "surface/White 纯白",
+            "drives": ["--card", "--popover"]
+        },
+        {
+            "cssVar": "--surface-light",
+            "light": "#fefefb",
+            "dark": "#fefefb",
+            "path": "surface/Light 极弱",
+            "drives": ["--sidebar", "--background", "--brand-decoration"]
+        },
+        {
+            "cssVar": "--surface-paper",
+            "light": "#f9f9f6",
+            "dark": "#f9f9f6",
+            "path": "surface/Background 大面积填充",
+            "drives": ["--window-background", "--code", "--secondary"]
+        },
+        {
+            "cssVar": "--surface-neutral",
+            "light": "#f6f6f3",
+            "dark": "#f6f6f3",
+            "path": "surface/Fill 小面积填充",
+            "drives": ["--accent", "--muted"]
+        },
+        {
+            "cssVar": "--surface-hover",
+            "light": "#f3f3f0",
+            "dark": "#f3f3f0",
+            "path": "surface/Focus 强调",
+            "drives": ["--accent-active", "--separator"]
+        },
+        {
+            "cssVar": "--surface-focus",
+            "light": "#eeeeeb",
+            "dark": "#eeeeeb",
+            "path": "surface/Deep 加深",
+            "drives": ["--sidebar-accent"]
+        },
+        {
+            "cssVar": "--surface-overlay",
+            "light": "rgba(26, 35, 50, 0.3)",
+            "dark": "rgba(26, 35, 50, 0.3)",
+            "path": "surface/Overlay 蒙层",
+            "drives": ["--overlay"]
+        },
+        {
+            "cssVar": "--state-success-default",
+            "light": "#657a1f",
+            "dark": "#657a1f",
+            "path": "state/success/default",
+            "drives": ["--chart-2", "--syntax-string"]
+        },
+        {
+            "cssVar": "--state-success-bg",
+            "light": "#f3f5e9",
+            "dark": "#f3f5e9",
+            "path": "state/success/bg",
+            "drives": ["--status-success-surface"]
+        },
+        {
+            "cssVar": "--state-success-subtle",
+            "light": "#e3e9d0",
+            "dark": "#e3e9d0",
+            "path": "state/success/subtle",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-success-soft",
+            "light": "#9ead5d",
+            "dark": "#9ead5d",
+            "path": "state/success/soft",
+            "drives": ["--status-success-border"]
+        },
+        {
+            "cssVar": "--state-success-muted",
+            "light": "#869942",
+            "dark": "#869942",
+            "path": "state/success/muted",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-success-hover",
+            "light": "#70842a",
+            "dark": "#70842a",
+            "path": "state/success/hover",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-success-deep",
+            "light": "#495812",
+            "dark": "#495812",
+            "path": "state/success/deep",
+            "drives": ["--status-success-foreground"]
+        },
+        {
+            "cssVar": "--state-warning-default",
+            "light": "#b9843c",
+            "dark": "#b9843c",
+            "path": "state/warning/default",
+            "drives": ["--chart-3"]
+        },
+        {
+            "cssVar": "--state-warning-bg",
+            "light": "#faf5ec",
+            "dark": "#faf5ec",
+            "path": "state/warning/bg",
+            "drives": ["--status-warning-surface"]
+        },
+        {
+            "cssVar": "--state-warning-subtle",
+            "light": "#f4e9da",
+            "dark": "#f4e9da",
+            "path": "state/warning/subtle",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-warning-soft",
+            "light": "#d2ab7b",
+            "dark": "#d2ab7b",
+            "path": "state/warning/soft",
+            "drives": ["--status-warning-border", "--toast-warning"]
+        },
+        {
+            "cssVar": "--state-warning-muted",
+            "light": "#c49860",
+            "dark": "#c49860",
+            "path": "state/warning/muted",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-warning-hover",
+            "light": "#bf8f49",
+            "dark": "#bf8f49",
+            "path": "state/warning/hover",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-warning-deep",
+            "light": "#865b2b",
+            "dark": "#865b2b",
+            "path": "state/warning/deep",
+            "drives": ["--status-warning-foreground", "--syntax-number"]
+        },
+        {
+            "cssVar": "--state-error-default",
+            "light": "#c03030",
+            "dark": "#c03030",
+            "path": "state/error/default",
+            "drives": [
+                "--destructive",
+                "--status-error-foreground",
+                "--chart-5"
+            ]
+        },
+        {
+            "cssVar": "--state-error-bg",
+            "light": "#fdefef",
+            "dark": "#fdefef",
+            "path": "state/error/bg",
+            "drives": ["--status-error-surface"]
+        },
+        {
+            "cssVar": "--state-error-subtle",
+            "light": "#f7dcdc",
+            "dark": "#f7dcdc",
+            "path": "state/error/subtle",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-error-soft",
+            "light": "#df7878",
+            "dark": "#df7878",
+            "path": "state/error/soft",
+            "drives": ["--status-error-border", "--toast-error"]
+        },
+        {
+            "cssVar": "--state-error-muted",
+            "light": "#d35b5b",
+            "dark": "#d35b5b",
+            "path": "state/error/muted",
+            "drives": []
+        },
+        {
+            "cssVar": "--state-error-hover",
+            "light": "#c63e3e",
+            "dark": "#c63e3e",
+            "path": "state/error/hover",
+            "drives": ["--destructive-hover"]
+        },
+        {
+            "cssVar": "--state-error-deep",
+            "light": "#9a2020",
+            "dark": "#9a2020",
+            "path": "state/error/deep",
+            "drives": ["--destructive-active"]
+        },
+        {
+            "cssVar": "--color-aux-mint-1",
+            "light": "#e4f0ec",
+            "dark": "#e4f0ec",
+            "path": "aux/mint-1",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-mint-2",
+            "light": "#9bd5be",
+            "dark": "#9bd5be",
+            "path": "aux/mint-2",
+            "drives": ["--toast-success"]
+        },
+        {
+            "cssVar": "--color-aux-mint-3",
+            "light": "#40bf95",
+            "dark": "#40bf95",
+            "path": "aux/mint-3",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-mint-4",
+            "light": "#259675",
+            "dark": "#259675",
+            "path": "aux/mint-4",
+            "drives": ["--chart-7"]
+        },
+        {
+            "cssVar": "--color-aux-mint-5",
+            "light": "#125c47",
+            "dark": "#125c47",
+            "path": "aux/mint-5",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-cyan-1",
+            "light": "#e4f0f0",
+            "dark": "#e4f0f0",
+            "path": "aux/cyan-1",
+            "drives": ["--category-scp-surface", "--category-scp-border"]
+        },
+        {
+            "cssVar": "--color-aux-cyan-2",
+            "light": "#9bd0d5",
+            "dark": "#9bd0d5",
+            "path": "aux/cyan-2",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-cyan-3",
+            "light": "#40b5bf",
+            "dark": "#40b5bf",
+            "path": "aux/cyan-3",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-cyan-4",
+            "light": "#258e96",
+            "dark": "#258e96",
+            "path": "aux/cyan-4",
+            "drives": ["--chart-6"]
+        },
+        {
+            "cssVar": "--color-aux-cyan-5",
+            "light": "#12575c",
+            "dark": "#12575c",
+            "path": "aux/cyan-5",
+            "drives": ["--syntax-type", "--category-scp-foreground"]
+        },
+        {
+            "cssVar": "--color-aux-violet-1",
+            "light": "#ece4f0",
+            "dark": "#ece4f0",
+            "path": "aux/violet-1",
+            "drives": ["--category-skill-surface"]
+        },
+        {
+            "cssVar": "--color-aux-violet-2",
+            "light": "#be9bd5",
+            "dark": "#be9bd5",
+            "path": "aux/violet-2",
+            "drives": ["--category-skill-border"]
+        },
+        {
+            "cssVar": "--color-aux-violet-3",
+            "light": "#8c40bf",
+            "dark": "#8c40bf",
+            "path": "aux/violet-3",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-violet-4",
+            "light": "#6d2596",
+            "dark": "#6d2596",
+            "path": "aux/violet-4",
+            "drives": ["--syntax-keyword", "--chart-4"]
+        },
+        {
+            "cssVar": "--color-aux-violet-5",
+            "light": "#42125c",
+            "dark": "#42125c",
+            "path": "aux/violet-5",
+            "drives": ["--category-skill-foreground"]
+        },
+        {
+            "cssVar": "--color-aux-magenta-1",
+            "light": "#f0e4e9",
+            "dark": "#f0e4e9",
+            "path": "aux/magenta-1",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-magenta-2",
+            "light": "#d59bb8",
+            "dark": "#d59bb8",
+            "path": "aux/magenta-2",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-magenta-3",
+            "light": "#bf4082",
+            "dark": "#bf4082",
+            "path": "aux/magenta-3",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-magenta-4",
+            "light": "#962566",
+            "dark": "#962566",
+            "path": "aux/magenta-4",
+            "drives": []
+        },
+        {
+            "cssVar": "--color-aux-magenta-5",
+            "light": "#5c123f",
+            "dark": "#5c123f",
+            "path": "aux/magenta-5",
+            "drives": []
+        }
+    ],
+    "suggestedOldToNew": {
+        "--surface-light": "--sidebar",
+        "--surface-white": "--popover",
+        "--text-strong": "--toast",
+        "--surface-neutral": "--accent",
+        "--surface-overlay": "--overlay",
+        "--text-faint": "--disabled-foreground",
+        "--text-default": "--muted-foreground",
+        "--line-default": "--border",
+        "--line-hover": "--border-strong",
+        "--surface-hover": "--accent-active",
+        "--brand-blue-6": "--selection-foreground",
+        "--action-strong": "--primary",
+        "--action-invert": "--destructive-foreground",
+        "--action-default": "--primary-hover",
+        "--surface-paper": "--window-background",
+        "--brand-blue-5": "--link-hover",
+        "--brand-blue-7": "--link-active",
+        "--state-error-default": "--chart-5",
+        "--state-error-hover": "--destructive-hover",
+        "--state-error-deep": "--destructive-active",
+        "--state-error-bg": "--status-error-surface",
+        "--state-error-soft": "--toast-error",
+        "--state-warning-bg": "--status-warning-surface",
+        "--state-warning-deep": "--syntax-number",
+        "--state-warning-soft": "--toast-warning",
+        "--state-success-bg": "--status-success-surface",
+        "--state-success-deep": "--status-success-foreground",
+        "--state-success-soft": "--status-success-border",
+        "--brand-blue-1": "--selection",
+        "--brand-blue-4": "--toast-info",
+        "--surface-focus": "--sidebar-accent",
+        "--text-invert": "--toast-foreground",
+        "--color-aux-mint-2": "--toast-success",
+        "--state-success-default": "--syntax-string",
+        "--state-warning-default": "--chart-3",
+        "--color-aux-violet-4": "--syntax-keyword",
+        "--color-aux-cyan-4": "--chart-6",
+        "--color-aux-mint-4": "--chart-7",
+        "--text-mute": "--syntax-punctuation",
+        "--color-aux-cyan-5": "--category-scp-foreground",
+        "--brand-blue-3": "--selection-border",
+        "--brand-blue-2": "--text-selection",
+        "--color-aux-cyan-1": "--category-scp-border",
+        "--color-aux-violet-1": "--category-skill-surface",
+        "--color-aux-violet-5": "--category-skill-foreground",
+        "--color-aux-violet-2": "--category-skill-border"
+    },
+    "after": {
+        "totalUniqueCssVars": 162,
+        "lightUniqueCssVars": 158,
+        "colorCssVars": 81,
+        "paletteKeptInCss": []
+    },
+    "round2": {
+        "note": "第二轮收敛：危险色与错误状态合并为 --error* 系列；syntax 与 chart 同 hex 合并到 chart-N。",
+        "renames": {
+            "--destructive": {
+                "to": "--error",
+                "light": "#c03030",
+                "dark": "#dd7f78"
+            },
+            "--destructive-foreground": {
+                "to": "--error-foreground",
+                "light": "#ffffff",
+                "dark": "#232420"
+            },
+            "--destructive-hover": {
+                "to": "--error",
+                "light": "#c63e3e",
+                "dark": "#e5938c"
+            },
+            "--destructive-active": {
+                "to": "--error-active",
+                "light": "#9a2020",
+                "dark": "#d47972"
+            },
+            "--status-error-foreground": {
+                "to": "--error",
+                "light": "#c03030",
+                "dark": "#dd7f78"
+            },
+            "--status-error-surface": {
+                "to": "--error-surface",
+                "light": "#fdefef",
+                "dark": "#3d2725"
+            },
+            "--status-error-border": {
+                "to": "--error-border",
+                "light": "#df7878",
+                "dark": "#87534e"
+            },
+            "--syntax-function": {
+                "to": "--chart-1",
+                "light": "#1554a8",
+                "dark": "#91a8ef"
+            },
+            "--syntax-string": {
+                "to": "--chart-2",
+                "light": "#657a1f",
+                "dark": "#62b499"
+            },
+            "--syntax-keyword": {
+                "to": "--chart-4",
+                "light": "#6d2596",
+                "dark": "#b39ddf"
+            },
+            "--syntax-comment": {
+                "to": "--chart-8",
+                "light": "#7a8394",
+                "dark": "#9d9f95"
+            },
+            "--syntax-punctuation": {
+                "to": "--chart-8",
+                "light": "#7a8394",
+                "dark": "#9d9f95"
+            }
+        }
+    },
+    "round3": {
+        "note": "第三轮：前景色并入 --foreground，实底文字并入 --primary-foreground，--code 并入 --secondary；新增 --tooltip*；--sidebar 改值",
+        "renames": {
+            "--card-foreground": {
+                "to": "--foreground",
+                "light": "#1a2332",
+                "dark": "#e6e9ef"
+            },
+            "--popover-foreground": {
+                "to": "--foreground",
+                "light": "#1a2332",
+                "dark": "#e6e9ef"
+            },
+            "--secondary-foreground": {
+                "to": "--foreground",
+                "light": "#1a2332",
+                "dark": "#e6e9ef"
+            },
+            "--accent-foreground": {
+                "to": "--foreground",
+                "light": "#1a2332",
+                "dark": "#e6e9ef"
+            },
+            "--error-foreground": {
+                "to": "--primary-foreground",
+                "light": "#ffffff",
+                "dark": "#232420"
+            },
+            "--code": {
+                "to": "--secondary",
+                "light": "#f9f9f6",
+                "dark": "#151613"
+            }
+        },
+        "added": {
+            "tooltip": {
+                "light": "#1a2332",
+                "dark": "#e6e9ef",
+                "desc": "提示气泡底色（antd Tooltip / 气泡式提示）；与菜单等弹出面板的 --popover 区分，取反色"
+            },
+            "tooltip-foreground": {
+                "light": "#ffffff",
+                "dark": "#1b1c19",
+                "desc": "提示气泡上的文字与图标"
+            }
+        },
+        "changed": {
+            "--sidebar": {
+                "from": {
+                    "light": "#fefefb",
+                    "dark": "#1b1c19"
+                },
+                "to": {
+                    "light": "#f9f9f6",
+                    "dark": "#151613"
+                }
+            }
+        }
+    },
+    "round4": {
+        "note": "第四轮：--tooltip* 并入 --toast*，暗色气泡改为深底白字",
+        "renames": {
+            "--tooltip": {
+                "to": "--toast",
+                "light": "#1a2332",
+                "dark": "#e6e9ef"
+            },
+            "--tooltip-foreground": {
+                "to": "--toast-foreground",
+                "light": "#ffffff",
+                "dark": "#1b1c19"
+            }
+        }
+    },
+    "round5": {
+        "note": "第五轮：移除 body 暖色光晕；--brand-decoration 余下两处线条用法改为直接 var(--border)",
+        "renames": {
+            "--brand-decoration": {
+                "to": "--border",
+                "light": "#fefefb",
+                "dark": "#3a3120"
+            }
+        }
+    },
+    "round6": {
+        "note": "第六轮：chart-1..7 改为学科 800 色，chart-8 并入 --muted-foreground，syntax-* 并入对应 chart；scp 描边改 cyan-2",
+        "order": ["Life", "Matter", "Neuro", "Other", "Space", "Earth", "Aero"],
+        "chart": {
+            "chart-1": {
+                "light": "#2d6d4c",
+                "dark": "#5ea57d",
+                "name": "Life"
+            },
+            "chart-2": {
+                "light": "#443b6b",
+                "dark": "#988fcb",
+                "name": "Matter"
+            },
+            "chart-3": {
+                "light": "#325b68",
+                "dark": "#6d9dac",
+                "name": "Neuro"
+            },
+            "chart-4": {
+                "light": "#272f68",
+                "dark": "#8292db",
+                "name": "Other"
+            },
+            "chart-5": {
+                "light": "#6b633b",
+                "dark": "#a09768",
+                "name": "Space"
+            },
+            "chart-6": {
+                "light": "#295780",
+                "dark": "#659acc",
+                "name": "Earth"
+            },
+            "chart-7": {
+                "light": "#714b43",
+                "dark": "#b98b81",
+                "name": "Aero"
+            }
+        },
+        "syntax": {
+            "function": "Earth",
+            "string": "Space",
+            "number": "Aero",
+            "keyword": "Matter",
+            "type": "Neuro"
+        },
+        "renames": {
+            "--chart-8": {
+                "to": "--muted-foreground",
+                "light": "#7a8394",
+                "dark": "#9d9f95"
+            },
+            "--syntax-number": {
+                "to": "--chart-7",
+                "light": "#865b2b",
+                "dark": "#cfa55c"
+            },
+            "--syntax-type": {
+                "to": "--chart-3",
+                "light": "#12575c",
+                "dark": "#5fb3b8"
+            }
+        },
+        "previousChart": {
+            "chart-1": {
+                "light": "#1554a8",
+                "dark": "#91a8ef"
+            },
+            "chart-2": {
+                "light": "#657a1f",
+                "dark": "#62b499"
+            },
+            "chart-3": {
+                "light": "#b9843c",
+                "dark": "#cfa55c"
+            },
+            "chart-4": {
+                "light": "#6d2596",
+                "dark": "#b39ddf"
+            },
+            "chart-5": {
+                "light": "#c03030",
+                "dark": "#dd7f78"
+            },
+            "chart-6": {
+                "light": "#258e96",
+                "dark": "#5fb3b8"
+            },
+            "chart-7": {
+                "light": "#259675",
+                "dark": "#d9bf90"
+            }
+        },
+        "changed": {
+            "--category-scp-border": {
+                "from": {
+                    "light": "#e4f0f0",
+                    "dark": "#3e6d71"
+                },
+                "to": {
+                    "light": "#9bd0d5",
+                    "dark": "#3e6d71"
+                }
+            }
+        }
+    },
+    "round7": {
+        "note": "第七轮（最终）：chart-1..7 改为学科 700 色，兼作代码高亮文字色；撤销 600 混合方案中的 5 个 --syntax-*",
+        "chart": {
+            "chart-1": {
+                "name": "Life",
+                "src700": "#4e8567",
+                "light": "#467d5f",
+                "dark": "#5d9878"
+            },
+            "chart-2": {
+                "name": "Matter",
+                "src700": "#6e5d8f",
+                "light": "#6e5d8f",
+                "dark": "#9684bb"
+            },
+            "chart-3": {
+                "name": "Neuro",
+                "src700": "#4f838c",
+                "light": "#467a83",
+                "dark": "#5e959f"
+            },
+            "chart-4": {
+                "name": "Other",
+                "src700": "#50598c",
+                "light": "#50598c",
+                "dark": "#7e89c3"
+            },
+            "chart-5": {
+                "name": "Space",
+                "src700": "#887748",
+                "light": "#817042",
+                "dark": "#9d8b58"
+            },
+            "chart-6": {
+                "name": "Earth",
+                "src700": "#4e759b",
+                "light": "#4e759b",
+                "dark": "#6690ba"
+            },
+            "chart-7": {
+                "name": "Aero",
+                "src700": "#946459",
+                "light": "#946459",
+                "dark": "#b37f73"
+            }
+        },
+        "round6Values": {
+            "chart-1": {
+                "light": "#2d6d4c",
+                "dark": "#5ea57d"
+            },
+            "chart-2": {
+                "light": "#443b6b",
+                "dark": "#988fcb"
+            },
+            "chart-3": {
+                "light": "#325b68",
+                "dark": "#6d9dac"
+            },
+            "chart-4": {
+                "light": "#272f68",
+                "dark": "#8292db"
+            },
+            "chart-5": {
+                "light": "#6b633b",
+                "dark": "#a09768"
+            },
+            "chart-6": {
+                "light": "#295780",
+                "dark": "#659acc"
+            },
+            "chart-7": {
+                "light": "#714b43",
+                "dark": "#b98b81"
+            }
+        },
+        "superseded600": {
+            "chart-1": {
+                "light": "#6a9980",
+                "dark": "#62957a"
+            },
+            "chart-2": {
+                "light": "#9b81b4",
+                "dark": "#9a7fb4"
+            },
+            "chart-3": {
+                "light": "#5a999e",
+                "dark": "#53969b"
+            },
+            "chart-4": {
+                "light": "#7d84b0",
+                "dark": "#8189b7"
+            },
+            "chart-5": {
+                "light": "#a58b55",
+                "dark": "#a2874e"
+            },
+            "chart-6": {
+                "light": "#7092b4",
+                "dark": "#6b8eb2"
+            },
+            "chart-7": {
+                "light": "#b97e70",
+                "dark": "#b97c6d"
+            }
+        }
+    },
+    "darkBorderPass": {
+        "note": "深色主题边框中性化 + 近重复合并；同时删除 --shadow-focus / --shadow-focus-error",
+        "changes": {
+            "border": {
+                "from": "#6e6f66",
+                "to": "#3a3b3d"
+            },
+            "border-strong": {
+                "from": "#7f8076",
+                "to": "#4a4b4e"
+            },
+            "separator": {
+                "from": "#34352f",
+                "to": "#3a3b3d"
+            },
+            "muted": {
+                "from": "#262722",
+                "to": "#232420"
+            },
+            "error-border": {
+                "from": "#a5655f",
+                "to": "#955f5a"
+            },
+            "status-success-border": {
+                "from": "#548a75",
+                "to": "#497664"
+            },
+            "status-info-border": {
+                "from": "#6a7eb8",
+                "to": "#5b6c9b"
+            },
+            "status-warning-border": {
+                "from": "#9a8050",
+                "to": "#7f6a43"
+            },
+            "category-scp-border": {
+                "from": "#4f8c90",
+                "to": "#437578"
+            },
+            "category-skill-border": {
+                "from": "#8670a8",
+                "to": "#776594"
+            },
+            "selection-border": {
+                "from": "#6a7eb8",
+                "to": "#5b6c9b"
+            }
+        }
+    },
+    "figmaNeutralPass": {
+        "note": "Figma Dark mode 全量导出（dark.tokens.figma.json，exportedAt 2026-10-17T09:38:35+08:00）：中性色迁移到 Figma Primitives 当前 neutral 阶梯（palette.raw.json neutral/500–900 同步换色号），深色语义角色随导出全量更新。",
+        "changes": {
+            "background": {
+                "from": "#1b1c19",
+                "to": "#101010"
+            },
+            "card": {
+                "from": "#232420",
+                "to": "#1b1b1b"
+            },
+            "popover": {
+                "from": "#232420",
+                "to": "#1b1b1b"
+            },
+            "muted": {
+                "from": "#232420",
+                "to": "#2b2b2b"
+            },
+            "overlay": {
+                "from": "rgba(0, 0, 0, 0.55)",
+                "to": "rgba(26, 35, 50, 0.6)"
+            },
+            "disabled-foreground": {
+                "from": "#6f7686",
+                "to": "#808080"
+            },
+            "foreground": {
+                "from": "#e6e9ef",
+                "to": "#ffffff"
+            },
+            "muted-foreground": {
+                "from": "#98a2b3",
+                "to": "#cecece"
+            },
+            "border": {
+                "from": "#3a3b3d",
+                "to": "#3c3c3c"
+            },
+            "border-strong": {
+                "from": "#4a4b4e",
+                "to": "#3c3c3c"
+            },
+            "separator": {
+                "from": "#3a3b3d",
+                "to": "#323232"
+            },
+            "brand-mark": {
+                "from": "#cfa55c",
+                "to": "#6495d6"
+            },
+            "primary": {
+                "from": "#e6e9ef",
+                "to": "#ffffff"
+            },
+            "primary-foreground": {
+                "from": "#232420",
+                "to": "#101010"
+            },
+            "primary-hover": {
+                "from": "#cfd5df",
+                "to": "#eeeeee"
+            },
+            "secondary": {
+                "from": "#151613",
+                "to": "#242424"
+            },
+            "accent": {
+                "from": "#34352f",
+                "to": "#2b2b2b"
+            },
+            "accent-active": {
+                "from": "#494b41",
+                "to": "#323232"
+            },
+            "link": {
+                "from": "#7fadf1",
+                "to": "#6495d6"
+            },
+            "link-hover": {
+                "from": "#93b9f4",
+                "to": "#76a1da"
+            },
+            "link-active": {
+                "from": "#b5cef8",
+                "to": "#88addd"
+            },
+            "error": {
+                "from": "#dd7f78",
+                "to": "#df7878"
+            },
+            "error-active": {
+                "from": "#d47972",
+                "to": "#ea9e9d"
+            },
+            "error-surface": {
+                "from": "#3d2725",
+                "to": "#4b0a0a"
+            },
+            "error-border": {
+                "from": "#955f5a",
+                "to": "#c63e3e"
+            },
+            "ring": {
+                "from": "#7fadf1",
+                "to": "#6495d6"
+            },
+            "status-warning-surface": {
+                "from": "#3a3120",
+                "to": "#3b260e"
+            },
+            "status-warning-foreground": {
+                "from": "#cfa55c",
+                "to": "#dfc39e"
+            },
+            "status-warning-border": {
+                "from": "#7f6a43",
+                "to": "#bf8f49"
+            },
+            "status-success-surface": {
+                "from": "#1e2f28",
+                "to": "#212905"
+            },
+            "status-success-foreground": {
+                "from": "#62b499",
+                "to": "#b8c487"
+            },
+            "status-success-border": {
+                "from": "#497664",
+                "to": "#70842a"
+            },
+            "status-info-surface": {
+                "from": "#262d42",
+                "to": "#031e46"
+            },
+            "status-info-foreground": {
+                "from": "#7fadf1",
+                "to": "#6495d6"
+            },
+            "status-info-border": {
+                "from": "#5b6c9b",
+                "to": "#2b68bb"
+            },
+            "sidebar": {
+                "from": "#151613",
+                "to": "#101010"
+            },
+            "sidebar-foreground": {
+                "from": "#e6e9ef",
+                "to": "#ffffff"
+            },
+            "sidebar-accent": {
+                "from": "#34352f",
+                "to": "#3c3c3c"
+            },
+            "sidebar-accent-foreground": {
+                "from": "#e6e9ef",
+                "to": "#ffffff"
+            },
+            "toast": {
+                "from": "#1a2332",
+                "to": "#ffffff"
+            },
+            "toast-foreground": {
+                "from": "#ffffff",
+                "to": "#101010"
+            },
+            "toast-error": {
+                "from": "#f87171",
+                "to": "#c63e3e"
+            },
+            "toast-warning": {
+                "from": "#fbbf24",
+                "to": "#bf8f49"
+            },
+            "toast-success": {
+                "from": "#34d399",
+                "to": "#9ead5d"
+            },
+            "toast-info": {
+                "from": "#93c5fd",
+                "to": "#2b68bb"
+            },
+            "chart-1": {
+                "from": "#5d9878",
+                "to": "#9fc4b0"
+            },
+            "chart-2": {
+                "from": "#9684bb",
+                "to": "#c1add3"
+            },
+            "chart-3": {
+                "from": "#5e959f",
+                "to": "#9ec8cb"
+            },
+            "chart-4": {
+                "from": "#7e89c3",
+                "to": "#acb2cf"
+            },
+            "chart-5": {
+                "from": "#9d8b58",
+                "to": "#c7b083"
+            },
+            "chart-6": {
+                "from": "#6690ba",
+                "to": "#a1bbd9"
+            },
+            "chart-7": {
+                "from": "#b37f73",
+                "to": "#d1a398"
+            },
+            "selection": {
+                "from": "#262d42",
+                "to": "#031e46"
+            },
+            "selection-foreground": {
+                "from": "#7fadf1",
+                "to": "#6495d6"
+            },
+            "selection-border": {
+                "from": "#5b6c9b",
+                "to": "#1554a8"
+            },
+            "text-selection": {
+                "from": "#3e4e7c",
+                "to": "#0c3c80"
+            },
+            "window-background": {
+                "from": "#1b1c19",
+                "to": "#242424"
+            },
+            "category-scp-surface": {
+                "from": "#203234",
+                "to": "#12575c"
+            },
+            "category-scp-foreground": {
+                "from": "#5fb3b8",
+                "to": "#e4f0f0"
+            },
+            "category-scp-border": {
+                "from": "#437578",
+                "to": "#258e96"
+            },
+            "category-skill-surface": {
+                "from": "#2f283f",
+                "to": "#42125c"
+            },
+            "category-skill-foreground": {
+                "from": "#b39ddf",
+                "to": "#ece4f0"
+            },
+            "category-skill-border": {
+                "from": "#776594",
+                "to": "#6d2596"
+            }
+        }
+    }
+}

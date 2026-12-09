@@ -1,0 +1,59 @@
+/*
+ * 搜索框 Medium（Figma 393:1264）。antd 的 affix 规则带两级类名，这里用重复类名压过，不写 .ant-* 选择器。
+ * 描边三态沿用 input.theme.ts：悬停 line/Deep 按角色用 --border-strong（悬停加深一级的描边），聚焦 --input。
+ * 设计稿没有 token 的颜色：占位文字 #a8afbb 取同值的 --disabled-foreground；禁用文字 #c8ccd4 沿用主题禁用色。
+ */
+.root.root {
+    height: var(--control-height-medium);
+    /* 设计稿描边画在框内，内容距外沿 12px；CSS 边框占位，内边距减去边框宽度。 */
+    padding: 0 calc(var(--spacing-12) - var(--dimension-border-width));
+    font-weight: var(--font-weight-regular);
+}
+
+.prefix.prefix {
+    margin-inline-end: var(--spacing-8);
+    color: var(--primary-hover);
+}
+
+.root:focus-within .prefix.prefix,
+.root:has(input:not(:placeholder-shown)) .prefix.prefix {
+    color: var(--foreground);
+}
+
+.root:has(input:disabled) .prefix.prefix {
+    color: var(--disabled-foreground);
+}
+
+.input.input {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: 20px;
+}
+
+.input.input::placeholder {
+    color: var(--disabled-foreground);
+}
+
+.suffix.suffix {
+    margin-inline-start: var(--spacing-8);
+}
+
+/* 没有值（或禁用、只读）时清除按钮不显示，后缀连同间距不占位。 */
+.suffix.suffixIdle {
+    display: none;
+}
+
+.clear.clear {
+    display: flex;
+}
+
+.clearMark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    color: var(--primary-hover);
+}

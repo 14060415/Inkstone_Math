@@ -1,0 +1,32 @@
+.metaRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    margin-bottom: var(--spacing-12);
+}
+
+.stamp {
+    margin-inline-start: auto;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+}
+
+.footMeta {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+.inlineActions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    flex: none;
+}

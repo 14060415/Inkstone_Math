@@ -1,0 +1,39 @@
+.app {
+    position: relative;
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+}
+
+/**
+ * 右栏开关：脱离三栏流，钉在页面右上角。
+ *
+ * 右栏是 flex 兄弟节点，若按钮放在对话区的页头里，展开右栏时它会被一起推到面板左侧，
+ * 收起时又跳回窗口边缘——同一个操作点两处位置。这里固定相对页面定位，
+ * 展开时正好压在右栏页头的右上角，收起时正好落在对话页头的右端，绝对坐标始终一致。
+ */
+.workspaceToggle {
+    position: absolute;
+    z-index: 2;
+    top: var(--spacing-12);
+    inset-inline-end: var(--spacing-24);
+    display: flex;
+    align-items: center;
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+}
+
+@media (max-width: 960px) {
+    .app {
+        font-size: var(--font-size-md);
+    }
+}

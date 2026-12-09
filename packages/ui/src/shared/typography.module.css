@@ -1,0 +1,17 @@
+.label {
+    color: var(--foreground);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.body {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-body);
+}
+
+.prose {
+    color: var(--foreground);
+    font-size: var(--font-size-md);
+    line-height: 1.65;
+}

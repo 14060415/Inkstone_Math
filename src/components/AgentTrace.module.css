@@ -1,0 +1,250 @@
+/*
+ * 执行记录：对齐 AgentLoop 的步骤流结构。
+ * 颜色只取语义 Token（muted / border / status-info / error），尺寸只用间距与字号 Token。
+ */
+.trace {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+}
+
+/* 摘要行：静息是弱文字，hover 才浮底色；右侧步数与 chevron 跟随展开态。 */
+.trace > .summary {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-8);
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: var(--spacing-4) var(--spacing-8);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    font-weight: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.summary:hover {
+    background: var(--muted);
+}
+
+.summaryLead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    flex: none;
+    color: var(--muted-foreground);
+}
+
+/* 收起时带上最近一步的步骤名：运行中给 shimmer 流光（AgentLoop 的运行中摘要形态）。 */
+.summaryCurrent {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+}
+
+.summaryCurrent[data-running='true'] {
+    background: linear-gradient(
+        90deg,
+        var(--muted-foreground) 0%,
+        var(--foreground) 50%,
+        var(--muted-foreground) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: traceShimmer 2s linear infinite;
+}
+
+@keyframes traceShimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.summaryMeta {
+    flex: none;
+    margin-left: auto;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+.summaryChevron {
+    flex: none;
+    transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.summaryChevron[data-open='true'] {
+    transform: rotate(180deg);
+}
+
+/* 步骤流：rail（圆点 + 连接线）+ 内容列。 */
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-4);
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    gap: var(--spacing-8);
+    min-width: 0;
+    padding-bottom: var(--spacing-8);
+}
+
+.step:last-child {
+    padding-bottom: 0;
+}
+
+.rail {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    width: var(--spacing-16);
+    padding-top: var(--spacing-6);
+}
+
+.railDot {
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--border);
+}
+
+.step[data-status='running'] .railDot {
+    background: var(--status-info-foreground);
+}
+
+.step[data-status='failed'] .railDot {
+    background: var(--error);
+}
+
+.step[data-kind='thinking'] .railDot {
+    background: var(--muted-foreground);
+}
+
+.railLine {
+    flex: 1;
+    width: var(--dimension-border-width);
+    margin-top: var(--spacing-4);
+    background: var(--border);
+}
+
+.stepContent {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+}
+
+.stepContent .stepSummary {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-6);
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    font-size: var(--font-size-sm);
+    font-weight: inherit;
+    color: var(--foreground);
+    cursor: default;
+}
+
+/* 只有真正可展开的思考步骤显示手型；工具摘要保持纯文本行。 */
+.stepContent button.stepSummary {
+    cursor: pointer;
+}
+
+.stepGlyph {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    color: var(--muted-foreground);
+}
+
+.stepGlyph[data-status='running'] {
+    color: var(--status-info-foreground);
+}
+
+.stepGlyph[data-status='failed'] {
+    color: var(--error);
+}
+
+.stepName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stepMeta {
+    flex: none;
+    margin-left: 0;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+.stepChevron {
+    flex: none;
+    color: var(--muted-foreground);
+    transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.stepChevron[data-open='true'] {
+    transform: rotate(180deg);
+}
+
+.stepDetail {
+    padding-inline-start: calc(var(--spacing-16) + var(--spacing-4));
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    color: var(--muted-foreground);
+}
+
+.thinkingDetail {
+    margin-top: var(--spacing-4);
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    font-size: var(--font-size-sm);
+    color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .summaryCurrent[data-running='true'] {
+        animation: none;
+        background: none;
+        color: var(--status-info-foreground);
+    }
+
+    .summaryChevron,
+    .stepChevron {
+        transition: none;
+    }
+}

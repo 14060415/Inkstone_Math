@@ -1,0 +1,71 @@
+/*
+ * 药丸标签：无边框无动画，选中项取 --accent-active 底（比悬停的 --muted 深一级），圆角与 Button 基础圆角同为 --radius-md，未选中项是 --muted-foreground 文字，悬停变正文色并铺比选中更浅的 --muted 底。
+ * 高度取 --control-height-medium；底色属于绘制属性，写在 `.tab` 上以压过 base.css 对 button 的元素选择器。
+ * 焦点环沿用 base.css 给原生 button 的全站规则。
+ */
+.list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+.tab {
+    flex: none;
+    height: var(--control-height-medium);
+    border: 0;
+    border-radius: var(--radius-md);
+    padding: 0 8px;
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-md);
+    white-space: nowrap;
+}
+
+.tab:hover {
+    color: var(--foreground);
+}
+
+.tab:not([data-active], [data-disabled]):hover {
+    background: var(--muted);
+}
+
+.tab[data-active] {
+    background: var(--accent-active);
+    color: var(--foreground);
+}
+
+.tab[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.tabContent {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.count {
+    display: inline-flex;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+    padding: 0 6px;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    line-height: 20px;
+}
+
+.tab[data-active] .count {
+    background: var(--accent-active);
+}

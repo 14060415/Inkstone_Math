@@ -1,0 +1,7 @@
+/* antd 把 .ant-empty-image 里的 svg 拉到 100%：用一个与图标等高的盒子接住，Inbox 才按 24 绘制。 */
+.image {
+    display: grid;
+    height: 24px;
+    place-items: center;
+    color: var(--muted-foreground);
+}

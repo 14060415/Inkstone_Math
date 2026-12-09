@@ -1,0 +1,73 @@
+/* 非 banner：四种语气共用中性容器，语气只体现在图标颜色（见 icon* 类）。宽度随文字，最宽到父容器。 */
+.root.root {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--window-background);
+}
+
+/*
+ * 设计稿是实心圆图标（circle-*-filled），图标库只有描边图标：圆面填语气色，描边改成提示底色，
+ * 把符号挖出来。18px 的图标挖完后圆面约 14px，和设计稿一样；四周各收 1px，仍按 16px 占位。
+ */
+.icon.icon {
+    font-size: 18px;
+    line-height: 24px;
+}
+
+.icon.icon svg {
+    margin: -1px;
+    fill: currentColor;
+    stroke: var(--window-background);
+}
+
+.iconInfo.iconInfo {
+    color: var(--status-info-foreground);
+}
+
+.iconSuccess.iconSuccess {
+    color: var(--status-success-foreground);
+}
+
+.iconWarning.iconWarning {
+    color: var(--status-warning-foreground);
+}
+
+.iconError.iconError {
+    color: var(--error);
+}
+
+.title.title,
+.description.description {
+    color: var(--foreground);
+    font-size: var(--font-size-md);
+    line-height: 24px;
+}
+
+/* Alert 关闭按钮，类名经 ui-providers 的 alert 语义槽挂上。antd 只按图标大小（12px）留按钮，
+   换成 16px 图标后按热区规范扩成 24px 方块，再用负外边距收回多出的部分：单行提示不被撑高，
+   图标位置不变。antd 的弱化色 / 悬停色写在它自带的图标类上，这里改在按钮上给，图标随
+   currentColor。antd 的按钮规则是两类权重，这里叠类名压过它。 */
+.close.close {
+    --alert-close-icon-size: 16px;
+    --alert-close-inset: calc(
+        (var(--control-height-small) - var(--alert-close-icon-size)) / 2
+    );
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height-small);
+    height: var(--control-height-small);
+    margin-block: calc(var(--alert-close-inset) * -1);
+    margin-inline: calc(12px - var(--alert-close-inset))
+        calc(var(--alert-close-inset) * -1);
+    color: var(--muted-foreground);
+}
+
+.close.close:hover {
+    color: var(--foreground);
+}

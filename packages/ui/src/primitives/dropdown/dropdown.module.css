@@ -1,0 +1,61 @@
+/*
+ * 菜单弹层与提示气泡、弹出面板同一套浮层外观：浮层底、1px 细边框、浮层阴影（底色、圆角与阴影由
+ * antd 主题映射到同一组 token，这里补上 antd 菜单没有的边框）。菜单被包进自带外框的弹层
+ * （PopupSurface、DropdownMenuScroll）时，外框把 --dropdown-menu-border 置为 0，免得双层边框。
+ */
+.menu {
+    --dropdown-choice-align: flex-start;
+    --dropdown-choice-indicator-offset: 3px;
+    border: var(
+        --dropdown-menu-border,
+        var(--dimension-border-width) solid var(--border)
+    );
+}
+
+/*
+ * danger 菜单项悬停 / 键盘聚焦：使用 --error-surface 淡红底，文字由 --error 加深到
+ * --error-active（antd 默认悬停是红色实底 + 白字）。重复类名只为压过 antd 的多级选择器，不写 .ant-*。
+ */
+.menu.menu .danger.danger.danger.danger:is(:hover, :focus-visible) {
+    background: var(--dropdown-danger-hover-background, var(--error-surface));
+    color: var(--error-active);
+}
+
+/* 两种 ARIA 单选语义共用选中外观，优先级覆盖 antd 的选中态。 */
+.menu.menu .selectedChoice.selectedChoice {
+    background: var(--accent);
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.menu.menu .selectedChoice.selectedChoice strong {
+    font-weight: inherit;
+}
+
+/* 相邻菜单项默认留出 1px，悬停与选中背景之间也保留空隙；子菜单与调用方覆盖同样适用。 */
+.item.item + .item.item {
+    margin-top: var(--dropdown-item-gap, var(--dimension-border-width));
+}
+
+/* 所有单选项预留相同的对勾列，选中前后标签不移位。 */
+.choiceContent {
+    display: flex;
+    min-width: 0;
+    align-items: var(--dropdown-choice-align);
+    gap: var(--spacing-16);
+}
+
+.choiceLabel {
+    min-width: 0;
+    flex: 1;
+}
+
+.choiceIndicator {
+    display: flex;
+    width: 16px;
+    height: 16px;
+    margin-top: var(--dropdown-choice-indicator-offset);
+    flex: 0 0 16px;
+    align-items: center;
+    color: var(--muted-foreground);
+}

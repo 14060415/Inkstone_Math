@@ -1,0 +1,337 @@
+.panel {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: var(--app-workspace-width);
+    min-width: 0;
+    height: 100%;
+    border-left: var(--dimension-border-width) solid var(--border);
+    background: var(--background);
+}
+
+/* 分隔条压在左侧边框上：10px 命中区居中于边框，指示线正好落在 1px 边框处。 */
+.resizeHandle {
+    inset-inline-start: calc(var(--spacing-4) * -1 - var(--dimension-border-width));
+}
+
+/* 页头与对话页头同高（12 + 32 + 12）：右上角的开关按钮浮在页面右上角，
+   展开右栏时正好落在这条页头上，纵向位置与收起时完全一致。
+   右侧留出「24 外边距 + 32 按钮槽位 + 4 呼吸」，标题再长也不会钻到按钮下面。 */
+.head {
+    display: flex;
+    align-items: center;
+    height: calc(var(--spacing-12) * 2 + var(--control-height-medium));
+    padding-inline: var(--spacing-12)
+        calc(var(--spacing-24) + var(--control-height-medium) + var(--spacing-4));
+}
+
+.title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--foreground);
+}
+
+/* 页签条：容器偏窄时横向滚动，两侧渐隐。不再用底部分割线收口（靠间距与内容分层），
+   但补回 1px 让这一行的高度与预览态那根页签条完全一致，切换时不跳。 */
+.tabs {
+    padding-block-end: var(--dimension-border-width);
+}
+
+/* PillTabs 的列表自己带横向滚动；把滚动交给外层 ScrollArea，才能用上设计系统的边缘渐隐。
+   选择器多叠一层，稳定压过库内单类名规则，不依赖样式打包顺序。 */
+.tabs .tabsList {
+    overflow-x: visible;
+}
+
+/* 内边距落在内容元素上，滚动时文字与渐隐边缘之间才有呼吸位。 */
+.tabsContent {
+    display: flex;
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-8);
+}
+
+/* 内容按自然宽度铺开，不参与收缩，溢出的部分交给视口滚动。 */
+.tabsContent > * {
+    flex: none;
+}
+
+/* 翻页箭头叠在渐隐边缘上：常驻会挤掉本就不多的页签宽度，也压住页签名，
+   所以只在悬停整条页签区（或键盘进入）时浮出；滚动到端点的那一侧不渲染按钮。 */
+.tabsScroller {
+    position: relative;
+}
+
+/* 叠一层容器类名：Button 自带的 .ant-btn 也声明了 box-shadow，单类名会被它压掉。 */
+.tabsScroller .tabArrow {
+    position: absolute;
+    inset-block-start: 50%;
+    /* 按钮压在页签文字上：先用一圈与面板同色的实心描边把底下的字盖干净
+       （否则半个汉字会从圆角旁边漏出来，像渲染错位），再补一层极浅投影分层次。 */
+    box-shadow:
+        0 0 0 var(--spacing-4) var(--background),
+        var(--shadow-sm);
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--duration-fast) var(--easing-standard);
+    pointer-events: none;
+}
+
+.tabArrowStart {
+    inset-inline-start: var(--spacing-4);
+}
+
+.tabArrowEnd {
+    inset-inline-end: var(--spacing-4);
+}
+
+.tabsScroller:hover .tabArrow,
+.tabsScroller:focus-within .tabArrow {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.scroll {
+    flex: 1;
+    min-height: 0;
+}
+
+.viewport {
+    height: 100%;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    min-height: 100%;
+    padding: var(--spacing-12);
+}
+
+.scrollInner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.emptyWrap {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--spacing-24);
+}
+
+.fileList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 产物区的小结：先给总量，再给「能拿来干什么」，比只报数字有用。 */
+.fileSummary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-2) var(--spacing-8);
+    padding: var(--spacing-2) var(--spacing-2) 0;
+    font-size: var(--font-size-xs);
+    color: var(--foreground);
+}
+
+.fileSummaryHint {
+    color: var(--muted-foreground);
+    text-align: end;
+}
+
+.fileRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-10);
+    border: var(--dimension-border-width) solid transparent;
+    border-radius: var(--radius-lg);
+}
+
+.fileRow:hover,
+.fileRow:focus-within {
+    border-color: var(--border);
+    background: var(--accent);
+}
+
+.fileText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    flex: 1;
+    min-width: 0;
+}
+
+/* 文件名承担「打开预览」，外观仍是一行文字：去掉按钮的内边距与固定高度，
+   悬停底块交给整行，文件名本身只在键盘聚焦时给一圈焦点环。 */
+.fileNameButton {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    justify-content: flex-start;
+    text-align: start;
+}
+
+.fileNameButton > span {
+    min-width: 0;
+}
+
+.fileName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    color: var(--foreground);
+}
+
+.fileMeta {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    color: var(--muted-foreground);
+}
+
+.citationRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-10);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+}
+
+.citationRow[data-highlight='true'] {
+    border-color: var(--selection-border);
+    background: var(--selection);
+}
+
+/* ── 面板内预览 ───────────────────────────────────────────────────────
+   形态取自设计系统的 SidePanelView：页签条里左边是「回到列表」，右边是当前文件的标签，
+   标签本身带关闭，取用按钮放在页签条右端。与上方分段条同高、同一条分隔线。 */
+
+.previewBar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-width: 0;
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-8);
+    border-bottom: var(--dimension-border-width) solid var(--separator);
+}
+
+.previewBack {
+    flex: none;
+}
+
+/* 当前文件：静态字段，只表达「现在看的是哪个文件」，不做成描边+底色的输入式标签，
+   也不带关闭键——退出预览走左侧退回键。 */
+.previewTab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--foreground);
+}
+
+/* 长文件名省略：面板宽度有限，后缀（.md / .lean）通常比前缀更可辨。 */
+.previewTabName {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--font-size-sm);
+}
+
+.previewDownload {
+    flex: none;
+}
+
+.previewPane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+}
+
+.previewMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-2) var(--spacing-8);
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.previewSource {
+    flex: none;
+}
+
+/* ── 输出文件树形文件夹结构 ───────────────────────────────────────────── */
+
+.folderTree {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.folderNode {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.folderToggle {
+    justify-content: flex-start;
+    padding-inline: var(--spacing-6);
+    color: var(--foreground);
+}
+
+.folderToggleInner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    width: 100%;
+    min-width: 0;
+    color: var(--muted-foreground);
+}
+
+.folderName {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.folderCount {
+    margin-inline-start: auto;
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+}
+
+.folderChildren {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0 0 var(--spacing-4) var(--spacing-12);
+    padding: 0 0 0 var(--spacing-10);
+    border-inline-start: var(--dimension-border-width) solid var(--border);
+    list-style: none;
+}

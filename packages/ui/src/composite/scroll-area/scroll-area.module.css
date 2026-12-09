@@ -1,0 +1,157 @@
+/*
+ * 悬浮滚动条（Base UI ScrollArea）：原生滚动条被隐藏，滚动条叠在外框的右缘与底缘，不占内容宽度。
+ * 交互对齐 Base UI 官方示例：悬停滚动区或正在滚动时显示，此时轨道可点击（跳到点击处）、
+ * thumb 可拖；其余时间隐藏且点击穿透。内容贴右缘有可点元素时，调用方给内容留出 ≥10px 的右内边距。
+ * 布局默认值写在 :where() 里（零特异性），调用方的类名总能覆盖。
+ */
+:where(.root) {
+    position: relative;
+    display: flex;
+    /* 原先滚动元素本身是 flex/grid 子项，overflow 让它的自动最小尺寸为 0；外框不是滚动容器，要显式给。 */
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.root:where([hidden]) {
+    display: none;
+}
+
+:where(.viewport) {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    border-radius: inherit;
+}
+
+/* 隐藏原生滚动条：替代 Base UI 运行时注入的 \3c style>（ScrollAreaRoot 里用 CSPProvider 关掉了）。 */
+.viewport {
+    scrollbar-width: none;
+}
+
+.viewport::-webkit-scrollbar {
+    display: none;
+}
+
+/*
+ * 视口有溢出时 Base UI 会把它放进 Tab 顺序，只为键盘能滚动内容。Chromium 随之给聚焦的滚动区
+ * 画一圈浏览器默认的蓝色 focus ring：按快捷键时整块内容区像被框住，看起来像界面报错。
+ * 默认环在这里关掉；需要键盘焦点提示的滚动区自己写 :focus-visible（如侧栏导航的 inset 环），
+ * 零特异性选择器保证那些规则照旧生效。不要在这里再补 .viewport:focus-visible 的通用环：
+ * 它的特异性会压过这条规则，同样会把整块内容区框住。
+ */
+.viewport:where(:focus-visible) {
+    outline: none;
+}
+
+/*
+ * 边缘渐隐（fade）：Base UI 在视口上写入 --scroll-area-overflow-*-start/end（该侧被裁切的像素数，
+ * 贴边时为 0），渐隐宽度取 min(被裁切距离, --scroll-area-fade-size，默认 24px)，滚到头自然消失，不需要监听滚动。
+ */
+/* stylelint-disable color-no-hex -- mask-image 只读 alpha，#000 表示「不透明」，不是可见颜色。 */
+.viewport[data-fade='vertical'],
+.viewport[data-fade='both'] {
+    --fade-y: linear-gradient(
+        to bottom,
+        transparent,
+        #000
+            min(
+                var(--scroll-area-overflow-y-start, 0px),
+                var(--scroll-area-fade-size, 24px)
+            ),
+        #000
+            calc(
+                100% -
+                    min(
+                        var(--scroll-area-overflow-y-end, 0px),
+                        var(--scroll-area-fade-size, 24px)
+                    )
+            ),
+        transparent
+    );
+    --fade-x: linear-gradient(#000, #000);
+
+    mask-image: var(--fade-y);
+}
+
+.viewport[data-fade='horizontal'],
+.viewport[data-fade='both'] {
+    --fade-x: linear-gradient(
+        to right,
+        transparent,
+        #000
+            min(
+                var(--scroll-area-overflow-x-start, 0px),
+                var(--scroll-area-fade-size, 24px)
+            ),
+        #000
+            calc(
+                100% -
+                    min(
+                        var(--scroll-area-overflow-x-end, 0px),
+                        var(--scroll-area-fade-size, 24px)
+                    )
+            ),
+        transparent
+    );
+
+    mask-image: var(--fade-x);
+}
+/* stylelint-enable color-no-hex */
+
+.viewport[data-fade='both'] {
+    mask-image: var(--fade-y), var(--fade-x);
+    mask-composite: intersect;
+}
+
+.scrollbar {
+    display: flex;
+    padding: 2px;
+    /* 轨道透明，只显示与原生滚动条同宽的 6px 滑块：滚动区悬停 / 滚动时出现。 */
+    border-radius: 999px;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms;
+}
+
+.scrollbar[data-orientation='vertical'] {
+    width: 10px;
+}
+
+.scrollbar[data-orientation='horizontal'] {
+    height: 10px;
+}
+
+.scrollbar[data-scrolling] {
+    transition-duration: var(--duration-instant);
+}
+
+.scrollbar:is([data-hovering], [data-scrolling]),
+.root[data-thumb='always'] > .scrollbar {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.scrollbar[data-hovering] > .thumb {
+    background: var(--border-strong);
+}
+
+.thumb {
+    border-radius: 999px;
+    background: var(--border);
+}
+
+.thumb[data-orientation='vertical'] {
+    width: 100%;
+}
+
+.thumb[data-orientation='horizontal'] {
+    height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scrollbar {
+        transition: none;
+    }
+}

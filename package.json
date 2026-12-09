@@ -1,0 +1,29 @@
+{
+  "name": "inkstone-math-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "tokens:app": "node scripts/build-app-tokens.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm tokens:app && pnpm typecheck && vite build",
+    "check:design": "python \"C:/Users/zhangyuning/Desktop/Sage-design/sage-design-system/scripts/check_project_compliance.py\" . --exclude packages --exclude .shots"
+  },
+  "dependencies": {
+    "@inkstone/icons": "workspace:*",
+    "@inkstone/ui": "workspace:*",
+    "antd": "catalog:",
+    "asciify-engine": "^4.43.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.3"
+  }
+}

@@ -1,0 +1,41 @@
+/*
+ * 所有 antd Popover 的基础外观，经 UIProviders 的 ConfigProvider 全局挂载。antd 的内边距来自未公开的
+ * 内部字段，所以底色、留白、边框与阴影由这里的语义槽类负责；圆角跟随全局 borderRadiusLG。
+ */
+.root {
+    filter: none;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+}
+
+.root .container {
+    padding: var(--spacing-12);
+    border: var(--dimension-border-width) solid var(--border);
+    box-shadow: var(--shadow-popover);
+    background: var(--popover);
+    color: var(--foreground);
+}
+
+.root .title {
+    margin-block-end: var(--spacing-8);
+    padding: 0;
+    font-weight: var(--font-weight-medium);
+}
+
+.root .content {
+    padding: 0;
+}
+
+.flush .container {
+    padding: 0;
+}
+
+.bare .container {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}

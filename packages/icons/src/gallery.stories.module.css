@@ -1,0 +1,59 @@
+.meta {
+    margin-bottom: 12px;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.cell {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--foreground);
+}
+
+.preview {
+    display: grid;
+    place-items: center;
+    height: 48px;
+}
+
+.name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.badge {
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    text-align: center;
+}
+
+.badge[data-unreleased='true'] {
+    color: var(--status-warning-foreground);
+}
+
+/* icons 在依赖链底层（elements -> ui -> icons），不能用 @inkstone/ui 的 Button，这里按 token 画一个次级按钮。 */
+.more {
+    height: var(--control-height-large);
+    margin-top: 12px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}

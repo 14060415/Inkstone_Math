@@ -1,0 +1,124 @@
+/*
+ * 标签外观。基础规则单类权重、尺寸只改组件内变量，调用方 className 可以覆盖布局与字重；
+ * 色调规则带 data-tone，压过 antd 的变体底色。
+ */
+.root {
+    --tag-padding: calc(var(--spacing-2) + 1px) var(--spacing-6)
+        calc(var(--spacing-2) - 1px);
+    --tag-font-size: var(--font-size-xs);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: var(--tag-padding);
+    border: var(--dimension-border-width) solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: var(--tag-font-size);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-label);
+}
+.root > svg {
+    margin-block-end: 0;
+}
+.root > [role='button'] {
+    margin-inline-start: calc(var(--spacing-2) - var(--dimension-border-width));
+}
+.root[data-size='sm'] {
+    --tag-padding: 0 var(--spacing-4);
+    --tag-font-size: var(--font-size-xs);
+}
+.root[data-tone='neutral'] {
+    background: var(--accent);
+    color: var(--foreground);
+}
+.root[data-tone='neutral'][data-variant='outlined'] {
+    border-color: var(--border);
+}
+.root[data-tone='info'] {
+    background: var(--status-info-surface);
+    color: var(--status-info-foreground);
+}
+.root[data-tone='info'][data-variant='outlined'] {
+    border-color: var(--status-info-border);
+}
+.root[data-tone='warning'] {
+    background: var(--status-warning-surface);
+    color: var(--status-warning-foreground);
+}
+.root[data-tone='warning'][data-variant='outlined'] {
+    border-color: var(--status-warning-border);
+}
+.root[data-tone='success'] {
+    background: var(--status-success-surface);
+    color: var(--status-success-foreground);
+}
+.root[data-tone='success'][data-variant='outlined'] {
+    border-color: var(--status-success-border);
+}
+.root[data-tone='error'] {
+    background: var(--error-surface);
+    color: var(--error);
+}
+.root[data-tone='error'][data-variant='outlined'] {
+    border-color: var(--error-border);
+}
+.root[data-tone='scp'] {
+    background: var(--category-scp-surface);
+    color: var(--category-scp-foreground);
+}
+.root[data-tone='scp'][data-variant='outlined'] {
+    border-color: var(--category-scp-border);
+}
+.root[data-tone='skill'] {
+    background: var(--category-skill-surface);
+    color: var(--category-skill-foreground);
+}
+.root[data-tone='skill'][data-variant='outlined'] {
+    border-color: var(--category-skill-border);
+}
+.root[data-tone='runtime'] {
+    background: var(--status-warning-surface);
+    color: var(--status-warning-foreground);
+}
+.root[data-tone='runtime'][data-variant='outlined'] {
+    border-color: var(--status-warning-border);
+}
+
+.checkable {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding: var(--spacing-6) var(--spacing-10);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--secondary);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    cursor: pointer;
+}
+.checkable:hover {
+    background: var(--accent);
+}
+.checkable:active {
+    background: var(--accent-active);
+}
+.checkable[aria-pressed='true'] {
+    background: var(--selection);
+    color: var(--selection-foreground);
+    border-color: var(--selection-border);
+}
+.checkable:disabled {
+    background: var(--muted);
+    color: var(--disabled-foreground);
+    border-color: var(--separator);
+    cursor: not-allowed;
+}
+.checkable:focus-visible {
+    outline: var(--dimension-ring-width) solid var(--ring);
+    outline-offset: var(--dimension-ring-offset);
+}

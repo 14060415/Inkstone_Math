@@ -1,0 +1,24 @@
+.body {
+    composes: prose from '../../shared/typography.module.css';
+}
+
+/* 打开时焦点落在弹窗容器上；容器不承载交互，不显示整框焦点描边。 */
+.panel:focus {
+    outline: none;
+}
+
+.body > p {
+    margin: 0;
+}
+
+/* 比子组件根节点的 `margin: 0`（如 FormField）优先级高，正文块间距不被它们吃掉。 */
+.body > :not(:first-child) {
+    margin-top: 12px;
+}
+
+.error {
+    margin: 12px 0 0;
+    color: var(--error);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+}

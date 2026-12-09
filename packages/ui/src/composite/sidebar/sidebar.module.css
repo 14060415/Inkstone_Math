@@ -1,0 +1,92 @@
+/*
+ * 侧栏菜单：行高 36px、圆角 4px、14px 字号、左右内边距 8px、16px 图标；悬停与当前项铺
+ * --sidebar-accent。分组标题与行内文字同一左缘（8px）。
+ */
+.group {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.groupLabel {
+    box-sizing: border-box;
+    min-height: 24px;
+    padding: 0 var(--spacing-8) var(--spacing-6);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: 18px;
+}
+
+.menu {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 行尾操作与状态标记以行为定位参照，纵向按行内 flex 居中。 */
+.menuItem {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+}
+
+.menuButton {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--control-height-large);
+    flex: none;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-8);
+    border-radius: var(--radius-md);
+    padding: 0 var(--spacing-8);
+    overflow: hidden;
+    color: var(--sidebar-foreground);
+    font-size: var(--font-size-md);
+    text-align: start;
+    text-decoration: none;
+}
+
+.menuButton svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.menuButton > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.menuButton:hover,
+.menuButton[data-active],
+.menuItem:has(> .menuAction):is(:hover, :focus-within) > .menuButton {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+}
+
+.menuAction {
+    position: absolute;
+    right: var(--spacing-4);
+}
+
+.menuItem:not(:hover, :focus-within)
+    > .menuAction[data-show-on-hover]:not(:has([aria-expanded='true'])) {
+    opacity: 0;
+}
+
+.menuBadge {
+    position: absolute;
+    right: var(--spacing-8);
+    pointer-events: none;
+}

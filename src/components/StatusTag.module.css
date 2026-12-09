@@ -1,0 +1,32 @@
+/* 状态图标只负责字形对齐与语义色；形状已表达状态，颜色是同义强化。 */
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--muted-foreground);
+}
+
+.icon[data-status='active'] {
+    color: var(--status-info-foreground);
+}
+
+.icon[data-status='waiting'] {
+    color: var(--status-warning-foreground);
+}
+
+.icon[data-status='done'] {
+    color: var(--status-success-foreground);
+}
+
+.icon[data-status='partial'] {
+    color: var(--status-warning-foreground);
+}
+
+.icon[data-status='failed'] {
+    color: var(--error);
+}
+
+.icon[data-status='stopped'] {
+    color: var(--muted-foreground);
+}

@@ -1,0 +1,52 @@
+/*
+ * Banner：系统 / 账户级状态提醒，整行宽。警告、报错的配色和图标位、正文复用 Callout 的
+ * （composes），中性语气是 Banner 独有的浅灰底。圆角同 Callout，按值取 --radius-xl。
+ */
+.root {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+}
+
+.neutral {
+    background: var(--window-background);
+}
+
+.warning {
+    composes: warning from '../callout/callout.module.css';
+}
+
+.error {
+    composes: error from '../callout/callout.module.css';
+}
+
+.main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.iconSlot {
+    composes: iconSlot from '../callout/callout.module.css';
+}
+
+.neutral .iconSlot {
+    color: var(--foreground);
+}
+
+.text {
+    composes: text from '../callout/callout.module.css';
+    min-width: 0;
+    flex: 1;
+}
+
+.action {
+    flex: none;
+}

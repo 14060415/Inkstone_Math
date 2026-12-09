@@ -1,0 +1,192 @@
+.chat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    background: var(--background);
+}
+
+/* 顶栏一行：标题吸住左侧可省略，运行信息紧随其后。
+   高度锁在与右栏页头同一档（12 + 32 + 12），右上角浮动开关开合两态纵向位置不变。 */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    min-height: calc(
+        var(--spacing-12) * 2 + var(--control-height-medium) + var(--dimension-border-width)
+    );
+    padding: var(--spacing-12) var(--spacing-24);
+    border-bottom: var(--dimension-border-width) solid var(--border);
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+    /* 尾部留一格给右上角的浮动开关，长标题不顶到那里。 */
+    padding-inline-end: calc(var(--control-height-medium) + var(--spacing-8));
+}
+
+.title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--foreground);
+}
+
+/* 标题槽：只给铅笔当定位基准，宽度完全跟着标题文字走。
+   铅笔直接盖在标题右端、不占位，所以状态标签在 hover 前后都不会移动。 */
+.titleSlot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+/* 盖上铅笔的同时，标题右端铺一层渐隐到底色的遮罩：字被铅笔吃掉一两个字时，
+   右侧淡出的效果会说明「后面还有内容」，而不是像被裁掉了。
+   用遮罩层而不是给 h1 上 mask，是因为渐变不能做过渡，遮罩层可以只动 opacity。
+   层宽 40、铅笔占最右 24，所以铅笔左缘落在层内 16px（40%）处——渐变就停在 40%，
+   正好在那儿吃到全底色，铅笔接得上；停点再往右挪，露出的那半格字会留成一条灰影。 */
+.titleSlot::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--spacing-40);
+    background: linear-gradient(to right, transparent, var(--background) 40%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+.titleRow:hover .titleSlot::after,
+.titleRow:focus-within .titleSlot::after {
+    opacity: 1;
+}
+
+/* 重命名入口：绝对定位在标题槽右端，压住标题最后的一两个字；静息态不显形、也不接鼠标。
+   底填成页面色，压住的字才不会从按钮后面透出来变成重影——ghost 本身是透明的。
+   z-index 抬一层，免得被自己那层渐隐遮罩蒙住。
+   权重多带一层 .titleRow，压过 Button primitive 自己的声明。 */
+.titleRow .titleAction {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    z-index: 1;
+    transform: translateY(-50%);
+    flex: none;
+    background: var(--background);
+    color: var(--muted-foreground);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+/* 已经和标题叠在一起了，按钮自己再出一圈 hover 底色只会显得脏。 */
+.titleRow .titleAction:hover {
+    background: var(--background);
+}
+
+/* hover 整行才显形，而不是只认标题文字：只在文字上触发的话，鼠标往按钮走的途中就会先消失。
+   键盘走到这里时也让它显形。 */
+.titleRow:hover .titleAction,
+.titleRow:focus-within .titleAction,
+.titleAction:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 触摸屏没有 hover：铅笔常显，渐隐层也一起常显，否则铅笔会直接压住字（选择器要同权重才压得住）。 */
+@media (hover: none) {
+    .titleRow .titleSlot::after {
+        opacity: 1;
+    }
+
+    .titleRow .titleAction {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* 就地编辑的输入框：字号、字重、字距都对齐 h1，切换编辑态时标题不横向跳动；
+   宽度只跟着这一行分配，长标题仍由自己省略，不把状态标签挤出顶栏。 */
+.titleInput {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: calc(var(--spacing-48) * 9);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+/* 运行时长取代进度条：等宽数字，秒级跳动时宽度不抖。 */
+.elapsed {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.stream {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.scroll {
+    height: 100%;
+}
+
+.viewport {
+    height: 100%;
+}
+
+.content {
+    min-height: 100%;
+}
+
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: var(--app-chat-max-width);
+    margin-inline: auto;
+    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
+}
+
+.dayLabel {
+    align-self: center;
+    padding: var(--spacing-2) var(--spacing-10);
+    border-radius: var(--radius-full);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+.toBottom {
+    position: absolute;
+    left: 50%;
+    bottom: var(--spacing-16);
+    transform: translateX(-50%);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 输入区与消息流之间不画分割线：靠留白与输入框自身的描边区分两块区域。 */
+.dock {
+    padding: var(--spacing-12) var(--spacing-24) var(--spacing-20);
+    background: var(--background);
+}
+
+.dock > * {
+    max-width: var(--app-chat-max-width);
+    margin-inline: auto;
+}

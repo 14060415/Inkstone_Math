@@ -1,0 +1,164 @@
+.agentRow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding: var(--spacing-12);
+    border-radius: var(--radius-xl);
+    transition: background-color var(--duration-slow) var(--easing-standard);
+}
+
+.agentRow[data-highlight='true'] {
+    background: var(--selection);
+}
+
+.agentHead {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+/* Agent 识别图标与侧栏、选择器保持同一套映射，用次级前景色不抢标题。 */
+.agentIcon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted-foreground);
+}
+
+.agentName {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+    white-space: nowrap;
+}
+
+.agentMeta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+.runningFlag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    margin-left: auto;
+    color: var(--status-info-foreground);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+}
+
+.body {
+    min-width: 0;
+}
+
+.nodeLinks {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+}
+
+.nodeLinksLabel {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+/* 回复的操作按钮常驻在消息下方：不再悬停才浮现，避免被误认为没有操作。 */
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: var(--muted-foreground);
+}
+
+/* 四个操作图标默认浅一档，悬停或激活（点赞/点踩填色态）时提亮。 */
+.actions .actionBtn {
+    color: var(--muted-foreground);
+}
+
+.actions .actionBtn:hover,
+.actions .actionBtn[data-active='true'] {
+    color: var(--foreground);
+}
+
+.userRow {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.userRow[data-highlight='true'] .userBubble {
+    background: var(--selection);
+    border-color: var(--selection-border);
+}
+
+.userBubble {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    max-width: calc(100% - var(--spacing-48));
+    padding: var(--spacing-10) var(--spacing-14);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-2xl);
+    border-bottom-right-radius: var(--radius-sm);
+    background: var(--secondary);
+    color: var(--foreground);
+}
+
+.userText {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-reading);
+}
+
+.userAttachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+}
+
+.attachmentChip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-8);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}
+
+/* 思考与工具调用的执行记录已迁到 AgentTrace（AgentLoop 形态），此处不再保留折叠面板样式。 */
+
+.fileCard {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8) var(--spacing-12);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+}
+
+.fileText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+    flex: 1;
+}
+
+.fileName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-md);
+    color: var(--foreground);
+}
+
+.fileMeta {
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+}

@@ -1,0 +1,49 @@
+/* CardLink：使用常规字重，其余文字样式随所在卡片。 */
+.root {
+    color: inherit;
+    cursor: pointer;
+    font-weight: var(--font-weight-regular);
+    text-decoration: none;
+}
+
+.root[aria-disabled='true'] {
+    cursor: default;
+}
+
+.root:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/* CardButton：去掉原生按钮的外框与底色，文字样式同 CardLink 一样随卡片。 */
+.button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: inherit;
+}
+
+.button:disabled {
+    cursor: default;
+}
+
+/*
+ * 点击区域铺满卡片；聚焦描边也画在整张卡片上，而不是只框住标题文字。
+ * 描边向内收：卡片常处在裁切溢出的容器里（横向滚动行、圆角卡片），外扩会被截掉。
+ */
+.stretched::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+}
+
+.stretched:focus-visible {
+    outline: none;
+}
+
+.stretched:focus-visible::after {
+    border-radius: var(--radius-xl);
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+}

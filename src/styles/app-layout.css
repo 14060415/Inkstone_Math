@@ -1,0 +1,55 @@
+/**
+ * 页面壳布局尺寸。
+ *
+ * 数值来源：PRD §8.1 的三栏尺寸（左侧 240/64、右侧 320）与对话阅读区宽度。
+ * 这里只做「Token 组合」，不新增基础数值 Token；侧栏宽度直接复用 Layout.sidebar，
+ * 其余尺寸由 Spacing Token 相加/相乘得到，避免出现游离于设计系统之外的裸数值。
+ *
+ * 两侧面板支持拖拽调宽：`--app-*-width` 是默认值，拖拽后由 useResizableWidth 把实际
+ * 宽度以内联变量写回 :root，因此默认值单独留在 `--app-*-width-default` 里不被覆盖。
+ */
+:root {
+    /* 规范 Layout.sidebar 只有 260（small）/ 280（medium）两档，均比 PRD 的 240 宽；
+       这里按 PRD 取 240，由 Spacing Token 组合得到（48 × 5），不引入裸数值。 */
+    --app-sidebar-width-default: calc(var(--spacing-48) * 5);
+    --app-sidebar-width: var(--app-sidebar-width-default);
+    /* 拖拽区间：192（48 × 4）→ 336（48 × 7），下限保住图标 + 标题，上限不挤压中间列。 */
+    --app-sidebar-width-min: calc(var(--spacing-48) * 4);
+    --app-sidebar-width-max: calc(var(--spacing-48) * 7);
+    --app-sidebar-rail-width: calc(var(--spacing-48) + var(--spacing-16));
+
+    /* 右侧工作空间：默认宽 464（原 320 + 144，约加大 1440 页宽的 1/10），最大拖拽宽 576（原 432 + 144）。 */
+    --app-workspace-width-default: calc(var(--spacing-48) * 9 + var(--spacing-32));
+    --app-workspace-width: var(--app-workspace-width-default);
+    --app-workspace-width-min: calc(var(--spacing-48) * 5);
+    --app-workspace-width-max: calc(var(--spacing-48) * 12);
+
+    /* 中间对话列的最小可用宽度：任一侧面板拖宽时都不允许把它压到这条线以下。 */
+    --app-chat-min-width: calc(var(--spacing-48) * 10);
+
+    /* 分隔条键盘步进：方向键细调，Shift + 方向键粗调。 */
+    --app-panel-resize-step: var(--spacing-8);
+    --app-panel-resize-step-coarse: var(--spacing-32);
+
+    --app-chat-max-width: calc(var(--spacing-48) * 15);
+    --app-titlebar-height: var(--layout-title-bar);
+    --app-composer-max-width: calc(var(--spacing-48) * 15);
+    /* 全部对话页的内容列：比对话列宽一档（960），一行里放得下标题、预览与时间。 */
+    --app-history-content-width: calc(var(--spacing-48) * 20);
+}
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-body);
+    -webkit-font-smoothing: antialiased;
+}
