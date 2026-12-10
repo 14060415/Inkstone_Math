@@ -716,9 +716,26 @@ export default function App(): React.JSX.Element {
         [schedule]
     );
 
-    const jumpToMessage = useCallback((messageId: string) => {
+    const jumpToMessage = useCallback((messageId: string, citationIndex?: number) => {
+        const msgEl = document.getElementById(`msg-${messageId}`);
+        if (msgEl && citationIndex !== undefined) {
+            const citeEl =
+                msgEl.querySelector<HTMLElement>(`[data-cite="${citationIndex}"]`) ??
+                msgEl.querySelector<HTMLElement>('[data-cite]');
+            if (citeEl) {
+                const block = citeEl.closest<HTMLElement>('p, li, blockquote') ?? citeEl;
+                block.setAttribute('data-cite-highlight', 'true');
+                citeEl.setAttribute('data-active', 'true');
+                citeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                window.setTimeout(() => {
+                    block.removeAttribute('data-cite-highlight');
+                    citeEl.removeAttribute('data-active');
+                }, 2400);
+                return;
+            }
+        }
         setHighlightedMessageId(messageId);
-        document.getElementById(`msg-${messageId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        msgEl?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         window.setTimeout(() => setHighlightedMessageId(null), 2400);
     }, []);
 

@@ -248,6 +248,20 @@
     background: var(--selection-border);
 }
 
+/* 从工作空间「引用文件」点击定位时，仅高亮对应引用所在的段落与角标，不高亮整条长回复。 */
+.md [data-cite-highlight='true'] {
+    padding-inline: var(--spacing-6);
+    margin-inline: calc(var(--spacing-6) * -1);
+    border-radius: var(--radius-md);
+    background: var(--selection);
+    transition: background-color var(--duration-slow) var(--easing-standard);
+}
+
+.md .cite[data-active='true'] {
+    background: var(--ring);
+    color: var(--primary-foreground);
+}
+
 .math-block,
 .math-inline {
     font-family: var(--font-serif);

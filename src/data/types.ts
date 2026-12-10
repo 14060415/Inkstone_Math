@@ -17,7 +17,10 @@ export type MessageStatus = 'pending' | 'running' | 'waiting' | 'done' | 'failed
 
 export type MessageType = 'text' | 'reasoning' | 'file_output' | 'checkpoint';
 
-/** 执行记录里的一步：工具调用或一段思考，对齐 AgentLoop 的步骤流。 */
+/** 对齐 OrbitChat `agent_events` 协议的标准 5 态。 */
+export type AgentEventStatus = 'RUNNING' | 'PENDING' | 'COMPLETED' | 'FAILED' | 'TIMEOUT';
+
+/** 执行记录里的一步：工具调用或一段思考，对齐 AgentLoop 与 `agent_events` 协议。 */
 export interface Activity {
     readonly id: string;
     readonly kind: 'tool' | 'thinking';
@@ -28,6 +31,12 @@ export interface Activity {
     readonly status: 'done' | 'running' | 'failed';
     /** 思考耗时（秒）：展示为「思考 x 秒」。 */
     readonly durationSeconds?: number;
+    /** 协议对齐字段：同一 tool_call / tool_result 复用的调用标识。 */
+    readonly callId?: string;
+    /** 协议对齐字段：事件序号。 */
+    readonly seq?: number;
+    /** 协议对齐字段：后端原始 5 态。 */
+    readonly eventStatus?: AgentEventStatus;
 }
 
 export type CitationType = 'paper' | 'theorem_library' | 'lemma' | 'link';
@@ -42,12 +51,15 @@ export type GraphNodeStatus = 'verified' | 'pending' | 'waiting_confirm' | 'fail
 
 export type FileCategory = 'upload' | 'output' | 'citation';
 
+/** 引用条目：向 OrbitChat `links` / `refs` 极简协议对齐（核心为 index / title / source / url）。 */
 export interface Citation {
     readonly id: string;
+    readonly index?: number;
     readonly title: string;
     readonly source: string;
-    readonly type: CitationType;
-    readonly ref: string;
+    readonly url?: string;
+    readonly type?: CitationType;
+    readonly ref?: string;
     readonly nodeId?: string;
 }
 
@@ -70,14 +82,20 @@ export type PreviewKind =
 export interface WorkspaceFile {
     readonly id: string;
     readonly category: FileCategory;
+    /** 文件名，输出产物支持带 `/` 路径（如 `proof/main-proof.md`），与 `artifacts.name` 对齐。 */
     readonly name: string;
     readonly format: string;
-    readonly size: string;
+    /** 协议推荐传字节数 `number`（兼容原型阶段人类可读字符串）。 */
+    readonly size: string | number;
     readonly source: 'user' | 'agent';
     readonly agentId?: AgentId;
     readonly nodeId?: string;
     readonly createdAt: string;
-    /** 预览形态：缺省时按扩展名推断，见 `lib/preview.ts`。 */
+    /** 协议对齐字段：对应 `artifacts.taskId` / `artifactId` / `mediaType`。 */
+    readonly taskId?: string;
+    readonly artifactId?: string;
+    readonly mediaType?: string;
+    /** 预览形态：缺省时按扩展名或 mediaType 推断，见 `lib/preview.ts`。 */
     readonly previewKind?: PreviewKind;
     /** 原型用一段文本代表真实产物内容，预览面板直接读它。 */
     readonly excerpt?: string;

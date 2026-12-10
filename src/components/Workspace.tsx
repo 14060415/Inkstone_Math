@@ -10,6 +10,7 @@ import {
 } from '@inkstone/ui';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@inkstone/icons';
 import type { Conversation, WorkspaceFile } from '../data/types';
+import { formatFileSize, parseFileSizeBytes } from '../lib/protocol';
 import { FileAccessActions, useFileAccess, type FileAccess } from './FileAccess';
 import { FilePreviewBody } from './FilePreview';
 import { ResearchGraph } from './ResearchGraph';
@@ -25,25 +26,11 @@ const TAB_LABEL: Record<WorkspaceTab, string> = {
     citation: '引用文件',
 };
 
-const CITATION_LABEL: Record<string, string> = {
-    paper: '论文',
-    theorem_library: '定理库',
-    lemma: '引理',
-    link: '链接',
-};
-
-/** 展示串（12 KB / 2.4 MB）没法直接相加，汇总只求一个粗略总量。 */
+/** 汇总输出文件总量：兼容协议字节数 `number` 与原型展示串。 */
 function totalSize(files: readonly WorkspaceFile[]): string {
-    const bytes = files.reduce((sum, file) => {
-        const match = /([\d.]+)\s*(B|KB|MB|GB)/iu.exec(file.size);
-        if (!match) return sum;
-        const value = Number(match[1]);
-        const unit = match[2].toUpperCase();
-        const factor = unit === 'GB' ? 1024 ** 3 : unit === 'MB' ? 1024 ** 2 : unit === 'KB' ? 1024 : 1;
-        return sum + (Number.isFinite(value) ? value * factor : 0);
-    }, 0);
+    const bytes = files.reduce((sum, file) => sum + parseFileSizeBytes(file.size), 0);
     if (!bytes) return '—';
-    return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    return formatFileSize(bytes);
 }
 
 export interface WorkspaceProps {
@@ -52,7 +39,7 @@ export interface WorkspaceProps {
     readonly onTabChange: (tab: WorkspaceTab) => void;
     readonly selectedNodeId: string | null;
     readonly onSelectNode: (nodeId: string) => void;
-    readonly onJumpToMessage: (messageId: string) => void;
+    readonly onJumpToMessage: (messageId: string, citationIndex?: number) => void;
     readonly onCiteOpen: (citationId: string) => void;
     readonly highlightedCitationId: string | null;
     readonly onNodeFeedback: (nodeId: string, feedback: string) => void;
@@ -63,8 +50,10 @@ export interface WorkspaceProps {
     readonly resizeHandleProps: ResizeHandleProps;
 }
 
-/** 根据文件名后缀归入对应的产物目录，形成向下展开的树形文件夹结构。 */
+/** 优先按 `artifacts.name` 中的 `/` 路径前缀归组；无路径时再按后缀回退归类。 */
 function folderOfOutput(file: WorkspaceFile): string {
+    const slashIndex = file.name.indexOf('/');
+    if (slashIndex > 0) return file.name.slice(0, slashIndex);
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (ext === 'lean') return 'formalization';
     if (ext === 'md' || ext === 'tex' || ext === 'pdf') return 'notes';
@@ -172,7 +161,7 @@ function FileRow({
                     <span className={styles.fileName}>{file.name}</span>
                 </Button>
                 <span className={styles.fileMeta}>
-                    {file.format} · {file.size}
+                    {file.format} · {formatFileSize(file.size)}
                     {file.nodeId ? ` · ${file.nodeId.toUpperCase()}` : ''}
                 </span>
             </div>
@@ -198,7 +187,20 @@ export function Workspace({
 }: WorkspaceProps): React.JSX.Element {
     const uploads = conversation.files.filter(file => file.category === 'upload');
     const outputs = conversation.files.filter(file => file.category === 'output');
-    const citations = conversation.messages.flatMap(message => message.citations ?? []);
+    /* 引用文件只保留外部参考来源（过滤会话内部引理），按 id 去重并记录首次出现的消息与角标序号以便「定位」精准回跳。 */
+    const citations: {
+        readonly citation: NonNullable<Conversation['messages'][number]['citations']>[number];
+        readonly messageId: string;
+        readonly citationIndex: number;
+    }[] = [];
+    const seenCitationIds = new Set<string>();
+    conversation.messages.forEach(message => {
+        (message.citations ?? []).forEach((citation, index) => {
+            if (citation.type === 'lemma' || seenCitationIds.has(citation.id)) return;
+            seenCitationIds.add(citation.id);
+            citations.push({ citation, messageId: message.id, citationIndex: index + 1 });
+        });
+    });
     /* 预览 / 下载与对话里的结果卡共用同一套能力，避免两处行为不一致。 */
     const access = useFileAccess();
     /* 在面板里就地预览：不弹抽屉，也不离开工作空间，退回上一步就能接着看别的文件。 */
@@ -353,7 +355,7 @@ export function Workspace({
                         <div className={styles.previewPane}>
                             <p className={styles.previewMeta}>
                                 <span>
-                                    {preview.format} · {preview.size}
+                                    {preview.format} · {formatFileSize(preview.size)}
                                     {preview.nodeId ? ` · ${preview.nodeId.toUpperCase()}` : ''}
                                 </span>
                                 <span className={styles.previewSource}>
@@ -416,7 +418,7 @@ export function Workspace({
                     {!preview && tab === 'citation' ? (
                         citations.length ? (
                             <ul className={styles.fileList}>
-                                {citations.map(citation => (
+                                {citations.map(({ citation, messageId, citationIndex }) => (
                                     <li
                                         key={citation.id}
                                         className={styles.citationRow}
@@ -424,15 +426,15 @@ export function Workspace({
                                     >
                                         <div className={styles.fileText}>
                                             <span className={styles.fileName}>{citation.title}</span>
-                                            <span className={styles.fileMeta}>
-                                                {CITATION_LABEL[citation.type] ?? '引用'} ·{' '}
-                                                {citation.source}
-                                            </span>
+                                            <span className={styles.fileMeta}>{citation.source}</span>
                                         </div>
                                         <Button
                                             variant="link"
                                             size="xs"
-                                            onClick={() => onCiteOpen(citation.id)}
+                                            onClick={() => {
+                                                onJumpToMessage(messageId, citationIndex);
+                                                onCiteOpen(citation.id);
+                                            }}
                                         >
                                             定位
                                         </Button>

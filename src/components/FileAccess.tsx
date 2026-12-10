@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Button, Drawer, Tag, useAppMessage } from '@inkstone/ui';
 import { EyeIcon, DownloadIcon } from '@inkstone/icons';
 import type { WorkspaceFile } from '../data/types';
+import { formatFileSize } from '../lib/protocol';
 import { FilePreviewBody } from './FilePreview';
 import styles from './FileAccess.module.css';
 
@@ -51,7 +52,7 @@ export function useFileAccess(): FileAccess {
                     active ? (
                         <div className={styles.foot}>
                             <span className={styles.footMeta}>
-                                {active.format} · {active.size} ·{' '}
+                                {active.format} · {formatFileSize(active.size)} ·{' '}
                                 {active.source === 'user' ? '你上传的文件' : 'Agent 产出'}
                             </span>
                             <Button

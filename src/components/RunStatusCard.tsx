@@ -9,6 +9,7 @@ import {
     RotateCcwIcon,
 } from '@inkstone/icons';
 import type { Conversation, WorkspaceFile } from '../data/types';
+import { formatFileSize } from '../lib/protocol';
 import { FileAccessActions, useFileAccess, type FileAccess } from './FileAccess';
 import styles from './RunStatusCard.module.css';
 
@@ -42,7 +43,7 @@ function ArtifactRow({
             <span className={styles.artifactText}>
                 <span className={styles.artifactName}>{file.name}</span>
                 <span className={styles.artifactMeta}>
-                    {file.format} · {file.size}
+                    {file.format} · {formatFileSize(file.size)}
                     {file.nodeId ? ` · ${file.nodeId.toUpperCase()}` : ''}
                 </span>
             </span>
