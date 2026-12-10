@@ -325,7 +325,7 @@
 }
 
 .itemMeta {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
 }

@@ -1,8 +1,10 @@
 import { Avatar, Button } from '@inkstone/ui';
-import { ChevronRightIcon, InfoIcon, LogOutIcon } from '@inkstone/icons';
+import { ArrowUpRightIcon, InfoIcon, LogOutIcon } from '@inkstone/icons';
 import inkCreditUrl from '../assets/brand/ink-credit.svg';
+import inkstoneMarkUrl from '../assets/brand/inkstone-mark.svg';
 import styles from './AccountMenu.module.css';
 
+const INKSTONE_URL = 'https://discovery.intern-ai.org.cn/';
 const POINTS_URL = 'https://discovery.intern-ai.org.cn/token-plan/points';
 const ABOUT_URL = 'https://discovery-home.intern-ai.org.cn/';
 
@@ -62,6 +64,28 @@ export function AccountPanel(): React.JSX.Element {
                     variant="ghost"
                     size="sm"
                     block
+                    href={INKSTONE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.row}
+                    icon={
+                        <img
+                            className={styles.rowIcon}
+                            src={inkstoneMarkUrl}
+                            width={16}
+                            height={16}
+                            alt=""
+                            aria-hidden="true"
+                        />
+                    }
+                >
+                    <span className={styles.rowLabel}>返回端砚</span>
+                    <ArrowUpRightIcon size={14} aria-hidden="true" className={styles.rowChevron} />
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    block
                     href={ABOUT_URL}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -69,7 +93,7 @@ export function AccountPanel(): React.JSX.Element {
                     icon={<InfoIcon size={16} aria-hidden="true" />}
                 >
                     <span className={styles.rowLabel}>关于我们</span>
-                    <ChevronRightIcon size={14} aria-hidden="true" className={styles.rowChevron} />
+                    <ArrowUpRightIcon size={14} aria-hidden="true" className={styles.rowChevron} />
                 </Button>
                 <Button
                     variant="ghost"
@@ -79,7 +103,6 @@ export function AccountPanel(): React.JSX.Element {
                     icon={<LogOutIcon size={16} aria-hidden="true" />}
                 >
                     <span className={styles.rowLabel}>退出登录</span>
-                    <ChevronRightIcon size={14} aria-hidden="true" className={styles.rowChevron} />
                 </Button>
             </div>
         </div>

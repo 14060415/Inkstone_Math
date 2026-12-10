@@ -1,10 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Popover, Select } from '@inkstone/ui';
+import { DeepSeek } from '@lobehub/icons';
+import { ModelIcon } from '@inkstone/icons';
 import { AGENTS, MODELS } from '../data/catalog';
 import type { AgentId } from '../data/types';
+import defaultModelIcon from '../assets/models/default.svg';
+import internModelIcon from '../assets/models/intern.svg';
+import glmModelIcon from '../assets/models/glm.svg';
 import { AgentIcon } from './AgentIcon';
 import { AgentIntroCard } from './AgentIntroCard';
 import styles from './Picker.module.css';
+
+function ModelVendorIcon({ modelId }: { readonly modelId: string }): React.JSX.Element {
+    if (modelId === 'default') {
+        return <img className={styles.modelVendorIcon} src={defaultModelIcon} width={18} height={18} alt="" aria-hidden="true" />;
+    }
+    if (modelId === 'glm-5.3') {
+        return (
+            <img
+                className={`${styles.modelVendorIcon} ${styles.modelVendorIconCompact}`}
+                src={glmModelIcon}
+                width={18}
+                height={18}
+                alt=""
+                aria-hidden="true"
+            />
+        );
+    }
+    if (modelId.startsWith('deepseek')) {
+        return <DeepSeek size={18} className={styles.modelVendorIcon} aria-hidden="true" />;
+    }
+    if (modelId.startsWith('s2') || modelId === 'atria-dawn' || modelId === 'a1-5') {
+        return <img className={styles.modelVendorIcon} src={internModelIcon} width={18} height={18} alt="" aria-hidden="true" />;
+    }
+    return <ModelIcon size={18} className={styles.modelVendorIcon} aria-hidden="true" />;
+}
 
 /** 方案一：鼠标悬停在下拉选项上 0.3 秒后在右侧浮现 Agent 介绍卡片。 */
 const OPTION_HOVER_INTRO_DELAY_MS = 300;
@@ -27,7 +57,13 @@ const AGENT_OPTIONS = AGENTS.map(agent => ({
 
 const MODEL_OPTIONS = MODELS.map(model => ({
     value: model.id,
-    label: model.name,
+    name: model.name,
+    label: (
+        <span className={styles.option}>
+            <ModelVendorIcon modelId={model.id} />
+            <span className={styles.optionLabel}>{model.name}</span>
+        </span>
+    ),
     tag: model.tag,
 }));
 
@@ -122,7 +158,7 @@ export function AgentPicker({
     );
 }
 
-/** 模型选择器：两组清单，默认 Default / Auto。 */
+/** 模型选择器：对齐 Figma「模型选择（2793:26352）」：左侧 16px 厂商图标 + 模型名，右侧对齐标签 + 16px 勾选槽。 */
 export function ModelPicker({
     value,
     onChange,
@@ -140,18 +176,28 @@ export function ModelPicker({
             variant="borderless"
             size="small"
             popupMatchSelectWidth={false}
+            listHeight={240}
             aria-label="选择底座模型"
             className={styles.modelSelect}
+            classNames={{ popup: { root: styles.modelPopup, listItem: styles.modelItem } }}
             options={MODEL_OPTIONS}
-            optionRender={option => (
-                /* 模型档位说明只在下拉里出现，触发器只留模型名。 */
-                <span className={styles.option}>
-                    <span className={styles.optionLabel}>{option.label}</span>
-                    <span className={styles.optionMeta}>
-                        {(option.data as { tag?: string }).tag}
+            optionRender={option => {
+                const modelId = String(option.value ?? '');
+                const selected = modelId === value;
+                return (
+                    <span className={styles.modelOption} data-selected={selected ? 'true' : undefined}>
+                        <span className={styles.modelOptionMain}>
+                            <ModelVendorIcon modelId={modelId} />
+                            <span className={styles.modelOptionLabel}>
+                                {(option.data as { name?: string }).name ?? option.label}
+                            </span>
+                        </span>
+                        <span className={styles.modelOptionMeta}>
+                            {(option.data as { tag?: string }).tag}
+                        </span>
                     </span>
-                </span>
-            )}
+                );
+            }}
         />
     );
 }

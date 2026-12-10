@@ -14,6 +14,7 @@
   "dependencies": {
     "@inkstone/icons": "workspace:*",
     "@inkstone/ui": "workspace:*",
+    "@lobehub/icons": "^6.21.0",
     "antd": "catalog:",
     "asciify-engine": "^4.43.0",
     "react": "catalog:",

@@ -212,7 +212,7 @@
 
 .casesHint {
     margin: 0;
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     color: var(--muted-foreground);
     text-align: center;
 }
@@ -252,7 +252,7 @@
 
 .caseKind {
     flex: none;
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     color: var(--muted-foreground);
 }
 
@@ -261,7 +261,7 @@
     content: '';
     display: inline-block;
     width: var(--dimension-border-width);
-    height: var(--font-size-xs);
+    height: var(--font-size-sm);
     margin-inline-start: var(--spacing-6);
     background: var(--border-strong);
     vertical-align: baseline;
@@ -282,5 +282,5 @@
 }
 
 .leanApplyLink {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
 }

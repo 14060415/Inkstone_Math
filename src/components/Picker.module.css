@@ -26,11 +26,15 @@
     box-shadow: none;
 }
 
-/* antd 的描边挂在 `:has(input:focus-visible)` 上，权重 0,4,1，比上面那条高；
-   把同样的条件再写一遍并多压一层类名，描边才让位给填色——展开本身已经是一眼可见的状态。 */
-.agentSelect.agentSelect:global(.ant-select-open):global(.ant-select-borderless):has(input:focus-visible),
-.modelSelect.modelSelect:global(.ant-select-open):global(.ant-select-borderless):has(input:focus-visible) {
+/* antd 的描边挂在 `.ant-select-focused` / `:has(input:focus-visible)` 上（选中关闭后仍保留焦点），
+   这里统一压掉焦点描边与投影，避免选完模型后触发器外圈留下一圈灰/蓝框。 */
+.agentSelect.agentSelect:global(.ant-select-borderless):global(.ant-select-focused),
+.modelSelect.modelSelect:global(.ant-select-borderless):global(.ant-select-focused),
+.agentSelect.agentSelect:global(.ant-select-borderless):has(input:focus-visible),
+.modelSelect.modelSelect:global(.ant-select-borderless):has(input:focus-visible) {
     outline: 0;
+    box-shadow: none;
+    border-color: transparent;
 }
 
 /* antd 展开态把已选值压到 0.25 不透明度（暗示「可以直接输入替换」）。这两个选择器不支持输入，
@@ -54,7 +58,8 @@
    行盒被顶到 22.25px，文字于是比模型触发器高 1.37px——工具栏里看着就是 Agent 偏高。
    触发器内它独占一行，改成块级 flex 后行盒回落到 19.5px，两个触发器的文字同线；
    下拉选项里它要和档位说明同行，仍保留 inline-flex，所以只收窄到触发器内的这一处。 */
-.agentSelect :global(.ant-select-content) > .option {
+.agentSelect :global(.ant-select-content) > .option,
+.modelSelect :global(.ant-select-content) > .option {
     display: flex;
 }
 
@@ -111,5 +116,86 @@
 .optionMeta {
     flex: none;
     color: var(--muted-foreground);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
+}
+
+/* 模型下拉面板：对齐 Figma 2793:26352（固定 300px 宽、紧凑视口 240px、右侧标签与勾选槽垂直对齐）。 */
+.modelPopup {
+    width: calc(var(--spacing-48) * 6 + var(--spacing-12));
+    padding: var(--spacing-4);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    box-shadow: var(--shadow-md);
+}
+
+.modelItem {
+    height: var(--control-height-medium);
+    padding: var(--spacing-4) var(--spacing-8);
+    border-radius: var(--radius-md);
+}
+
+.modelOption {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+    min-width: 0;
+}
+
+.modelOptionMain {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+.modelVendorIcon {
+    display: block;
+    flex: none;
+    width: calc(var(--spacing-16) + var(--spacing-2));
+    height: calc(var(--spacing-16) + var(--spacing-2));
+    object-fit: contain;
+    color: var(--foreground);
+}
+
+/* GLM 图标原 SVG 无内留白，补 2px 内边距使其视觉体量与其余 16px 图标一致。 */
+.modelVendorIconCompact {
+    box-sizing: border-box;
+    padding: var(--spacing-2);
+}
+
+.modelOptionLabel {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--foreground);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+}
+
+.modelOption[data-selected='true'] .modelOptionLabel {
+    font-weight: var(--font-weight-medium);
+}
+
+.modelOptionMeta {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-label);
+    text-align: end;
+}
+
+.modelOptionCheck {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-16);
+    height: var(--spacing-16);
+    color: var(--muted-foreground);
 }

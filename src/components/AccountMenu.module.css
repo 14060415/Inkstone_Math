@@ -2,22 +2,22 @@
 .panel {
     display: flex;
     flex-direction: column;
-    width: calc(var(--spacing-48) * 5 + var(--spacing-24));
-    padding: var(--spacing-8);
+    width: calc(var(--spacing-48) * 4 + var(--spacing-32));
+    padding: var(--spacing-10);
 }
 
 .identity {
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
-    padding: var(--spacing-8) var(--spacing-8) var(--spacing-12);
+    gap: var(--spacing-10);
+    padding: var(--spacing-8) var(--spacing-8) var(--spacing-14);
     min-width: 0;
 }
 
 .identityText {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
+    gap: var(--spacing-4);
     min-width: 0;
 }
 
@@ -32,7 +32,7 @@
 
 .uid {
     color: var(--muted-foreground);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-md);
     font-variant-numeric: tabular-nums;
 }
 
@@ -42,7 +42,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-8);
-    padding: var(--spacing-8) var(--spacing-12);
+    padding: var(--spacing-10) var(--spacing-12);
     border-radius: var(--radius-md);
     background: var(--muted);
     color: inherit;
@@ -64,29 +64,31 @@
     align-items: center;
     gap: var(--spacing-6);
     color: var(--muted-foreground);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
 }
 
 .creditValue {
     color: var(--foreground);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     font-variant-numeric: tabular-nums;
 }
 
 .menu {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
-    margin-top: var(--spacing-8);
-    padding-top: var(--spacing-8);
+    gap: var(--spacing-4);
+    margin-top: var(--spacing-10);
+    padding-top: var(--spacing-10);
     border-top: var(--dimension-border-width) solid var(--border);
 }
 
-/* 行高、左右留白、悬停与焦点都沿用 Button 的 sm 档，这里只把「图标 + 文字 + 箭头」拉成两端对齐。 */
+/* 行高、左右留白、悬停与焦点都沿用 Button 体系，这里给足纵向呼吸并把「图标 + 文字 + 箭头」拉成两端对齐。 */
 .row {
     justify-content: flex-start;
     gap: var(--spacing-8);
+    height: var(--control-height-medium);
     padding-inline: var(--spacing-8);
+    font-size: var(--font-size-md);
 }
 
 /* antd 会把 children 包进一个无类名的 span：让它吃掉剩余宽度，行尾箭头才能贴到右边。 */
@@ -99,7 +101,15 @@
 }
 
 .row :global(.ant-btn-icon) {
+    display: inline-flex;
+    align-items: center;
     color: var(--muted-foreground);
+}
+
+.rowIcon {
+    display: block;
+    flex: none;
+    object-fit: contain;
 }
 
 .rowLabel {
