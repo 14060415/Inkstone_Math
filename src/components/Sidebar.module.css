@@ -33,7 +33,7 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
-    padding: var(--spacing-4) var(--spacing-2);
+    padding: var(--spacing-4) 0 var(--spacing-4) var(--spacing-2);
 }
 
 /* 品牌区：横版 Logo（品牌资产，非通用图标）+ 右侧「数学」tag（产品域，用中性 tag 而非状态色）。 */
@@ -456,6 +456,14 @@
 
 .sidebar[data-collapsed='true'] .footerTools {
     flex-direction: column;
+}
+
+.emptyRecent {
+    margin: 0;
+    padding: var(--spacing-8);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-reading);
 }
 
 .modalBody {

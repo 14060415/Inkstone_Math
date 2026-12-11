@@ -264,7 +264,7 @@ export default function App(): React.JSX.Element {
     }, [activeId]);
 
     const handlePreviewFile = useCallback((file: WorkspaceFile) => {
-        setWorkspaceTab('output');
+        setWorkspaceTab(file.category === 'upload' ? 'upload' : 'output');
         setWorkspaceOpen(true);
         setPreviewFile(file);
     }, []);
@@ -524,11 +524,12 @@ export default function App(): React.JSX.Element {
             stopTimers();
             setHistoryOpen(false);
             setActiveId(id);
-            setWorkspaceTab('graph');
+            const target = conversations.find(item => item.id === id);
+            setWorkspaceTab(target?.agentId === 'verymath' ? 'output' : 'graph');
             setSelectedNodeId(null);
             setHighlightedMessageId(null);
         },
-        [stopTimers]
+        [conversations, stopTimers]
     );
 
     /**
@@ -546,7 +547,7 @@ export default function App(): React.JSX.Element {
             stopTimers();
             setHistoryOpen(false);
             setActiveId(caseId);
-            setWorkspaceTab('graph');
+            setWorkspaceTab(template.agentId === 'verymath' ? 'output' : 'graph');
             setSelectedNodeId(null);
             setHighlightedMessageId(null);
 

@@ -165,6 +165,11 @@ export function Sidebar({
             <ScrollArea orientation="vertical" className={styles.list}>
                 <SidebarGroup>
                     {collapsed ? null : <SidebarGroupLabel>最近对话</SidebarGroupLabel>}
+                    {!collapsed && recent.length === 0 ? (
+                        <p className={styles.emptyRecent}>
+                            暂无对话，在右侧输入问题或点选案例开始研究
+                        </p>
+                    ) : null}
                     <SidebarMenu>
                         {recent.map(conversation => (
                             <SidebarMenuItem
@@ -190,7 +195,7 @@ export function Sidebar({
                                         appearance="compact"
                                     >
                                         <span className={styles.itemIcon}>
-                                            <AgentIcon agentId={conversation.agentId} size={16} variant="logo" />
+                                            <AgentIcon agentId={conversation.agentId} size={14} variant="pixel" />
                                             {conversation.status === 'active' ? (
                                                 <span
                                                     className={styles.statusSpinner}

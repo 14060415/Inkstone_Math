@@ -9,6 +9,9 @@ import {
 import verymathLogoUrl from '../assets/agents/verymath-logo.png';
 import coforestLogoUrl from '../assets/agents/coforest-logo.png';
 import sageturingLogoUrl from '../assets/agents/sageturing-logo.png';
+import verymathPixelUrl from '../assets/agents/verymath-pixel.svg';
+import coforestPixelUrl from '../assets/agents/coforest-pixel.svg';
+import sageturingPixelUrl from '../assets/agents/sageturing-pixel.svg';
 import type { AgentId } from '../data/types';
 
 type IconComponent = React.ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
@@ -23,6 +26,12 @@ const LOGOS: Record<AgentId, string> = {
     verymath: verymathLogoUrl,
     'co-forest': coforestLogoUrl,
     'sage-turing': sageturingLogoUrl,
+};
+
+const PIXELS: Record<AgentId, string> = {
+    verymath: verymathPixelUrl,
+    'co-forest': coforestPixelUrl,
+    'sage-turing': sageturingPixelUrl,
 };
 
 const MARKS: Record<AgentId, IconComponent> = {
@@ -44,12 +53,13 @@ export function AgentIcon({
 }: {
     readonly agentId: AgentId;
     readonly size?: number;
-    readonly variant?: 'classic' | 'mark' | 'logo';
+    readonly variant?: 'classic' | 'mark' | 'logo' | 'pixel';
 }): React.JSX.Element {
-    if (variant === 'logo') {
+    if (variant === 'logo' || variant === 'pixel') {
+        const src = variant === 'pixel' ? PIXELS[agentId] : LOGOS[agentId];
         return (
             <img
-                src={LOGOS[agentId]}
+                src={src}
                 alt=""
                 width={size}
                 height={size}

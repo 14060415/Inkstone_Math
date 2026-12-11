@@ -29,7 +29,7 @@ export const AGENTS: readonly AgentOption[] = [
         note: '模型无关，可接任意大模型 API / coding agent；29 个科研 Skill 组成 Frame → Work → Verify 闭环。',
         introTitle: 'VeryMath',
         introDescription:
-            'AI 数学科研助手。它将文献调研、计算实验、猜想生成、证明组织到论文写作编排为工作流；输入论文或数据，即可返回笔记、计算结果与论文稿。',
+            'VeryMath 是面向 AI 辅助数学研究的开源平台，致力于构建可复用、可验证、可协作的科研流程，覆盖论文阅读、数学计算、形式化验证与自动化研究。',
     },
     {
         id: 'co-forest',
@@ -83,15 +83,15 @@ export interface AgentModeOption {
 export const AGENT_MODES: readonly AgentModeOption[] = [
     {
         id: 'verymath',
-        title: '研读计算',
+        title: '综合科研',
         agentName: 'VeryMath',
-        hint: '上传论文或描述计算任务',
+        hint: '上传论文、数据或描述科研与计算任务',
     },
     {
         id: 'co-forest',
-        title: '探索证明',
+        title: '协同证明',
         agentName: 'CoForest',
-        hint: '填写研究问题和已知条件',
+        hint: '拆解复杂命题，人机协同推进证明',
     },
     {
         id: 'sage-turing',

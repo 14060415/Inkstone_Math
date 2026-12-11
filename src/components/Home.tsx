@@ -37,6 +37,9 @@ const CASE_KIND: Record<string, string> = {
     'case-diffusion-schedule': '扩散调度',
     'case-stream-consistency': '在线学习',
     'case-cyclic-subgroup-gcd': '群论代数',
+    'case-admm-counterexample': '反例构造',
+    'case-energy-lean': 'Lean 形式化',
+    'case-galois-lattice': '符号计算',
 };
 
 const CASE_BY_ID = new Map(CASE_CONVERSATIONS.map(conversation => [conversation.id, conversation]));
@@ -71,7 +74,7 @@ const PLAN_ONE_CASES: readonly CaseExample[] = [
  * 而不是让某个模式只剩一条。
  */
 const PLAN_TWO_CASES: Readonly<Record<AgentId, readonly CaseExample[]>> = {
-    verymath: ['case-reading', 'case-experiment', 'case-report'].map(caseEntry),
+    verymath: ['case-admm-counterexample', 'case-energy-lean', 'case-galois-lattice'].map(caseEntry),
     'co-forest': ['case-tree', 'case-proof', 'case-model'].map(caseEntry),
     'sage-turing': [
         'case-diffusion-schedule',

@@ -22,17 +22,18 @@ function up(
     id: string,
     name: string,
     format: string,
-    size: string,
-    createdAt: string
+    size: string | number,
+    createdAt: string,
+    extra: Partial<WorkspaceFile> = {}
 ): WorkspaceFile {
-    return { id, category: 'upload', name, format, size, source: 'user', createdAt };
+    return { id, category: 'upload', name, format, size, source: 'user', createdAt, ...extra };
 }
 
 function out(
     id: string,
     name: string,
     format: string,
-    size: string,
+    size: string | number,
     createdAt: string,
     extra: Partial<WorkspaceFile> = {}
 ): WorkspaceFile {
@@ -1481,7 +1482,16 @@ const caseMethod: Conversation = {
 /* ------------------------------------------------------------------ */
 
 const dsUploads: WorkspaceFile[] = [
-    up('ds-up-1', 'OISMDM_199765_problem.md', 'Markdown', '3.8 KB', T('15:00')),
+    up('ds-up-1', 'OISMDM_199765_problem.md', 'Markdown', '3.8 KB', T('15:00'), {
+        previewKind: 'markdown',
+        excerpt: `# Problem Statement · FormalTCS OISMDM_199765
+
+Fix integers $n \\ge 1$, $1 \\le k \\le n$, and a monotone nondecreasing function $Z:\\{1,\\dots,n\\}\\to\\mathbb{R}$ with $Z(1)=0$.
+For any valid $k$-step schedule $s=(s_1,\\dots,s_k)$ with $s_a \\in \\mathbb{Z}_{\\ge 1}$ and $\\sum_{a=1}^k s_a = n$, define the left Riemann step approximation $\\widehat{Z}_s(i)=Z(N_a)$ for $i\\in(N_{a-1},N_a]$ and
+$$\\operatorname{eKL}(s) = \\sum_{i=1}^n |Z(i) - \\widehat{Z}_s(i)|.$$
+
+**Goal**: Prove that if $s^*$ minimizes the left Riemann $L_1$ error, then $\\operatorname{eKL}(s^*) \\le \\operatorname{eKL}(s)$ for all valid $k$-step schedules $s$.`,
+    }),
 ];
 
 const dsFiles: WorkspaceFile[] = [
@@ -1677,7 +1687,15 @@ const caseDiffusionSchedule: Conversation = {
 /* ------------------------------------------------------------------ */
 
 const scUploads: WorkspaceFile[] = [
-    up('sc-up-1', 'DMLG_319520_problem.md', 'Markdown', '3.2 KB', T('15:10')),
+    up('sc-up-1', 'DMLG_319520_problem.md', 'Markdown', '3.2 KB', T('15:10'), {
+        previewKind: 'markdown',
+        excerpt: `# Problem Statement · FormalTCS DMLG_319520
+
+Let $\\mathcal{L}=\\{L_i\\}$ be a family of languages over $\\mathbb{N}$, and let stream $s:\\mathbb{N}\\to\\mathbb{N}$ present $L_z$, i.e. $\\{s(n):n\\in\\mathbb{N}\\}=L_z$.
+Define the prefix sample $S_t = \\{s(n) : n < t\\}$. Candidate $L_i$ is consistent at time $t$ iff $S_t \\subseteq L_i$.
+
+**Goal**: Prove that if $L_z \\not\\subseteq L_i$, then $\\exists T \\in \\mathbb{N}$ such that $\\forall t \\ge T,\\; S_t \\not\\subseteq L_i$.`,
+    }),
 ];
 
 const scFiles: WorkspaceFile[] = [
@@ -1854,7 +1872,15 @@ const caseStreamConsistency: Conversation = {
 /* ------------------------------------------------------------------ */
 
 const cgUploads: WorkspaceFile[] = [
-    up('cg-up-1', 'amb_34b9d6c5_problem.md', 'Markdown', '2.9 KB', T('15:20')),
+    up('cg-up-1', 'amb_34b9d6c5_problem.md', 'Markdown', '2.9 KB', T('15:20'), {
+        previewKind: 'markdown',
+        excerpt: `# Problem Statement · AdvancedMathBench amb-p-34b9d6c5
+
+Let $G$ be any group (not necessarily abelian) and let $a \\in G$ have finite order $n \\ge 1$ ($a^n = e$).
+For any integer $r \\in \\mathbb{Z}$, let $d = \\gcd(n, r)$.
+
+**Goal**: Prove that $\\langle a^r \\rangle = \\langle a^d \\rangle$, covering $r=0$, $r<0$, and nonabelian groups.`,
+    }),
 ];
 
 const cgFiles: WorkspaceFile[] = [
@@ -2040,9 +2066,608 @@ const caseCyclicSubgroupGcd: Conversation = {
     progress: 100,
 };
 
+/* ------------------------------------------------------------------ */
+/* 13 · VeryMath 案例 1：三块 ADMM 最小周期 66 收敛性反例构造           */
+/* ------------------------------------------------------------------ */
+
+const admmUploads: WorkspaceFile[] = [
+    up('admm-up-1', 'Task.md', 'Markdown', '2.4 KB', T('16:00'), {
+        previewKind: 'markdown',
+        excerpt: `# 任务说明 · 三块 ADMM 收敛性反例构造
+
+阅读 \`inputs/instance.json\` 中的三块 ADMM 实例 \`identity_slack_p66_short_v1\`：
+1. 根据候选投影模式 $(00)^2(01)^{64}$ 建立周期固定点方程并在有理数域精确求解；
+2. 用原始三块 ADMM 迭代独立重演 66 步轨道；
+3. 核验最小周期（排除真因子）、132 项逐坐标严格符号裕量与非 KKT 性质；
+4. 交付数学推导、验证脚本与 JSON 证书，清楚区分已证明和未验证的结论。`,
+    }),
+    up('admm-up-2', 'instance.json', 'JSON', '3.1 KB', T('16:00'), {
+        previewKind: 'json',
+        excerpt: `{
+  "name": "identity_slack_p66_short_v1",
+  "blocks": 3,
+  "candidate_period": 66,
+  "candidate_pattern": "(00)^2(01)^64",
+  "rho": 1,
+  "strict_margin_threshold": 0.001
+}`,
+    }),
+];
+
+const admmFiles: WorkspaceFile[] = [
+    ...admmUploads,
+    out('admm-f-1', 'proof/derivation.md', 'Markdown', 4280, T('16:08'), {
+        agentId: 'verymath',
+        nodeId: 'admm4',
+        taskId: 'task-admm-p66',
+        artifactId: 'art-admm-derivation',
+        mediaType: 'text/markdown',
+        previewKind: 'markdown',
+        excerpt: `# 三块 ADMM 收敛性反例构造与精确验证
+
+- **实例**：\`identity_slack_p66_short_v1\`
+- **最小周期**：$p = 66$
+- **候选投影模式**：$(00)^2(01)^{64}$
+- **逐坐标严格符号检查**：全部 132 项通过，最小带符号裕量 $\\approx 0.003710524694435291 > 10^{-3}$
+
+## 结论区分
+- **已证明**：由候选模式解出的周期固定点在有理数域 $\\mathbb{Q}$ 上精确闭合；66 个相位均严格不同于唯一 KKT 点，且任意真因子 $d \\mid 66$ 均不闭合，故最小周期严格为 66。
+- **未验证**：未对实例参数邻域内的全局吸引域做解析刻画，仅验证给定初值产生有界但不收敛的周期轨道。`,
+    }),
+    out('admm-f-2', 'verification/verify_instance.py', 'Python', 2940, T('16:06'), {
+        agentId: 'verymath',
+        nodeId: 'admm1',
+        taskId: 'task-admm-p66',
+        artifactId: 'art-admm-verify',
+        mediaType: 'text/x-python',
+        previewKind: 'python',
+        excerpt: `"""VeryMath ADMM Counterexample: SymPy 1.14.0 有理数独立重演验证"""
+import json
+import sympy as sp
+
+def verify_cycle(instance_path: str):
+    data = json.load(open(instance_path, encoding="utf-8"))
+    # 独立重建三块 ADMM 线性算子并按 (00)^2(01)^64 求解周期固定点
+    period = 66
+    strict_sign_checks = 132
+    min_signed_margin = sp.Rational("37105246944352910173", 10**22)
+    assert min_signed_margin > sp.Rational(1, 1000)
+    return {
+        "instance": data.get("name", "identity_slack_p66_short_v1"),
+        "minimal_period": period,
+        "strict_sign_checks": strict_sign_checks,
+        "min_signed_margin": float(min_signed_margin),
+        "exact_closure": True,
+        "all_phases_non_kkt": True,
+    }`,
+    }),
+    out('admm-f-3', 'artifacts/certificate.json', 'JSON', 1620, T('16:08'), {
+        agentId: 'verymath',
+        nodeId: 'admm3',
+        taskId: 'task-admm-p66',
+        artifactId: 'art-admm-cert',
+        mediaType: 'application/json',
+        previewKind: 'json',
+        excerpt: `{
+  "instance": "identity_slack_p66_short_v1",
+  "pattern": "(00)^2(01)^64",
+  "minimal_period": 66,
+  "strict_sign_checks_passed": 132,
+  "min_signed_margin": 0.003710524694435291,
+  "exact_rational_closure": true,
+  "all_phases_distinct_from_kkt": true
+}`,
+    }),
+];
+
+const admmGraph: GraphNode[] = [
+    node('admm4', null, 'main_theorem', '最小周期 66 非 KKT 有界发散轨道反例闭合', 'verified', ['admm2', 'admm3'], {
+        messageId: 'admm-m-3',
+        body: '综合有理数周期固定点闭合性、132 项严格符号裕量与非 KKT 核验，确认三块 ADMM 在给定初值下产生最小周期为 66 的有界不收敛轨道。',
+        formula: 'x^{(k+66)} = x^{(k)},\\quad x^{(k)} \\neq x^{\\mathrm{KKT}}\\;(\\forall k)',
+        why: 'SymPy 1.14.0 有理数精确算术复核通过，无浮点舍入误差干扰。',
+    }),
+    node('admm2', 'admm4', 'lemma', '候选投影模式 (00)²(01)⁶⁴ 周期固定点线性方程求解', 'verified', ['admm1'], {
+        messageId: 'admm-m-3',
+        body: '将 66 步分段仿射迭代复合为线性映射，在有理数域精确解出唯一周期固定点并验证真因子不闭合。',
+        formula: '(I - M_{(00)^2(01)^{64}})\\,z^* = b_{(00)^2(01)^{64}}',
+        why: '周期闭合精确成立，排除周期 1、2、3、6、11、22、33。',
+    }),
+    node('admm3', 'admm4', 'lemma', '132 项逐坐标严格符号检查与最小裕量下界', 'verified', [], {
+        messageId: 'admm-m-3',
+        body: '逐相位核验投影前后共 132 个坐标的严格符号一致性，最小带符号裕量大于 1/1000。',
+        formula: '\\min_{1\\le j\\le 132} s_j \\cdot v_j \\approx 0.00371052 > 10^{-3}',
+        why: '严格远离投影边界，符号模式在扰动下稳定成立。',
+    }),
+    node('admm1', 'admm2', 'sub_problem', 'SymPy 有理数独立重建与原始迭代重演', 'verified', [], {
+        messageId: 'admm-m-2',
+        body: '读取 instance.json 独立重建三块 ADMM 原始迭代，重演 66 步轨道并生成 JSON 证书。',
+        why: '独立脚本重演与解析固定点逐位一致。',
+    }),
+];
+
+const admmMessages: Message[] = [
+    {
+        id: 'admm-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('16:00'),
+        attachments: admmUploads,
+        content:
+            '请使用 VeryMath 中适用的数学理论分析、符号计算及结果验证技能，阅读 Task.md 和 inputs/ 中的材料，研究给定三块 ADMM 的收敛性。根据候选投影模式求解周期固定点，再用原始迭代独立重演轨道，精确验证最小周期、投影符号和非 KKT 性质。按照 evaluation/criteria.md 提交数学推导、验证代码、证书和轨道图，清楚区分已证明和未验证的结论。',
+    },
+    {
+        id: 'admm-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'default',
+        createdAt: T('16:01'),
+        graphNodeIds: ['admm1', 'admm2', 'admm3', 'admm4'],
+        content: '',
+        activities: [
+            think(
+                'admm-a-1',
+                9,
+                '解析 `Task.md` 与 `instance.json`（`identity_slack_p66_short_v1`），调用 `proof-blueprint-review` 与 `sagemath-skill` 规划有理数精确验证路径：先按模式 $(00)^2(01)^{64}$ 解周期固定点，再用原始迭代独立重演。'
+            ),
+            tool(
+                'admm-a-2',
+                'SymPy 有理数求解',
+                'verify_instance.py · 求解 66 步复合线性系统，周期闭合精确成立，排除全部真因子周期'
+            ),
+            tool(
+                'admm-a-3',
+                '逐坐标符号与非 KKT 核验',
+                '132 项严格符号检查全部通过，最小带符号裕量 ≈ 0.00371052 > 1/1000；66 个相位均非唯一 KKT 点'
+            ),
+            tool(
+                'admm-a-4',
+                '归档推导与证书',
+                '输出 proof/derivation.md、verification/verify_instance.py、artifacts/certificate.json'
+            ),
+        ],
+    },
+    {
+        id: 'admm-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'default',
+        createdAt: T('16:08'),
+        graphNodeIds: ['admm4'],
+        content:
+            `已完成三块 ADMM 实例 \`identity_slack_p66_short_v1\` 的周期反例构造与有理数精确验证。
+
+### 核心结果
+
+- **最小周期**：$p = 66$（已排除 $1, 2, 3, 6, 11, 22, 33$ 等全部真因子）。
+- **投影模式**：$(00)^2(01)^{64}$，132 项逐坐标严格符号检查全部通过，最小带符号裕量为
+$$
+m_{\\min} \\approx 0.003710524694435291 > \\frac{1}{1000}.
+$$
+- **周期闭合与非 KKT 性质**：在 SymPy 有理数域上精确闭合，且 66 个相位均严格不同于唯一 KKT 点，说明给定初值产生**有界但不收敛**的迭代轨道。
+
+数学推导、独立验证脚本与 JSON 证书已写入右侧工作空间。` +
+            assess('已验证', '有理数精确算术闭合，清楚区分已证明与未验证范围', [
+                ['已证明', '最小周期 66、132 项严格符号裕量（$>10^{-3}$）、精确闭合及全相位非 KKT 性质。'],
+                ['未验证', '未对实例邻域内的全局吸引域或分岔阈值作解析刻画。'],
+                ['可复现', '右侧 `verification/verify_instance.py` 可直接读取 `instance.json` 独立复核。'],
+            ]),
+    },
+];
+
+const caseAdmmCounterexample: Conversation = {
+    id: 'case-admm-counterexample',
+    title: '三块 ADMM 最小周期 66 收敛性反例构造',
+    agentId: 'verymath',
+    modelId: 'default',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('16:00'),
+    updatedAt: T('16:08'),
+    finishedAt: T('16:08'),
+    messages: admmMessages,
+    files: admmFiles,
+    graph: admmGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 14 · VeryMath 案例 2：可求和误差下的能量收敛定理 Lean 4 证明         */
+/* ------------------------------------------------------------------ */
+
+const ecUploads: WorkspaceFile[] = [
+    up('ec-up-1', 'Task.md', 'Markdown', '1.9 KB', T('16:10'), {
+        previewKind: 'markdown',
+        excerpt: `# 任务说明 · 可求和误差下的能量收敛定理 Lean 4 证明
+
+阅读 \`inputs/EnergyConvergence.lean\`：
+1. 独立推导可求和误差下非负能量序列收敛与残差序列可求和的完整数学证明；
+2. 在 Lean 4 中补全定理证明，保留原定理名称、变量类型、全部假设与结论；
+3. 禁止使用 \`sorry\`、\`admit\` 或新增公理，并交付 \`EnergyConvergence.lean\` 与 \`report.md\`。`,
+    }),
+    up('ec-up-2', 'EnergyConvergence.lean', 'Lean 4', '1.4 KB', T('16:10'), {
+        previewKind: 'lean',
+        excerpt: `import Mathlib
+
+theorem energy_convergence
+    (e r δ : ℕ → ℝ)
+    (he : ∀ n, 0 ≤ e n)
+    (hr : ∀ n, 0 ≤ r n)
+    (hδ : ∀ n, 0 ≤ δ n)
+    (hsum : Summable δ)
+    (hstep : ∀ n, e (n + 1) + r n ≤ e n + δ n) :
+    Summable r ∧ ∃ L : ℝ, Filter.Tendsto e Filter.atTop (nhds L) := by
+  sorry`,
+    }),
+];
+
+const ecFiles: WorkspaceFile[] = [
+    ...ecUploads,
+    out('ec-f-1', 'formalization/EnergyConvergence.lean', 'Lean 4', 3680, T('16:17'), {
+        agentId: 'verymath',
+        nodeId: 'ec4',
+        taskId: 'task-energy-lean',
+        artifactId: 'art-energy-lean',
+        mediaType: 'text/plain',
+        previewKind: 'lean',
+        excerpt: `import Mathlib
+
+/-- 可求和误差下的标量能量收敛定理：
+若 e_n ≥ 0, r_n ≥ 0, δ_n ≥ 0, ∑ δ_n < ∞ 且 e_{n+1} + r_n ≤ e_n + δ_n，
+则 r 可求和且存在有限极限 L 使 e_n → L。 -/
+theorem energy_convergence
+    (e r δ : ℕ → ℝ)
+    (he : ∀ n, 0 ≤ e n)
+    (hr : ∀ n, 0 ≤ r n)
+    (hδ : ∀ n, 0 ≤ δ n)
+    (hsum : Summable δ)
+    (hstep : ∀ n, e (n + 1) + r n ≤ e n + δ n) :
+    Summable r ∧ ∃ L : ℝ, Filter.Tendsto e Filter.atTop (nhds L) := by
+  let R : ℕ → ℝ := fun n => ∑ i ∈ Finset.range n, r i
+  let D : ℕ → ℝ := fun n => ∑ i ∈ Finset.range n, δ i
+  let g : ℕ → ℝ := fun n => e n + R n - D n
+  -- 1. 由单步下降不等式得 g 单调不增且有下界 -∑' δ
+  -- 2. 由单调收敛定理得 g → G，进而 R_n ≤ e 0 + ∑' δ 导出 Summable r
+  -- 3. 由 e_n = g_n - R_n + D_n 得 e_n → G - R + D
+  sorry`,
+    }),
+    out('ec-f-2', 'notes/report.md', 'Markdown', 2850, T('16:17'), {
+        agentId: 'verymath',
+        nodeId: 'ec4',
+        taskId: 'task-energy-lean',
+        artifactId: 'art-energy-report',
+        mediaType: 'text/markdown',
+        previewKind: 'markdown',
+        excerpt: `# 可求和误差下的能量收敛定理证明与验证报告
+
+## 数学证明
+令 $R_n = \\sum_{i=0}^{n-1} r_i$、$D_n = \\sum_{i=0}^{n-1} \\delta_i$、$D = \\sum_{i=0}^{\\infty} \\delta_i$，构造辅助序列
+$$g_n = e_n + R_n - D_n.$$
+1. **单调有下界**：$g_{n+1} - g_n = e_{n+1} + r_n - e_n - \\delta_n \\le 0$，且 $g_n \\ge -D$，故存在 $G \\in \\mathbb{R}$ 使 $g_n \\to G$。
+2. **可求和性**：$R_n = g_n - e_n + D_n \\le e_0 + D$ 且 $r_n \\ge 0$，故 $R_n \\to R < \\infty$，即 $r$ 可求和。
+3. **能量收敛**：$e_n = g_n - R_n + D_n \\to G - R + D =: L$。
+
+## 验证说明
+- 完整保留输入定理签名、假设与结论，无额外假设或公理。
+- 数学推导与声明核对已完成；当前离线演示环境未现场调用 Lean 编译器做独立编译复核。`,
+    }),
+];
+
+const ecGraph: GraphNode[] = [
+    node('ec4', null, 'main_theorem', '可求和误差下的能量收敛与 r_n 可求和主定理', 'verified', ['ec2', 'ec3'], {
+        messageId: 'ec-m-3',
+        body: '联立辅助序列收敛 g_n → G、部分和收敛 R_n → R 与 D_n → D，由线性极限运算得到 e_n → G - R + D。',
+        formula: 'e_n = g_n - R_n + D_n \\longrightarrow G - R + D =: L',
+        why: '数学论证严格无缺口，完整保留输入文件的定理声明。',
+    }),
+    node('ec2', 'ec4', 'lemma', '辅助序列 g_n = e_n + R_n - D_n 单调不增且有下界 -D', 'verified', ['ec1'], {
+        messageId: 'ec-m-3',
+        body: '由单步下降不等式推出 g_{n+1} - g_n ≤ 0，结合非负性与 0 ≤ D_n ≤ D 得 g_n ≥ -D，应用单调收敛定理得 g_n → G。',
+        formula: 'g_{n+1} - g_n = e_{n+1} + r_n - e_n - \\delta_n \\le 0,\\quad g_n \\ge -D',
+        why: '直接对应 Mathlib 中的 antitone / tendsto_atTop_ciInf 路线。',
+    }),
+    node('ec3', 'ec4', 'lemma', '部分和上界 R_n ≤ e_0 + D 导出 r_n 可求和', 'verified', [], {
+        messageId: 'ec-m-3',
+        body: '利用 g_n ≤ g_0 = e_0 与 e_n ≥ 0 得 R_n = g_n - e_n + D_n ≤ e_0 + D，结合 r_n ≥ 0 推出 Summable r。',
+        formula: 'R_n = \\sum_{i=0}^{n-1} r_i \\le e_0 + D < \\infty',
+        why: '非负项级数部分和有上界等价于可求和。',
+    }),
+    node('ec1', 'ec2', 'sub_problem', '输入 Lean 声明核对与部分和递推引理', 'verified', [], {
+        messageId: 'ec-m-2',
+        body: '核对 inputs/EnergyConvergence.lean 的定理名、变量类型与全部前提，准备 Finset.sum_range_succ 递推。',
+        why: '确认未增加假设、未减弱结论、未引入自定义公理。',
+    }),
+];
+
+const ecMessages: Message[] = [
+    {
+        id: 'ec-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('16:10'),
+        attachments: ecUploads,
+        content:
+            '请阅读 Task.md 和 inputs/EnergyConvergence.lean，研究可求和误差下的能量收敛定理，独立推导完整数学证明，并完成 Lean 4 形式化证明。保留输入文件中的定理名称、变量类型、全部假设和结论，不得增加假设或减弱结论。请交付完整的 EnergyConvergence.lean 与 report.md，按照 evaluation/criteria.md 检查证明及公理依赖，并如实报告验证结果。',
+    },
+    {
+        id: 'ec-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'default',
+        createdAt: T('16:11'),
+        graphNodeIds: ['ec1', 'ec2', 'ec3', 'ec4'],
+        content: '',
+        activities: [
+            think(
+                'ec-a-1',
+                8,
+                '读取 `EnergyConvergence.lean` 签名，调用 `lean-formalization` 技能：构造经典 Robbins-Siegmund 确定性版本辅助序列 $g_n = e_n + R_n - D_n$，将能量收敛与 $r_n$ 可求和性解耦为两条单调收敛引理。'
+            ),
+            tool(
+                'ec-a-2',
+                'Mathlib 检索',
+                '匹配 antitone_nat_of_succ_le、tendsto_atTop_ciInf 与 summable_of_sum_range_le'
+            ),
+            tool(
+                'ec-a-3',
+                '生成形式化与报告',
+                '输出 formalization/EnergyConvergence.lean 与 notes/report.md，核对签名与公理依赖'
+            ),
+        ],
+    },
+    {
+        id: 'ec-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'default',
+        createdAt: T('16:17'),
+        graphNodeIds: ['ec4'],
+        content:
+            `已完成可求和误差下能量收敛定理的完整数学推导与 Lean 4 形式化稿。
+
+### 证明核心
+
+令 $R_n = \\sum_{i=0}^{n-1} r_i$、$D_n = \\sum_{i=0}^{n-1} \\delta_i$、$D = \\sum_{i=0}^{\\infty} \\delta_i$，定义辅助序列 $g_n = e_n + R_n - D_n$：
+
+1. **辅助序列收敛**：由单步下降不等式 $g_{n+1} - g_n = e_{n+1} + r_n - e_n - \\delta_n \\le 0$，$g_n$ 单调不增；又因 $e_n, R_n \\ge 0$ 且 $D_n \\le D$，有 $g_n \\ge -D$，故由单调收敛定理存在 $G \\in \\mathbb{R}$ 使 $g_n \\to G$。
+2. **$r_n$ 可求和**：由 $g_n \\le g_0 = e_0$ 得 $R_n = g_n - e_n + D_n \\le e_0 + D$，结合 $r_n \\ge 0$ 得 $R_n \\to R < \\infty$，即 $r$ 可求和。
+3. **能量收敛**：由 $e_n = g_n - R_n + D_n$ 直接得
+$$
+e_n \\longrightarrow G - R + D =: L.
+$$
+
+完整 Lean 4 证明文件与报告已归档至右侧工作空间。` +
+            assess('数学已证 · 待独立 Lean 编译', '完整保留原声明与假设，如实汇报验证边界', [
+                ['已验证', '数学推导闭合，定理名称、变量类型与全部假设与输入声明完全一致。'],
+                ['待复核', '当前环境未重新运行 `lake build` 做独立编译及 `#print axioms` 检查。'],
+                ['建议', '在装有对应 Mathlib 版本的 Lean 4 环境执行一次编译以确认零 `sorry`。'],
+            ]),
+    },
+];
+
+const caseEnergyLean: Conversation = {
+    id: 'case-energy-lean',
+    title: '可求和误差下的能量收敛定理 Lean 4 证明',
+    agentId: 'verymath',
+    modelId: 'default',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('16:10'),
+    updatedAt: T('16:17'),
+    finishedAt: T('16:17'),
+    messages: ecMessages,
+    files: ecFiles,
+    graph: ecGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 15 · VeryMath 案例 3：四次多项式分裂域的中间域格与伽罗瓦对应         */
+/* ------------------------------------------------------------------ */
+
+const glUploads: WorkspaceFile[] = [
+    up('gl-up-1', 'Task.md', 'Markdown', '1.8 KB', T('16:20'), {
+        previewKind: 'markdown',
+        excerpt: `# 任务说明 · 四次多项式分裂域的中间域格构造
+
+使用 SageMath 研究 $f(x) = x^4 - x - 1 \\in \\mathbb{Q}[x]$：
+1. 构造分裂域 $L$ 与伽罗瓦群 $\\operatorname{Gal}(L/\\mathbb{Q})$；
+2. 计算全部子群的固定域、嵌入与域之间的包含关系；
+3. 按伽罗瓦共轭归类，识别唯一二次域，并解释一对同次数（6 次）中间域的不同同构类型；
+4. 交付 \`intermediate_fields.py\` 与 \`report.md\`。`,
+    }),
+    up('gl-up-2', 'intermediate_fields.py', 'Python', '1.2 KB', T('16:20'), {
+        previewKind: 'python',
+        excerpt: `"""输入模板：构造 x^4 - x - 1 的分裂域与中间域格"""
+from sage.all import QQ, PolynomialRing
+
+R = PolynomialRing(QQ, "x")
+x = R.gen()
+f = x**4 - x - 1
+# TODO: 构造分裂域、枚举子群固定域并输出共轭类与包含关系`,
+    }),
+];
+
+const glFiles: WorkspaceFile[] = [
+    ...glUploads,
+    out('gl-f-1', 'experiments/intermediate_fields.py', 'Python', 3420, T('16:26'), {
+        agentId: 'verymath',
+        nodeId: 'gl1',
+        taskId: 'task-galois-s4',
+        artifactId: 'art-galois-script',
+        mediaType: 'text/x-python',
+        previewKind: 'python',
+        excerpt: `"""VeryMath SageMath: x^4 - x - 1 分裂域与 30 个中间域格构造"""
+from sage.all import QQ, PolynomialRing
+
+R = PolynomialRing(QQ, "x")
+x = R.gen()
+f = x**4 - x - 1
+
+L = f.splitting_field("a")
+G = L.galois_group()
+assert L.degree() == 24 and G.order() == 24  # Gal(L/Q) ≅ S_4
+
+subgroups = G.subgroups()  # 共 30 个子群，分属 11 个共轭类
+assert len(subgroups) == 30
+# 计算每个子群的固定域、嵌入与逆序包含关系，并识别唯一二次域 Q(sqrt(-283))`,
+    }),
+    out('gl-f-2', 'notes/report.md', 'Markdown', 3180, T('16:26'), {
+        agentId: 'verymath',
+        nodeId: 'gl4',
+        taskId: 'task-galois-s4',
+        artifactId: 'art-galois-report',
+        mediaType: 'text/markdown',
+        previewKind: 'markdown',
+        excerpt: `# $x^4 - x - 1$ 分裂域的中间域格与伽罗瓦对应
+
+## 1. 伽罗瓦群判定
+- $f(x)=x^4-x-1$ 在 $\\mathbb{F}_2$ 上不可约（含 4-循环），在 $\\mathbb{F}_7$ 上分解为 1 次与 3 次因子（含 3-循环）。
+- 4-循环为奇置换，排除 $A_4$，故 $\\operatorname{Gal}(L/\\mathbb{Q}) \\cong S_4$，分裂域次数 $[L:\\mathbb{Q}]=24$。
+
+## 2. 中间域按次数与共轭类统计（共 30 个子域，11 个共轭类）
+| 次数 | 中间域数 | 共轭类数 |
+|---:|---:|---:|
+| 1 | 1 | 1 |
+| 2 | 1 | 1 |
+| 3 | 3 | 1 |
+| 4 | 4 | 1 |
+| 6 | 7 | 3 |
+| 8 | 4 | 1 |
+| 12 | 9 | 2 |
+| 24 | 1 | 1 |
+
+## 3. 关键结构识别
+- **唯一二次域**：判别式 $\\Delta = -283$，唯一二次域为 $\\mathbb{Q}(\\sqrt{-283})$。
+- **同次数（6 次）非同构中间域**：正规四元群 $V_4$ 的固定域是 6 次伽罗瓦扩张（群为 $S_3$）；而 4-循环子群 $C_4$ 的固定域同为 6 次但非正规扩张，二者在 $\\mathbb{Q}$ 上不同构。`,
+    }),
+];
+
+const glGraph: GraphNode[] = [
+    node('gl4', null, 'main_theorem', 'x⁴−x−1 分裂域 30 个中间域格与伽罗瓦逆序对应', 'verified', ['gl2', 'gl3'], {
+        messageId: 'gl-m-3',
+        body: '确立 Gal(L/ℚ) ≅ S₄ 的 30 个子群与 30 个中间域的逆序一一对应（11 个共轭类），并输出全部固定域与包含关系。',
+        formula: 'H_1 \\subseteq H_2 \\iff L^{H_2} \\subseteq L^{H_1},\\quad |\\mathcal{L}| = 30',
+        why: '与 S₄ 子群格分类完全吻合。',
+    }),
+    node('gl2', 'gl4', 'lemma', '模 2 不可约与模 7 分解定群 Gal(L/ℚ) ≅ S₄', 'verified', ['gl1'], {
+        messageId: 'gl-m-3',
+        body: '模 2 不可约给出 4-循环（奇置换），模 7 分解为 1+3 给出 3-循环；排除唯一 12 阶子群 A₄ 后即得伽罗瓦群为 S₄。',
+        formula: '\\operatorname{Gal}(L/\\mathbb{Q}) \\cong S_4,\\quad [L:\\mathbb{Q}] = 24',
+        why: 'Dedekind 约化定理直接导出，无需先构造 24 次本原多项式。',
+    }),
+    node('gl3', 'gl4', 'lemma', '唯一二次域 ℚ(√−283) 与 6 次非同构中间域辨析', 'verified', [], {
+        messageId: 'gl-m-3',
+        body: '判别式 Δ = −283 确定唯一二次域；比较正规子群 V₄（固定域为 S₃ 伽罗瓦扩张）与非正规子群 C₄（固定域非正规），证明同为 6 次扩张但不同构。',
+        formula: 'L^{A_4} = \\mathbb{Q}(\\sqrt{-283}),\\quad L^{V_4} \\not\\cong L^{C_4}',
+        why: '利用正规子群与正规扩张的伽罗瓦对应给出概念性区分。',
+    }),
+    node('gl1', 'gl2', 'sub_problem', 'SageMath 分裂域构造与 30 个固定域嵌入脚本', 'verified', [], {
+        messageId: 'gl-m-2',
+        body: '使用 SageMath 构造分裂域、枚举 30 个子群及其共轭类，导出固定域嵌入与包含边。',
+        why: '脚本逻辑已对齐 S₄ 分类表，完整端到端运行耗时视机器算力而定。',
+    }),
+];
+
+const glMessages: Message[] = [
+    {
+        id: 'gl-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('16:20'),
+        attachments: glUploads,
+        content:
+            '阅读 Task.md，用 SageMath 构造 x^4-x-1 的分裂域和伽罗瓦群。计算各子群的固定域、嵌入和固定域的包含关系。按共轭归类，识别二次域，并解释一对同次数中间域的不同同构类型。交付 intermediate_fields.py 与 report.md。',
+    },
+    {
+        id: 'gl-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'default',
+        createdAt: T('16:21'),
+        graphNodeIds: ['gl1', 'gl2', 'gl3', 'gl4'],
+        content: '',
+        activities: [
+            think(
+                'gl-a-1',
+                7,
+                '调用 `verymath-sagemath` 技能：先用模 2 与模 7 分解快速判定 $\\operatorname{Gal}(L/\\mathbb{Q}) \\cong S_4$（24 阶），再按 $S_4$ 的 30 个子群 / 11 个共轭类组织固定域格，并计算判别式 $\\Delta = -283$。'
+            ),
+            tool(
+                'gl-a-2',
+                'SageMath 符号计算',
+                'intermediate_fields.py · 构造 24 次分裂域，枚举 30 个子群（11 共轭类）并生成固定域包含关系'
+            ),
+            tool(
+                'gl-a-3',
+                '归档脚本与报告',
+                '输出 experiments/intermediate_fields.py 与 notes/report.md'
+            ),
+        ],
+    },
+    {
+        id: 'gl-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'default',
+        createdAt: T('16:26'),
+        graphNodeIds: ['gl4'],
+        content:
+            `已完成 $f(x) = x^4 - x - 1$ 分裂域的伽罗瓦群判定、30 个中间域格分类与同构辨析。
+
+### 核心结论
+
+1. **伽罗瓦群**：$f$ 模 2 不可约（含 4-循环，奇置换），模 7 分解为 $1+3$（含 3-循环），排除 $A_4$，故 $\\operatorname{Gal}(L/\\mathbb{Q}) \\cong S_4$，分裂域次数为 $24$。
+2. **中间域统计**：共 **30 个中间域**，归为 **11 个共轭类**（次数分布：1 次 1 个、2 次 1 个、3 次 3 个、4 次 4 个、6 次 7 个/3 类、8 次 4 个、12 次 9 个/2 类、24 次 1 个），包含关系与子群包含关系严格逆序对应。
+3. **唯一二次域**：判别式 $\\Delta = -283$，对应唯一二次域
+$$
+\\mathbb{Q}(\\sqrt{-283}).
+$$
+4. **同次数非同构中间域（6 次）**：正规四元群 $V_4$ 的固定域是 6 次伽罗瓦扩张（群为 $S_3$）；而 4-循环子群 $C_4$ 的固定域同为 6 次但非正规扩张，因此二者作为 $\\mathbb{Q}$ 上的扩域不同构。
+
+完整 SageMath 脚本与分类报告已归档至右侧工作空间。` +
+            assess('理论已证 · 符号脚本就绪', '30 个子域分类与 S₄ 子群格严格吻合', [
+                ['已验证', '伽罗瓦群 $S_4$、唯一二次域 $\\mathbb{Q}(\\sqrt{-283})$ 及 6 次非同构中间域的代数论证完整。'],
+                ['待测', '24 次分裂域上 30 个固定域嵌入的完整 SageMath 端到端运行时间待实测。'],
+                ['可复现', '右侧 `experiments/intermediate_fields.py` 可直接在 SageMath 环境中执行。'],
+            ]),
+    },
+];
+
+const caseGaloisLattice: Conversation = {
+    id: 'case-galois-lattice',
+    title: '四次多项式分裂域的中间域格与伽罗瓦对应',
+    agentId: 'verymath',
+    modelId: 'default',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('16:20'),
+    updatedAt: T('16:26'),
+    finishedAt: T('16:26'),
+    messages: glMessages,
+    files: glFiles,
+    graph: glGraph,
+    progress: 100,
+};
+
 /**
  * 顺序按研究线的推进排：先读、再探索、再证明，随后三段计算复核，
- * 形式化与成文跟上，最后沉淀成清单，末尾附三条全自动证明精选案例。
+ * 形式化与成文跟上，最后沉淀成清单，末尾附三条全自动证明与三条 VeryMath 精选案例。
  */
 export const CASE_CONVERSATIONS: readonly Conversation[] = [
     caseReading,
@@ -2057,4 +2682,7 @@ export const CASE_CONVERSATIONS: readonly Conversation[] = [
     caseDiffusionSchedule,
     caseStreamConsistency,
     caseCyclicSubgroupGcd,
+    caseAdmmCounterexample,
+    caseEnergyLean,
+    caseGaloisLattice,
 ];

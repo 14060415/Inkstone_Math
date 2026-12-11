@@ -19,7 +19,7 @@
     position: absolute;
     z-index: 2;
     top: var(--spacing-12);
-    inset-inline-end: var(--spacing-24);
+    inset-inline-end: var(--spacing-12);
     display: flex;
     align-items: center;
 }

@@ -247,12 +247,20 @@ export function Workspace({
         });
     };
 
-    const items = [
-        { value: 'graph' as const, label: '研究图谱', count: conversation.graph.length },
-        { value: 'upload' as const, label: '上传文件', count: uploads.length },
-        { value: 'output' as const, label: '输出文件', count: outputs.length },
-        { value: 'citation' as const, label: '引用文件', count: citations.length },
-    ];
+    const showGraph = conversation.agentId !== 'verymath';
+    const activeTab: WorkspaceTab = !showGraph && tab === 'graph' ? 'output' : tab;
+    const items = showGraph
+        ? [
+              { value: 'graph' as const, label: '研究图谱', count: conversation.graph.length },
+              { value: 'upload' as const, label: '上传文件', count: uploads.length },
+              { value: 'output' as const, label: '输出文件', count: outputs.length },
+              { value: 'citation' as const, label: '引用文件', count: citations.length },
+          ]
+        : [
+              { value: 'output' as const, label: '输出文件', count: outputs.length },
+              { value: 'upload' as const, label: '上传文件', count: uploads.length },
+              { value: 'citation' as const, label: '引用文件', count: citations.length },
+          ];
 
     return (
         <aside className={styles.panel} aria-label="工作空间">
@@ -275,8 +283,8 @@ export function Workspace({
                         size="sm"
                         shape="circle"
                         className={styles.previewBack}
-                        aria-label={`返回${TAB_LABEL[tab]}`}
-                        title={`返回${TAB_LABEL[tab]}`}
+                        aria-label={`返回${TAB_LABEL[activeTab]}`}
+                        title={`返回${TAB_LABEL[activeTab]}`}
                         icon={<ChevronLeftIcon size={16} aria-hidden="true" />}
                         onClick={() => setPreview(null)}
                     />
@@ -315,7 +323,7 @@ export function Workspace({
                     >
                         <PillTabs
                             items={items}
-                            value={tab}
+                            value={activeTab}
                             className={styles.tabsList}
                             onValueChange={next => onTabChange(next as WorkspaceTab)}
                         />
@@ -366,7 +374,7 @@ export function Workspace({
                         </div>
                     ) : null}
 
-                    {!preview && tab === 'graph' ? (
+                    {!preview && showGraph && activeTab === 'graph' ? (
                         <ResearchGraph
                             conversation={conversation}
                             selectedNodeId={selectedNodeId}
@@ -376,10 +384,10 @@ export function Workspace({
                         />
                     ) : null}
 
-                    {!preview && (tab === 'upload' || tab === 'output') ? (
-                        (tab === 'upload' ? uploads : outputs).length ? (
+                    {!preview && (activeTab === 'upload' || activeTab === 'output') ? (
+                        (activeTab === 'upload' ? uploads : outputs).length ? (
                             <>
-                                {tab === 'output' ? (
+                                {activeTab === 'output' ? (
                                     <div className={styles.fileSummary}>
                                         <span>
                                             {outputs.length} 个产物 · 共 {totalSize(outputs)}
@@ -389,7 +397,7 @@ export function Workspace({
                                         </span>
                                     </div>
                                 ) : null}
-                                {tab === 'output' ? (
+                                {activeTab === 'output' ? (
                                     <OutputFileTree
                                         files={outputs}
                                         access={access}
@@ -410,12 +418,12 @@ export function Workspace({
                             </>
                         ) : (
                             <div className={styles.emptyWrap}>
-                                <Empty description={tab === 'upload' ? '暂无上传文件' : '暂无输出文件'} />
+                                <Empty description={activeTab === 'upload' ? '暂无上传文件' : '暂无输出文件'} />
                             </div>
                         )
                     ) : null}
 
-                    {!preview && tab === 'citation' ? (
+                    {!preview && activeTab === 'citation' ? (
                         citations.length ? (
                             <ul className={styles.fileList}>
                                 {citations.map(({ citation, messageId, citationIndex }) => (

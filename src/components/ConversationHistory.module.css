@@ -187,8 +187,8 @@
 
 .empty {
     padding-block: var(--spacing-48);
-    border: var(--dimension-border-width) dashed var(--border);
-    border-radius: var(--radius-lg);
+    border: none;
+    background: transparent;
 }
 
 .modalBody {

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button, CopyButton, LoadingIcon } from '@inkstone/ui';
 import { RefreshCwIcon, ThumbsDownIcon, ThumbsUpIcon } from '@inkstone/icons';
 import { agentOf, modelOf } from '../data/catalog';
-import type { Message } from '../data/types';
+import type { Message, WorkspaceFile } from '../data/types';
 import { renderMarkdown, toPlainText } from '../lib/markdown';
 import { AgentIcon } from './AgentIcon';
 import { AgentTrace } from './AgentTrace';
@@ -58,6 +58,8 @@ export interface MessageCardProps {
     readonly onSignCheckpoint: () => void;
     readonly onRejectCheckpoint: () => void;
     readonly onRegenerate?: () => void;
+    /** 点击用户消息里的附件芯片：直接在右侧工作空间打开预览页。 */
+    readonly onPreviewFile?: (file: WorkspaceFile) => void;
     /** 本轮结果状态卡片（已完成 / 部分完成等）：紧跟在模型回复文案下方、操作按钮上方。 */
     readonly statusCard?: React.ReactNode;
 }
@@ -94,6 +96,7 @@ export function MessageCard({
     onSignCheckpoint,
     onRejectCheckpoint,
     onRegenerate,
+    onPreviewFile,
     statusCard,
 }: MessageCardProps): React.JSX.Element {
     const html = useMemo(() => renderMarkdown(message.content), [message.content]);
@@ -112,9 +115,15 @@ export function MessageCard({
                     {message.attachments?.length ? (
                         <div className={styles.userAttachments}>
                             {message.attachments.map(item => (
-                                <span key={item.id} className={styles.attachmentChip}>
+                                <Button
+                                    key={item.id}
+                                    variant="soft"
+                                    size="xs"
+                                    className={styles.attachmentChip}
+                                    onClick={() => onPreviewFile?.(item)}
+                                >
                                     {item.name}
-                                </span>
+                                </Button>
                             ))}
                         </div>
                     ) : null}
@@ -164,7 +173,7 @@ export function MessageCard({
                 {...handlers}
             />
 
-            {message.graphNodeIds?.length ? (
+            {message.agentId !== 'verymath' && message.graphNodeIds?.length ? (
                 <div className={styles.nodeLinks}>
                     <span className={styles.nodeLinksLabel}>关联图谱节点</span>
                     {message.graphNodeIds.map(id => (

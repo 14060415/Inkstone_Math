@@ -237,6 +237,7 @@ export function ChatView({
                                 onRegenerate={
                                     message.role === 'agent' && message.type === 'text' ? onRegenerate : undefined
                                 }
+                                onPreviewFile={onPreviewFile}
                                 statusCard={
                                     index === lastAgentTextIndex ? (
                                         <RunStatusCard
