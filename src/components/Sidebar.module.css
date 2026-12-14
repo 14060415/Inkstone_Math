@@ -91,9 +91,22 @@
     }
 }
 
-/* tag 不参与收缩，宽度不够时让 logo 让位。 */
+/* 品牌学科徽标：参考「书生·端砚 [化学]」设计，左下微尖角 + 细描边 + 非衬线体品牌深蓝字。 */
 .brandTag {
+    display: inline-flex;
     flex: none;
+    align-items: center;
+    justify-content: center;
+    height: var(--spacing-24);
+    padding: 0 var(--spacing-4);
+    border: var(--dimension-border-width) solid var(--border-strong);
+    border-radius: var(--radius-md) var(--radius-md) var(--radius-md) var(--spacing-2);
+    background: transparent;
+    color: var(--brand-mark);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
 }
 
 .collapseToggle {
@@ -318,6 +331,12 @@
 
 .statusDot[data-status='failed'] {
     background: var(--error);
+}
+
+/* 新完成且用户尚未首次点入查看的对话：柔和绿色呼吸点（与资源繁忙动效一致），首次点入后消失。 */
+.statusDot[data-status='done-unread'] {
+    background: var(--status-success-foreground);
+    animation: statusBreathe 2.2s ease-in-out infinite;
 }
 
 .statusDot[data-status='stopped'] {

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Button, CopyButton, LoadingIcon } from '@inkstone/ui';
+import { Button, CopyButton } from '@inkstone/ui';
 import { RefreshCwIcon, ThumbsDownIcon, ThumbsUpIcon } from '@inkstone/icons';
 import { agentOf, modelOf } from '../data/catalog';
-import type { Message, WorkspaceFile } from '../data/types';
+import type { AgentId, Message, WorkspaceFile } from '../data/types';
 import { renderMarkdown, toPlainText } from '../lib/markdown';
 import { AgentIcon } from './AgentIcon';
 import { AgentTrace } from './AgentTrace';
@@ -77,13 +77,40 @@ function AgentHead({ message }: { readonly message: Message }): React.JSX.Elemen
             <span className={styles.agentMeta}>
                 {model.name} · {timeOf(message.createdAt)}
             </span>
-            {message.status === 'running' ? (
-                <span className={styles.runningFlag}>
-                    <LoadingIcon size={12} />
-                    生成中
-                </span>
-            ) : null}
         </header>
+    );
+}
+
+/** 生成中状态行：占住回复左下角与操作按钮栏同一槽位，用文字渐变流光强化进行态。 */
+function GeneratingStatus(): React.JSX.Element {
+    return (
+        <div className={styles.generatingStatus} role="status" aria-live="polite">
+            <span className={styles.generatingText}>生成中</span>
+        </div>
+    );
+}
+
+/** 首字/思考尚未到达前的空窗占位卡片，保持与正式回复一致的头部与左下角流光状态。 */
+export function PendingAgentCard({
+    agentId,
+    modelId,
+}: {
+    readonly agentId: AgentId;
+    readonly modelId: string;
+}): React.JSX.Element {
+    const agent = agentOf(agentId);
+    const model = modelOf(modelId);
+    return (
+        <article className={styles.agentRow} aria-label={`${agent.name} 正在生成回复`}>
+            <header className={styles.agentHead}>
+                <span className={styles.agentIcon}>
+                    <AgentIcon agentId={agent.id} size={16} variant="logo" />
+                </span>
+                <span className={styles.agentName}>{agent.name}</span>
+                <span className={styles.agentMeta}>{model.name}</span>
+            </header>
+            <GeneratingStatus />
+        </article>
     );
 }
 
@@ -156,6 +183,7 @@ export function MessageCard({
             <article className={styles.agentRow} data-highlight={highlighted} id={`msg-${message.id}`}>
                 <AgentHead message={message} />
                 <AgentTrace reasoning={message} onCite={onCite} />
+                {message.status === 'running' ? <GeneratingStatus /> : null}
             </article>
         );
     }
@@ -186,60 +214,64 @@ export function MessageCard({
 
             {statusCard ?? null}
 
-            <footer className={styles.actions}>
-                {/* 四个动作按钮同规格：ghost + xs + 14px 图标，视觉重量一致，默认图标色浅一档。 */}
-                <CopyButton
-                    variant="ghost"
-                    size="xs"
-                    iconSize={14}
-                    className={styles.actionBtn}
-                    label="复制这条回复"
-                    succeededLabel="已复制"
-                    onCopy={() => navigator.clipboard?.writeText(toPlainText(message.content))}
-                />
-                {onRegenerate ? (
+            {message.status !== 'running' ? (
+                <footer className={styles.actions}>
+                    {/* 四个动作按钮同规格：ghost + xs + 14px 图标，视觉重量一致，默认图标色浅一档。 */}
+                    <CopyButton
+                        variant="ghost"
+                        size="xs"
+                        iconSize={14}
+                        className={styles.actionBtn}
+                        label="复制这条回复"
+                        succeededLabel="已复制"
+                        onCopy={() => navigator.clipboard?.writeText(toPlainText(message.content))}
+                    />
+                    {onRegenerate ? (
+                        <Button
+                            variant="ghost"
+                            size="xs"
+                            className={styles.actionBtn}
+                            aria-label="重新生成"
+                            onClick={onRegenerate}
+                            icon={<RefreshCwIcon size={14} aria-hidden="true" />}
+                        />
+                    ) : null}
                     <Button
                         variant="ghost"
                         size="xs"
                         className={styles.actionBtn}
-                        aria-label="重新生成"
-                        onClick={onRegenerate}
-                        icon={<RefreshCwIcon size={14} aria-hidden="true" />}
+                        data-active={feedback === 'up' ? 'true' : undefined}
+                        aria-label="这条回复有帮助"
+                        aria-pressed={feedback === 'up'}
+                        onClick={() => setFeedback(current => (current === 'up' ? null : 'up'))}
+                        icon={
+                            <ThumbsUpIcon
+                                size={14}
+                                fill={feedback === 'up' ? 'currentColor' : 'none'}
+                                aria-hidden="true"
+                            />
+                        }
                     />
-                ) : null}
-                <Button
-                    variant="ghost"
-                    size="xs"
-                    className={styles.actionBtn}
-                    data-active={feedback === 'up' ? 'true' : undefined}
-                    aria-label="这条回复有帮助"
-                    aria-pressed={feedback === 'up'}
-                    onClick={() => setFeedback(current => (current === 'up' ? null : 'up'))}
-                    icon={
-                        <ThumbsUpIcon
-                            size={14}
-                            fill={feedback === 'up' ? 'currentColor' : 'none'}
-                            aria-hidden="true"
-                        />
-                    }
-                />
-                <Button
-                    variant="ghost"
-                    size="xs"
-                    className={styles.actionBtn}
-                    data-active={feedback === 'down' ? 'true' : undefined}
-                    aria-label="这条回复没有帮助"
-                    aria-pressed={feedback === 'down'}
-                    onClick={() => setFeedback(current => (current === 'down' ? null : 'down'))}
-                    icon={
-                        <ThumbsDownIcon
-                            size={14}
-                            fill={feedback === 'down' ? 'currentColor' : 'none'}
-                            aria-hidden="true"
-                        />
-                    }
-                />
-            </footer>
+                    <Button
+                        variant="ghost"
+                        size="xs"
+                        className={styles.actionBtn}
+                        data-active={feedback === 'down' ? 'true' : undefined}
+                        aria-label="这条回复没有帮助"
+                        aria-pressed={feedback === 'down'}
+                        onClick={() => setFeedback(current => (current === 'down' ? null : 'down'))}
+                        icon={
+                            <ThumbsDownIcon
+                                size={14}
+                                fill={feedback === 'down' ? 'currentColor' : 'none'}
+                                aria-hidden="true"
+                            />
+                        }
+                    />
+                </footer>
+            ) : (
+                <GeneratingStatus />
+            )}
         </article>
     );
 }

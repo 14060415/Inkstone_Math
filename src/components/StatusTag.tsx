@@ -13,6 +13,7 @@ import styles from './StatusTag.module.css';
 
 const CONVERSATION_META: Record<ConversationStatus, { label: string; tone: Tone }> = {
     queued: { label: '资源繁忙', tone: 'warning' },
+    insufficient_credits: { label: '墨点不足', tone: 'warning' },
     active: { label: '运行中', tone: 'info' },
     waiting: { label: '等待确认', tone: 'warning' },
     done: { label: '已完成', tone: 'success' },
@@ -26,6 +27,10 @@ const NODE_META: Record<GraphNodeStatus, { label: string; tone: Tone }> = {
     pending: { label: '待验证', tone: 'neutral' },
     waiting_confirm: { label: '待确认', tone: 'warning' },
     failed: { label: '失败', tone: 'error' },
+    resolved: { label: '已解决', tone: 'success' },
+    partial: { label: '部分进展', tone: 'warning' },
+    open: { label: '开放', tone: 'neutral' },
+    abandoned: { label: '已放弃', tone: 'error' },
 };
 
 /**
@@ -34,6 +39,7 @@ const NODE_META: Record<GraphNodeStatus, { label: string; tone: Tone }> = {
  */
 const CONVERSATION_GLYPH: Record<ConversationStatus, React.ReactNode> = {
     queued: <HourglassIcon size={16} aria-hidden="true" />,
+    insufficient_credits: <Clock3Icon size={16} aria-hidden="true" />,
     active: <LoadingIcon size={16} />,
     waiting: <Clock3Icon size={16} aria-hidden="true" />,
     done: <CircleCheckIcon size={16} aria-hidden="true" />,

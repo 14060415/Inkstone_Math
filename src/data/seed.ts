@@ -291,7 +291,7 @@ const cpMessages: Message[] = [
         type: 'text',
         status: 'done',
         agentId: 'co-forest',
-        modelId: 'qwen-plus',
+        modelId: 's2',
         createdAt: T('14:52'),
         graphNodeIds: ['p1', 'p2', 'p3', 'p4', 'p5'],
         content: `### 第 6 轮：主链通则成立，两处未闭合
@@ -308,7 +308,7 @@ const conversationPartial: Conversation = {
     id: 'cp',
     title: '图同态计数的树宽分解',
     agentId: 'co-forest',
-    modelId: 'qwen-plus',
+    modelId: 's2',
     mode: 'deep',
     status: 'partial',
     createdAt: T('14:20'),
@@ -761,52 +761,97 @@ const conversation2: Conversation = {
 };
 
 /* ------------------------------------------------------------------ */
-/* 会话三：Co Forest · Karamata 不等式（运行中，树形拆解）            */
+/* 会话三：CoForest · Y 型河网正稳态的存在与唯一性（运行中，问题森林）  */
 /* ------------------------------------------------------------------ */
 
 const c3Files: WorkspaceFile[] = [
-    file('f3-1', 'upload', 'majorization-notes.md', 'Markdown', '9 KB', 'user', { createdAt: T('08:40') }),
-    file('f3-2', 'output', 'karamata-tree.json', 'JSON', '11 KB', 'agent', {
-        agentId: 'co-forest',
-        nodeId: 'k1',
-        createdAt: T('08:58'),
-        previewKind: 'json',
-        excerpt: `{
-  "root": "karamata",
-  "rounds": 3,
-  "nodes": [
-    { "id": "k1", "kind": "main_theorem", "status": "verified" },
-    { "id": "k2", "kind": "lemma", "name": "doubly_stochastic", "status": "verified" },
-    { "id": "k3", "kind": "lemma", "name": "convex_under_average", "status": "verified" },
-    { "id": "k5", "kind": "failed_attempt", "reason": "缺少 T-变换的凸性论证" },
-    { "id": "k7", "kind": "sub_problem", "status": "waiting_confirm" }
-  ]
-}`,
+    file('f3-1', 'upload', 'river-steady-state.md', 'Markdown', '2.7 KB', 'user', {
+        createdAt: T('08:40'),
+        previewKind: 'markdown',
+        excerpt: `# Y 型河网正稳态的存在与唯一性（zsy-20260605-p27-s01）
+
+考虑 Y 型河网上的单物种反应—扩散—平流（RDA）模型，上游支流 $I_1, I_2$ 汇入下游干流 $I_0$，截面权重满足 $A_0 = A_1 + A_2$。
+记零解处线性化特征值问题的主特征值为 $\\lambda_1$（对应正特征函数 $\\psi = (\\psi_0, \\psi_1, \\psi_2)$）。
+
+1. 证明正稳态 $U = (U_0, U_1, U_2)$ 存在的充要条件：正稳态存在 $\\Longleftrightarrow \\lambda_1 > 0$；
+2. 证明当正稳态存在时必**唯一**。`,
     }),
-    file('f3-3', 'output', 'lemma-library.json', 'JSON', '5.4 KB', 'agent', {
+    file('f3-2', 'output', 'proof/river-steady-state-draft.md', 'Markdown', '11.4 KB', 'agent', {
         agentId: 'co-forest',
-        nodeId: 'k3',
-        createdAt: T('09:01'),
+        nodeId: 'rs1',
+        createdAt: T('08:58'),
+        previewKind: 'markdown',
+        excerpt: `# Y 型河网正稳态存在与唯一性 · 协同求解草稿（第 3 轮）
+
+## 1. 自伴变量代换（节点 RS2 · 已验证）
+令 $u_i(x) = e^{\\beta x} v_i(x)$（$\\beta = \\frac{q}{2d}$，$\\gamma = r - \\frac{q^2}{4d}$），$A_0 = A_1 + A_2$ 消去对流项后化为 Y 型网络上的半线性 Robin–Kirchhoff 问题：
+$$d v_i'' + \\gamma v_i - r e^{\\beta x} v_i^2 = 0.$$
+
+## 2. 存在性充要条件（节点 RS3 / RS4 · 已验证）
+- **必要性**：正稳态方程对主特征函数 $\\Phi$ 作内积，得 $\\lambda_1 \\int_\\Gamma A_i v_i \\Phi_i = r \\int_\\Gamma A_i e^{\\beta x} v_i^2 \\Phi_i > 0$，故 $\\lambda_1 > 0$。
+- **充分性**：当 $\\lambda_1 > 0$ 时，取足够小的 $\\varepsilon \\Phi$ 与足够大的 $M \\Phi$（或大常数）构造有序上下解，经单调迭代即得正稳态。
+
+## 3. 唯一性收口（节点 RS6 · 正在校验）
+对任意两个正解 $v, w$，考察比值 $z = v / w$ 的散度型方程，并以 $(z - 1)^+$ 为检验函数证明 $v \\le w$，对称互换即得唯一性。`,
+    }),
+    file('f3-3', 'output', 'forest/river-steady-state-forest.json', 'JSON', '3.1 KB', 'agent', {
+        agentId: 'co-forest',
+        nodeId: 'rs1',
+        createdAt: T('09:02'),
         previewKind: 'json',
         excerpt: `{
-  "version": 2,
-  "lemmas": [
-    { "id": "lemma-doubly-stochastic", "source": "k2", "verified": true },
-    { "id": "lemma-convex-average", "source": "k3", "verified": true },
-    { "id": "lemma-t-transform", "source": "k6", "verified": true }
+  "sampleId": "zsy-20260605-p27-s01",
+  "domain": "偏微分方程 · 非线性网络边值问题",
+  "round": 3,
+  "nodes": [
+    { "id": "rs1", "kind": "main_theorem", "status": "pending" },
+    { "id": "rs2", "kind": "lemma", "status": "verified" },
+    { "id": "rs3", "kind": "lemma", "status": "verified" },
+    { "id": "rs4", "kind": "lemma", "status": "verified" },
+    { "id": "rs5", "kind": "failed_attempt", "status": "failed", "reason": "第1-2轮唯一性论证在半途截断" },
+    { "id": "rs6", "kind": "sub_problem", "status": "waiting_confirm" }
   ]
 }`,
     }),
 ];
 
 const c3Graph: GraphNode[] = [
-    node('k1', null, 'main_theorem', '主命题：x ≻ y 且 f 凸 ⇒ Σf(xᵢ) ≥ Σf(yᵢ)', 'verified', ['k2', 'k3'], {}),
-    node('k2', 'k1', 'lemma', '引理 A：存在双随机矩阵 P 使 x = Py', 'verified', [], {}),
-    node('k3', 'k1', 'lemma', '引理 B：凸函数在双随机平均下不增（Jensen 逐点）', 'verified', [], {}),
-    node('k4', 'k1', 'sub_problem', '子问题：把 P 分解为有限个 T-变换的乘积', 'verified', [], {}),
-    node('k5', 'k4', 'failed_attempt', '尝试：直接用 Birkhoff–von Neumann 一步到底（缺少 T-变换的凸性论证）', 'failed', [], {}),
-    node('k6', 'k4', 'lemma', '引理 C：二点 T-变换上的凸性不等式', 'verified', [], {}),
-    node('k7', 'k1', 'sub_problem', '子问题：无限维情形的紧性补充', 'waiting_confirm', [], {}),
+    node('rs1', null, 'main_theorem', '主命题：正稳态存在 ⟺ λ₁ > 0，且存在时唯一', 'partial', ['rs2', 'rs3', 'rs4'], {
+        messageId: 'm3-2',
+        body: '结合题目给定的生物持久性等价条件，确立单物种持久性 ⟺ 正稳态存在 ⟺ λ₁ > 0 的三向等价与正解唯一性。',
+        formula: '\\text{正稳态存在} \\Longleftrightarrow \\lambda_1 > 0',
+        why: '存在性双向已验证，第 3 轮正在校验唯一性商比收口（rs6）。',
+    }),
+    node('rs2', 'rs1', 'lemma', '引理 L1：指数变换 uᵢ = e^(βx)vᵢ 化为自伴 Robin–Kirchhoff 半线性方程', 'resolved', [], {
+        messageId: 'm3-2',
+        inherited: true,
+        body: '取 β = q/(2d) 消去一阶平流项；由于 A₀ = A₁ + A₂，交汇处通量自动抵消多余项，变为纯 Kirchhoff 条件，使线性化算子自伴。',
+        formula: 'd v_i\'\' + \\gamma v_i - r e^{\\beta x} v_i^2 = 0,\\quad \\gamma = r - \\frac{q^2}{4d}',
+        why: '与「Y 型河网主特征函数分类」共用同款自伴变量代换，作为继承记忆复用。',
+    }),
+    node('rs3', 'rs1', 'lemma', '引理 L2：必要性——与主特征函数 Φ 内积推得 λ₁ > 0', 'resolved', ['rs2'], {
+        messageId: 'm3-2',
+        body: '将正稳态 vᵢ 满足的方程乘以 Aᵢ Φᵢ 并在三条边上积分，分部积分后边界与交汇项全部相消，余下 λ₁ ∫ Aᵢ vᵢ Φᵢ = r ∫ Aᵢ e^(βx) vᵢ² Φᵢ > 0，直接迫使 λ₁ > 0。',
+        formula: '\\lambda_1 \\sum_{i=0}^2 A_i \\int_{I_i} v_i \\Phi_i\\,dx = r \\sum_{i=0}^2 A_i \\int_{I_i} e^{\\beta x} v_i^2 \\Phi_i\\,dx > 0',
+        why: '严格依赖 Φ > 0 与非线性项严格正性。',
+    }),
+    node('rs4', 'rs1', 'lemma', '引理 L3：充分性——εΦ 与 MΦ 构造上下解单调迭代得正稳态', 'resolved', ['rs2'], {
+        messageId: 'm3-2',
+        body: '当 λ₁ > 0 时，足够小的下解 v₋ = εΦ 满足 dv₋\'\' + γv₋ - re^(βx)v₋² > 0，大上解取正常数（原变量中对应 u₊ ≡ C ≥ 1），由极大值原理与单调迭代构造严格正稳态。',
+        why: '第 1–2 轮审阅已确认存在性双向推理可靠。',
+    }),
+    node('rs5', 'rs1', 'failed_attempt', '第 1–2 轮截断缺口：唯一性商比论证未写完（partial）', 'abandoned', [], {
+        messageId: 'm3-3',
+        feedback: '前两轮均在导出 z=v/w 微分方程时截断，审阅判定为 partial',
+        body: '前两轮草稿在推出“But the differential equation gives”附近截断，未完成散度形式整合与 (z-1)⁺ 检验。该失败记录保留，第 3 轮定向补全。',
+        why: '来自历史审阅反馈，明确标注缺口边界。',
+    }),
+    node('rs6', 'rs1', 'sub_problem', '子问题：第 3 轮补全 z = v/w 散度形式与 (z-1)⁺ 检验唯一性', 'open', ['rs5'], {
+        messageId: 'm3-3',
+        body: '设 v, w 为两个正稳态，记 z = v/w。验证 (Aᵢ wᵢ² zᵢ\')\' = (r/d) Aᵢ e^(βx) wᵢ² vᵢ (zᵢ - 1) 在交汇点满足通量平衡，以 (z-1)⁺ 测试得 ∫ wᵢ² |(z-1)⁺\'|² ≤ 0，从而 v ≤ w；互换角色即得 v ≡ w。',
+        formula: 'z = \\frac{v}{w},\\quad (z-1)^+ \\equiv 0 \\implies v \\le w',
+        why: '补齐后将交由专家核验完整证明链。',
+    }),
 ];
 
 const c3Messages: Message[] = [
@@ -816,9 +861,9 @@ const c3Messages: Message[] = [
         type: 'text',
         status: 'done',
         createdAt: T('08:40'),
-        content:
-            '证明 Karamata 不等式。希望每一轮都保留节点摘要，我要在关键分叉上给判断。',
         attachments: [c3Files[0]],
+        content:
+            '用 CoForest 协同证明 Y 型河网单物种反应—扩散—平流模型正稳态的存在性与唯一性：证明正稳态存在当且仅当 $\\lambda_1 > 0$，且存在时必唯一。',
     },
     {
         id: 'm3-2',
@@ -826,18 +871,16 @@ const c3Messages: Message[] = [
         type: 'text',
         status: 'done',
         agentId: 'co-forest',
-        modelId: 'qwen-plus',
+        modelId: 's2',
         createdAt: T('08:52'),
-        graphNodeIds: ['k1', 'k2', 'k3'],
-        content: `### 第 3 轮：主链已闭合
+        graphNodeIds: ['rs1', 'rs2', 'rs3', 'rs4'],
+        content: `### 第 2 轮进展：存在性双向已闭合，正在补齐唯一性
 
-递归求解按「主命题 → 引理 A / B → 子问题」展开，当前 7 个节点中 5 个已验证：
+1. **自伴化（节点 RS2）**：经指数代换 $u_i(x) = e^{\\beta x}v_i(x)$（$\\beta = \\frac{q}{2d}$），交汇条件 $A_0 = A_1 + A_2$ 消去对流项，化归为自伴 Robin–Kirchhoff 半线性系统；
+2. **必要性（节点 RS3）**：与主特征函数 $\\Phi$ 作内积，正非线性项直接迫使 $\\lambda_1 > 0$；
+3. **充分性（节点 RS4）**：在 $\\lambda_1 > 0$ 时以 $\\varepsilon \\Phi$ 与大上解构造有序上下解，单调迭代得出正稳态。
 
-1. **引理 A**：由 majorization 的定义，存在双随机矩阵 $P$ 使 $x = Py$；
-2. **引理 B**：对凸函数 $f$，$f\\left(\\sum_j p_{ij} y_j\\right) \\le \\sum_j p_{ij} f(y_j)$，求和后即得；
-3. 主命题由 A、B 直接推出，节点状态置为已验证。
-
-还剩一个开放性分支：无限维情形是否需要额外紧性假设。`,
+第 1–2 轮审阅指出**唯一性证明在末尾截断**（标为 \`partial\`，记入节点 RS5），第 3 轮正在补全商比 $z = v/w$ 的检验步骤。`,
     },
     {
         id: 'm3-3',
@@ -845,7 +888,7 @@ const c3Messages: Message[] = [
         type: 'reasoning',
         status: 'running',
         agentId: 'co-forest',
-        modelId: 'qwen-plus',
+        modelId: 's2',
         createdAt: T('09:04'),
         activities: [
             {
@@ -853,26 +896,33 @@ const c3Messages: Message[] = [
                 kind: 'thinking',
                 title: '思考',
                 status: 'done',
-                durationSeconds: 2,
-                detail: '上一条「一步到底」的尝试已判为失败，失败原因写入节点 k5；本轮改走逐步 T-变换分解。',
+                durationSeconds: 3.2,
+                detail: '第 1–2 轮已将存在性（正稳态 ⟺ λ₁ > 0）完整证出，唯一性在“z=v/w 满足的微分方程”处截断。第 3 轮需显式写出散度形式并检验交汇处的 Kirchhoff 边界项全部相消。',
             },
             {
-                id: 'a3-decompose',
+                id: 'a3-review',
                 kind: 'tool',
-                title: '递归拆解',
+                title: '审阅研究结果',
+                status: 'done',
+                detail: '已回溯第 1–2 轮 partial 意见（节点 rs5），锁定唯一性收口为唯一未闭合项',
+            },
+            {
+                id: 'a3-verify',
+                kind: 'tool',
+                title: '校验研究结果',
                 status: 'running',
-                detail: '正在把双随机矩阵分解为有限个 T-变换的乘积',
+                detail: '正在校验 z = v/w 的散度型方程与 (z-1)⁺ 测试在交汇处与外端点的符号',
             },
         ],
-        content: `第 4 轮迭代中：正在尝试把双随机矩阵分解为有限个 T-变换的乘积。上一条「一步到底」的尝试已判为失败，失败原因写入节点 k5。`,
+        content: `第 3 轮协同校验中：正在补全并校验商比 $z = v/w$ 的散度形式与 $(z-1)^+$ 检验步骤，闭合唯一性证明（节点 rs6）。`,
     },
 ];
 
 const conversation3: Conversation = {
     id: 'c3',
-    title: 'Karamata 不等式的递归证明搜索',
+    title: 'Y 型河网正稳态的存在与唯一性',
     agentId: 'co-forest',
-    modelId: 'qwen-plus',
+    modelId: 's2',
     mode: 'deep',
     status: 'active',
     createdAt: T('08:40'),
@@ -939,7 +989,7 @@ const conversation5: Conversation = {
     id: 'c5',
     title: '稀疏图的 Ramsey 数下界估计',
     agentId: 'co-forest',
-    modelId: 'qwen-flash',
+    modelId: 's2',
     mode: 'deep',
     status: 'stopped',
     createdAt: T('07:40'),
@@ -959,7 +1009,7 @@ const conversation5: Conversation = {
             type: 'text',
             status: 'done',
             agentId: 'co-forest',
-            modelId: 'qwen-flash',
+            modelId: 's2',
             createdAt: T('07:41'),
             content: `### 方向：随机图 + 局部修正
 
@@ -1022,7 +1072,7 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         title: 'Ghys 猜想与圆周映射的刚性',
         agentId: 'verymath',
         modelId: 's2',
-        status: 'done',
+        status: 'insufficient_credits',
         createdAt: day('2026-12-03', '14:30'),
         updatedAt: day('2026-12-03', '15:20'),
         prompt: 'Ghys 猜想现在有哪些可验证的特殊情形？想把结论整理成一条清晰的推理链。',
@@ -1033,7 +1083,7 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         id: 'c9',
         title: 'Ramsey 数 R(3,9) 的下界改进',
         agentId: 'co-forest',
-        modelId: 'qwen-plus',
+        modelId: 's2',
         status: 'done',
         createdAt: day('2026-12-02', '09:10'),
         updatedAt: day('2026-12-02', '09:48'),
@@ -1046,7 +1096,7 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         title: 'Finset 上的双计数恒等式形式化',
         agentId: 'sage-turing',
         modelId: 'deepseek-v4',
-        status: 'done',
+        status: 'insufficient_credits',
         createdAt: day('2026-11-28', '19:20'),
         updatedAt: day('2026-11-28', '20:06'),
         prompt: '把双计数恒等式形式化：先对 x 计数再对 y 计数，两种求和顺序结果相同。',
@@ -1114,8 +1164,278 @@ const archivedConversations: readonly Conversation[] = ARCHIVE_SEEDS.map(item =>
     progress: item.status === 'done' ? 100 : undefined,
 }));
 
+/* ------------------------------------------------------------------ */
+/* 并行多智能体回放样本：双曲空间极小子流形的 Ricci 曲率（GLM-5.3）      */
+/* ------------------------------------------------------------------ */
+
+const conversationRicciParallel: Conversation = {
+    id: 'c-ricci-parallel',
+    title: '双曲空间极小子流形的 Ricci 曲率',
+    agentId: 'sage-turing',
+    modelId: 'glm-5.3',
+    mode: 'deep',
+    status: 'done',
+    createdAt: day('2026-12-05', '15:40'),
+    updatedAt: day('2026-12-05', '15:54'),
+    finishedAt: day('2026-12-05', '15:54'),
+    progress: 100,
+    messages: [
+        {
+            id: 'rc-m-1',
+            role: 'user',
+            type: 'text',
+            status: 'done',
+            createdAt: day('2026-12-05', '15:40'),
+            attachments: [
+                {
+                    id: 'rc-up-1',
+                    category: 'upload',
+                    name: 'problem.md',
+                    format: 'Markdown',
+                    size: 1840,
+                    source: 'user',
+                    createdAt: day('2026-12-05', '15:40'),
+                    previewKind: 'markdown',
+                    excerpt: `# AdvancedMathBench · amb-p-cfcbd8150f5db7da
+
+Let $M^n \\hookrightarrow \\mathbb{H}^{n+p}$ be an $n$-dimensional minimal submanifold immersed in the $(n+p)$-dimensional hyperbolic space of constant sectional curvature $-1$.
+Prove that for every unit tangent vector $X \\in T_x M$, the Ricci curvature satisfies
+$$\\operatorname{Ric}_M(X, X) \\le -(n - 1),$$
+with equality at $x$ for all unit $X$ if and only if $M$ is totally geodesic at $x$.`,
+                },
+            ],
+            content:
+                '设 $M^n \\hookrightarrow \\mathbb{H}^{n+p}$ 为常截面曲率 $-1$ 的双曲空间中的 $n$ 维极小子流形。请全自动证明：对任意单位切向量 $X \\in T_x M$，其 Ricci 曲率满足 $\\operatorname{Ric}_M(X, X) \\le -(n-1)$，并给出等号成立的充要条件。',
+        },
+        {
+            id: 'rc-m-2',
+            role: 'agent',
+            type: 'reasoning',
+            status: 'done',
+            agentId: 'sage-turing',
+            modelId: 'glm-5.3',
+            createdAt: day('2026-12-05', '15:41'),
+            graphNodeIds: ['rc1', 'rc2', 'rc3', 'rc4'],
+            content: '',
+            activities: [
+                {
+                    id: 'rc-a-1',
+                    kind: 'thinking',
+                    title: '拆解 Gauss 方程与极小性条件',
+                    status: 'done',
+                    durationSeconds: 14,
+                    attemptId: 'attempt-01-main',
+                    actorRole: 'main',
+                    attemptLabel: '主控调度 · 证明蓝图拆解',
+                    parallelNote: '与 Explorer 并行 131.2s',
+                    detail: '将目标分解为两条可并行攻关的子链：(1) 由 Gauss 方程推导双曲空间中子流形的 Ricci 曲率恒等式；(2) 利用极小性 $H = \\operatorname{tr} B = 0$ 消去平均曲率项并验证等号刚性。',
+                },
+                {
+                    id: 'rc-a-2',
+                    kind: 'tool',
+                    title: '派发并行探索任务',
+                    status: 'done',
+                    attemptId: 'attempt-01-main',
+                    actorRole: 'main',
+                    attemptLabel: '主控调度 · 证明蓝图拆解',
+                    detail: 'spawn_attempt(explorer) · 并行核验法丛正交标架下的二阶基本形式范数符号',
+                },
+                {
+                    id: 'rc-a-3',
+                    kind: 'thinking',
+                    title: '验证 Gauss 方程缩并项符号',
+                    status: 'done',
+                    durationSeconds: 11,
+                    attemptId: 'attempt-02-explorer',
+                    actorRole: 'explorer',
+                    attemptLabel: '探索分支 · 曲率张量缩并',
+                    parallelNote: '与 Main 并行 131.2s',
+                    detail: '在切空间标准正交基 $\\{e_1=X, e_2, \\dots, e_n\\}$ 下对 Gauss 方程关于 $i=1\\dots n$ 求和，核对常曲率 $-1$ 项给出 $-(n-1)$，并检查第二基本形式缩并项 $\\langle B(X,X), H\\rangle - \\sum_i \\|B(X,e_i)\\|^2$ 的符号约定。',
+                },
+                {
+                    id: 'rc-a-4',
+                    kind: 'tool',
+                    title: '符号探针核验',
+                    status: 'done',
+                    attemptId: 'attempt-02-explorer',
+                    actorRole: 'explorer',
+                    attemptLabel: '探索分支 · 曲率张量缩并',
+                    detail: '低维样本（n=2,3; p=1,2）张量缩并校验通过，确认负半定项无符号反转',
+                },
+                {
+                    id: 'rc-a-5',
+                    kind: 'thinking',
+                    title: '形式化全称等号刚性推演',
+                    status: 'done',
+                    durationSeconds: 9,
+                    attemptId: 'attempt-05-prover',
+                    actorRole: 'prover',
+                    attemptLabel: '证明执笔 · 刚性条件闭合',
+                    detail: '若对所有单位 $X$ 等号成立，则 $\\sum_i \\|B(X,e_i)\\|^2 = 0 \\Rightarrow B(X, Y) = 0$ 对任意切向量 $X,Y$ 成立，即 $M$ 在 $x$ 点全测地。',
+                },
+                {
+                    id: 'rc-a-6',
+                    kind: 'tool',
+                    title: '独立全文审阅（PASS）',
+                    status: 'done',
+                    attemptId: 'attempt-03-reviewer',
+                    actorRole: 'reviewer',
+                    attemptLabel: '独立审阅 · 终审校验',
+                    parallelNote: '与 Prover 接力复核',
+                    detail: 'review_verdict = PASS · 确认不依赖余维数 p=1 限制，极小性与全测地充要条件严密无缺口',
+                },
+            ],
+        },
+        {
+            id: 'rc-m-3',
+            role: 'agent',
+            type: 'text',
+            status: 'done',
+            agentId: 'sage-turing',
+            modelId: 'glm-5.3',
+            createdAt: day('2026-12-05', '15:54'),
+            graphNodeIds: ['rc4'],
+            content: `已完成 **AdvancedMathBench · amb-p-cfcbd8150f5db7da**（双曲空间极小子流形的 Ricci 曲率）的全自动证明并通过独立审阅（PASS，纯求解 13.58 分钟，含 4 个子智能体并行协作）。
+
+### 核心证明
+
+在点 $x \\in M$ 处取 $T_x M$ 的标准正交基 $\\{e_1, \\dots, e_n\\}$ 使 $e_1 = X$。由于环境空间 $\\mathbb{H}^{n+p}$ 具有常截面曲率 $-1$，由 Gauss 方程对任意 $i \\in \\{1, \\dots, n\\}$ 有
+$$
+\\langle R^M(X, e_i) e_i, X \\rangle = -\\bigl(1 - \\delta_{1i}\\bigr) + \\langle B(X, X), B(e_i, e_i) \\rangle - \\|B(X, e_i)\\|^2.
+$$
+
+1. **求迹得 Ricci 曲率**：对 $i = 1, \\dots, n$ 求和，记平均曲率向量 $H = \\sum_{i=1}^n B(e_i, e_i)$，得到
+$$
+\\operatorname{Ric}_M(X, X) = -(n - 1) + \\langle B(X, X), H \\rangle - \\sum_{i=1}^n \\|B(X, e_i)\\|^2.
+$$
+2. **代入极小性条件**：因 $M$ 为极小子流形，故 $H = 0$，从而
+$$
+\\operatorname{Ric}_M(X, X) = -(n - 1) - \\sum_{i=1}^n \\|B(X, e_i)\\|^2 \\le -(n - 1).
+$$
+3. **等号成立充要条件**：对一切单位切向量 $X \\in T_x M$ 取等，当且仅当 $\\sum_{i=1}^n \\|B(X, e_i)\\|^2 = 0$，即对所有 $X, Y \\in T_x M$ 恒有 $B(X, Y) = 0$，等价于 $M$ 在点 $x$ 处全测地。
+
+完整证明稿与并行执行日志已归档至右侧工作空间。`,
+        },
+    ],
+    files: [
+        {
+            id: 'rc-up-1',
+            category: 'upload',
+            name: 'problem.md',
+            format: 'Markdown',
+            size: 1840,
+            source: 'user',
+            createdAt: day('2026-12-05', '15:40'),
+            previewKind: 'markdown',
+            excerpt: `# AdvancedMathBench · amb-p-cfcbd8150f5db7da
+
+Let $M^n \\hookrightarrow \\mathbb{H}^{n+p}$ be an $n$-dimensional minimal submanifold in $\\mathbb{H}^{n+p}(-1)$.
+Prove $\\operatorname{Ric}_M(X, X) \\le -(n-1)$ for every unit $X \\in T_x M$, and characterize equality.`,
+        },
+        {
+            id: 'rc-f-1',
+            category: 'output',
+            name: 'proof/proof.md',
+            format: 'Markdown',
+            size: 5120,
+            source: 'agent',
+            agentId: 'sage-turing',
+            nodeId: 'rc4',
+            taskId: 'task-ricci-parallel',
+            artifactId: 'art-ricci-proof',
+            mediaType: 'text/markdown',
+            createdAt: day('2026-12-05', '15:54'),
+            previewKind: 'markdown',
+            excerpt: `# 双曲空间极小子流形的 Ricci 曲率上界与刚性证明
+
+- **基准**：AdvancedMathBench · \`amb-p-cfcbd8150f5db7da\`
+- **模型**：GLM-5.3（6 次执行，80 个上游请求，Main × Explorer 最长并行重叠 131.24 秒）
+- **终审结论**：\`PASS\`
+
+## 证明摘要
+在标准正交标架下缩并 Gauss 方程并代入极小性 $H=0$，即得
+$$\\operatorname{Ric}_M(X, X) = -(n-1) - \\sum_{i=1}^n \\|B(X, e_i)\\|^2 \\le -(n-1).$$
+全称取等当且仅当第二基本形式 $B \\equiv 0$（点 $x$ 处全测地）。`,
+        },
+        {
+            id: 'rc-f-2',
+            category: 'output',
+            name: 'logs/parallel-summary.json',
+            format: 'JSON',
+            size: 1460,
+            source: 'agent',
+            agentId: 'sage-turing',
+            taskId: 'task-ricci-parallel',
+            artifactId: 'art-ricci-logs',
+            mediaType: 'application/json',
+            createdAt: day('2026-12-05', '15:54'),
+            previewKind: 'json',
+            excerpt: `{
+  "case": "01_ricci",
+  "model": "glm-5.3",
+  "solve_seconds": 814.62,
+  "attempt_count": 6,
+  "completed_requests": 80,
+  "overlapping_request_pairs": 66,
+  "max_overlap": { "roles": ["main", "explorer"], "seconds": 131.24 },
+  "review_verdict": "PASS"
+}`,
+        },
+    ],
+    graph: [
+        {
+            id: 'rc4',
+            parentId: null,
+            type: 'main_theorem',
+            summary: 'N4 · 双曲空间极小子流形 Ricci 曲率上界与全测地刚性闭合',
+            status: 'verified',
+            deps: ['rc2', 'rc3'],
+            messageId: 'rc-m-3',
+            body: '结合极小性消去平均曲率项与负半定项分析，完成 Ricci 曲率上界 -(n-1) 及全测地充要条件证明。',
+            formula: '\\operatorname{Ric}_M(X, X) = -(n-1) - \\sum_{i=1}^n \\|B(X, e_i)\\|^2 \\le -(n-1)',
+            why: '独立审阅 PASS，适用任意余维数 p ≥ 1。',
+        },
+        {
+            id: 'rc2',
+            parentId: 'rc4',
+            type: 'lemma',
+            summary: 'N2 · 常量曲率 −1 下 Gauss 方程求迹恒等式',
+            status: 'verified',
+            deps: ['rc1'],
+            messageId: 'rc-m-3',
+            body: '在正交切标架下对 Gauss 方程缩并，分离常曲率贡献 -(n-1) 与第二基本形式二次项。',
+            formula: '\\operatorname{Ric}_M(X, X) = -(n-1) + \\langle B(X,X), H\\rangle - \\sum_i \\|B(X,e_i)\\|^2',
+            why: '由 Explorer 子智能体与 Main 并行核验符号约定。',
+        },
+        {
+            id: 'rc3',
+            parentId: 'rc4',
+            type: 'lemma',
+            summary: 'N3 · 极小性 H=0 代入与全测地刚性刻画',
+            status: 'verified',
+            deps: [],
+            messageId: 'rc-m-3',
+            body: '由 H=0 推出上界，并证明对所有单位 X 取等等价于 B ≡ 0。',
+            formula: '\\forall X,\\; \\sum_i \\|B(X,e_i)\\|^2 = 0 \\iff B_x \\equiv 0',
+            why: 'Prover 完成等号充要推导，Reviewer 终审通过。',
+        },
+        {
+            id: 'rc1',
+            parentId: 'rc2',
+            type: 'lemma',
+            summary: 'N1 · 正交标架选取与第二基本形式低维符号探针',
+            status: 'verified',
+            deps: [],
+            messageId: 'rc-m-2',
+            body: '选取含 e₁=X 的局部标准正交基，在低维样本（n=2,3; p=1,2）上交叉验证张量缩并符号。',
+            why: 'Explorer 并行探针核验无误。',
+        },
+    ],
+};
+
 export const SEED_CONVERSATIONS: readonly Conversation[] = [
-    /* 状态样本排在前面：最近对话首屏就能看到排队 / 运行 / 完成 / 部分完成 / 失败。 */
+    /* 状态样本排在前面：最近对话首屏就能看到并行多智能体 / 资源繁忙 / 完成 / 部分完成 / 失败。 */
+    conversationRicciParallel,
     conversationQueued,
     conversationDone,
     conversationPartial,

@@ -175,6 +175,7 @@ export function ModelPicker({
             disabled={disabled}
             variant="borderless"
             size="small"
+            placement="bottomRight"
             popupMatchSelectWidth={false}
             listHeight={240}
             aria-label="选择底座模型"

@@ -28,6 +28,60 @@
     gap: var(--spacing-8);
 }
 
+.toolbarMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-width: 0;
+}
+
+.statusCounts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.statusChip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+}
+
+.statusDot {
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--muted-foreground);
+}
+
+.statusDot[data-tone='verified'] {
+    background: var(--status-success-foreground);
+}
+
+.statusDot[data-tone='waiting_confirm'] {
+    background: var(--status-warning-foreground);
+}
+
+.statusDot[data-tone='pending'] {
+    background: var(--muted-foreground);
+}
+
+.statusDot[data-tone='failed'] {
+    background: var(--error);
+}
+
+.forestNote {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    color: var(--muted-foreground);
+}
+
 .toolbarRight {
     display: flex;
     align-items: center;
@@ -300,6 +354,26 @@
     gap: var(--spacing-6);
 }
 
+.nodeRole {
+    padding: 0 var(--spacing-6);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    color: var(--muted-foreground);
+}
+
+.inheritedBadge {
+    padding: 0 var(--spacing-6);
+    border: var(--dimension-border-width) solid var(--status-info-border);
+    border-radius: var(--radius-sm);
+    background: var(--status-info-surface);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    color: var(--status-info-foreground);
+}
+
 /* 卡片内的行内操作左对齐，不跟按钮默认的居中排布。 */
 .metaLink {
     padding-inline: 0;
@@ -318,6 +392,19 @@
     font-size: var(--font-size-sm);
     line-height: var(--line-height-reading);
     color: var(--foreground);
+}
+
+.detailBody :global(p:first-child) {
+    margin-top: 0;
+}
+
+.detailBody :global(p:last-child) {
+    margin-bottom: 0;
+}
+
+.expandToggle {
+    align-self: flex-start;
+    padding-inline: 0;
 }
 
 /* 用户续推的节点：把「问了什么 / 补了什么」与回答分开排，读起来才有因果。 */

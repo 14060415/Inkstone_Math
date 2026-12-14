@@ -2665,6 +2665,833 @@ const caseGaloisLattice: Conversation = {
     progress: 100,
 };
 
+/* ------------------------------------------------------------------ */
+/* 16 · 临时流式预览：双曲空间极小子流形的 Ricci 曲率（并行子智能体）    */
+/* ------------------------------------------------------------------ */
+
+const ricciUploads: WorkspaceFile[] = [
+    up('rc-case-up-1', 'problem.md', 'Markdown', 1840, T('16:30'), {
+        previewKind: 'markdown',
+        excerpt: `# AdvancedMathBench · amb-p-cfcbd8150f5db7da
+
+Let $M^n \\hookrightarrow \\mathbb{H}^{n+p}$ be an $n$-dimensional minimal submanifold immersed in the $(n+p)$-dimensional hyperbolic space of constant sectional curvature $-1$.
+Prove that for every unit tangent vector $X \\in T_x M$, the Ricci curvature satisfies
+$$\\operatorname{Ric}_M(X, X) \\le -(n - 1),$$
+with equality at $x$ for all unit $X$ if and only if $M$ is totally geodesic at $x$.`,
+    }),
+];
+
+const caseRicciParallel: Conversation = {
+    id: 'case-ricci-parallel',
+    title: '双曲空间极小子流形的 Ricci 曲率（并行演示）',
+    agentId: 'sage-turing',
+    modelId: 'glm-5.3',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('16:30'),
+    updatedAt: T('16:44'),
+    finishedAt: T('16:44'),
+    progress: 100,
+    messages: [
+        {
+            id: 'rc-case-m-1',
+            role: 'user',
+            type: 'text',
+            status: 'done',
+            createdAt: T('16:30'),
+            attachments: ricciUploads,
+            content:
+                '设 $M^n \\hookrightarrow \\mathbb{H}^{n+p}$ 为常截面曲率 $-1$ 的双曲空间中的 $n$ 维极小子流形。请全自动证明：对任意单位切向量 $X \\in T_x M$，其 Ricci 曲率满足 $\\operatorname{Ric}_M(X, X) \\le -(n-1)$，并给出等号成立的充要条件。',
+        },
+        {
+            id: 'rc-case-m-2',
+            role: 'agent',
+            type: 'reasoning',
+            status: 'done',
+            agentId: 'sage-turing',
+            modelId: 'glm-5.3',
+            createdAt: T('16:31'),
+            graphNodeIds: ['rc1', 'rc2', 'rc3', 'rc4'],
+            content: '',
+            activities: [
+                {
+                    id: 'rc-case-a-1',
+                    kind: 'thinking',
+                    title: '拆解 Gauss 方程与极小性条件',
+                    status: 'done',
+                    durationSeconds: 14,
+                    attemptId: 'attempt-01-main',
+                    actorRole: 'main',
+                    attemptLabel: '主控调度 · 证明蓝图拆解',
+                    parallelNote: '与 Explorer 并行 131.2s',
+                    detail: '将目标分解为两条可并行攻关的子链：(1) 由 Gauss 方程推导双曲空间中子流形的 Ricci 曲率恒等式；(2) 利用极小性 $H = \\operatorname{tr} B = 0$ 消去平均曲率项并验证等号刚性。',
+                },
+                {
+                    id: 'rc-case-a-2',
+                    kind: 'tool',
+                    title: '派发并行探索任务',
+                    status: 'done',
+                    attemptId: 'attempt-01-main',
+                    actorRole: 'main',
+                    attemptLabel: '主控调度 · 证明蓝图拆解',
+                    detail: 'spawn_attempt(explorer) · 并行核验法丛正交标架下的二阶基本形式范数符号',
+                },
+                {
+                    id: 'rc-case-a-3',
+                    kind: 'thinking',
+                    title: '验证 Gauss 方程缩并项符号',
+                    status: 'done',
+                    durationSeconds: 11,
+                    attemptId: 'attempt-02-explorer',
+                    actorRole: 'explorer',
+                    attemptLabel: '探索分支 · 曲率张量缩并',
+                    parallelNote: '与 Main 并行 131.2s',
+                    detail: '在切空间标准正交基 $\\{e_1=X, e_2, \\dots, e_n\\}$ 下对 Gauss 方程关于 $i=1\\dots n$ 求和，核对常曲率 $-1$ 项给出 $-(n-1)$。',
+                },
+                {
+                    id: 'rc-case-a-4',
+                    kind: 'tool',
+                    title: '符号探针核验',
+                    status: 'done',
+                    attemptId: 'attempt-02-explorer',
+                    actorRole: 'explorer',
+                    attemptLabel: '探索分支 · 曲率张量缩并',
+                    detail: '低维样本（n=2,3; p=1,2）张量缩并校验通过，确认负半定项无符号反转',
+                },
+                {
+                    id: 'rc-case-a-5',
+                    kind: 'thinking',
+                    title: '形式化全称等号刚性推演',
+                    status: 'done',
+                    durationSeconds: 9,
+                    attemptId: 'attempt-05-prover',
+                    actorRole: 'prover',
+                    attemptLabel: '证明执笔 · 刚性条件闭合',
+                    detail: '若对所有单位 $X$ 等号成立，则 $\\sum_i \\|B(X,e_i)\\|^2 = 0 \\Rightarrow B(X, Y) = 0$，即 $M$ 在 $x$ 点全测地。',
+                },
+                {
+                    id: 'rc-case-a-6',
+                    kind: 'tool',
+                    title: '独立全文审阅（PASS）',
+                    status: 'done',
+                    attemptId: 'attempt-03-reviewer',
+                    actorRole: 'reviewer',
+                    attemptLabel: '独立审阅 · 终审校验',
+                    parallelNote: '与 Prover 接力复核',
+                    detail: 'review_verdict = PASS · 确认不依赖余维数 p=1 限制，极小性与全测地充要条件严密无缺口',
+                },
+            ],
+        },
+        {
+            id: 'rc-case-m-3',
+            role: 'agent',
+            type: 'text',
+            status: 'done',
+            agentId: 'sage-turing',
+            modelId: 'glm-5.3',
+            createdAt: T('16:44'),
+            graphNodeIds: ['rc4'],
+            content:
+                `已完成 **AdvancedMathBench · amb-p-cfcbd8150f5db7da**（双曲空间极小子流形的 Ricci 曲率）的全自动证明并通过独立审阅（PASS，4 个子智能体并行协作）。
+
+### 核心证明
+
+在点 $x \\in M$ 处取 $T_x M$ 的标准正交基 $\\{e_1, \\dots, e_n\\}$ 使 $e_1 = X$。由常截面曲率 $-1$ 环境空间中的 Gauss 方程并对 $i = 1, \\dots, n$ 求和，记平均曲率向量 $H = \\sum_{i=1}^n B(e_i, e_i)$：
+$$
+\\operatorname{Ric}_M(X, X) = -(n - 1) + \\langle B(X, X), H \\rangle - \\sum_{i=1}^n \\|B(X, e_i)\\|^2.
+$$
+
+由极小性 $H = 0$，直接得
+$$
+\\operatorname{Ric}_M(X, X) = -(n - 1) - \\sum_{i=1}^n \\|B(X, e_i)\\|^2 \\le -(n - 1).
+$$
+
+对所有单位切向量 $X$ 取等，当且仅当 $\\sum_{i=1}^n \\|B(X, e_i)\\|^2 = 0$，即第二基本形式 $B_x \\equiv 0$（$M$ 在 $x$ 处全测地）。` +
+                assess('已验证（PASS）', '4 个并行子智能体协作闭合，独立审阅通过', [
+                    ['成立', '适用于任意维度 $n$ 与任意余维数 $p \\ge 1$，无额外假设。'],
+                    ['并行', 'Main 与 Explorer 最长并行重叠 131.24 秒，独立完成蓝图拆解与符号校验。'],
+                ]),
+        },
+    ],
+    files: [
+        ...ricciUploads,
+        out('rc-case-f-1', 'proof/proof.md', 'Markdown', 5120, T('16:44'), {
+            agentId: 'sage-turing',
+            nodeId: 'rc4',
+            taskId: 'task-ricci-parallel',
+            artifactId: 'art-ricci-proof',
+            mediaType: 'text/markdown',
+            previewKind: 'markdown',
+            excerpt: `# 双曲空间极小子流形的 Ricci 曲率上界与刚性证明\n\n在标准正交标架下缩并 Gauss 方程并代入极小性 $H=0$，即得 $\\operatorname{Ric}_M(X, X) \\le -(n-1)$，全称取等当且仅当点 $x$ 处全测地。`,
+        }),
+        out('rc-case-f-2', 'logs/parallel-summary.json', 'JSON', 1460, T('16:44'), {
+            agentId: 'sage-turing',
+            taskId: 'task-ricci-parallel',
+            artifactId: 'art-ricci-logs',
+            mediaType: 'application/json',
+            previewKind: 'json',
+            excerpt: `{\n  "case": "01_ricci",\n  "model": "glm-5.3",\n  "attempt_count": 6,\n  "max_overlap": { "roles": ["main", "explorer"], "seconds": 131.24 },\n  "review_verdict": "PASS"\n}`,
+        }),
+    ],
+    graph: [
+        node('rc4', null, 'main_theorem', 'N4 · 双曲空间极小子流形 Ricci 曲率上界与全测地刚性闭合', 'verified', ['rc2', 'rc3'], {
+            messageId: 'rc-case-m-3',
+            body: '结合极小性消去平均曲率项与负半定项分析，完成 Ricci 曲率上界 -(n-1) 及全测地充要条件证明。',
+            formula: '\\operatorname{Ric}_M(X, X) = -(n-1) - \\sum_{i=1}^n \\|B(X, e_i)\\|^2 \\le -(n-1)',
+            why: '独立审阅 PASS，适用任意余维数 p ≥ 1。',
+        }),
+        node('rc2', 'rc4', 'lemma', 'N2 · 常量曲率 −1 下 Gauss 方程求迹恒等式', 'verified', ['rc1'], {
+            messageId: 'rc-case-m-3',
+            body: '在正交切标架下对 Gauss 方程缩并，分离常曲率贡献 -(n-1) 与第二基本形式二次项。',
+            why: '由 Explorer 子智能体与 Main 并行核验符号约定。',
+        }),
+        node('rc3', 'rc4', 'lemma', 'N3 · 极小性 H=0 代入与全测地刚性刻画', 'verified', [], {
+            messageId: 'rc-case-m-3',
+            body: '由 H=0 推出上界，并证明对所有单位 X 取等等价于 B ≡ 0。',
+            why: 'Prover 完成等号充要推导，Reviewer 终审通过。',
+        }),
+        node('rc1', 'rc2', 'lemma', 'N1 · 正交标架选取与第二基本形式低维符号探针', 'verified', [], {
+            messageId: 'rc-case-m-2',
+            body: '选取含 e₁=X 的局部标准正交基，在低维样本上交叉验证张量缩并符号。',
+            why: 'Explorer 并行探针核验无误。',
+        }),
+    ],
+};
+
+export const caseRicciParallelSplit: Conversation = {
+    ...caseRicciParallel,
+    id: 'case-ricci-parallel-split',
+    title: '双曲空间极小子流形的 Ricci 曲率（并行方案二）',
+    messages: caseRicciParallel.messages.map(message =>
+        message.type === 'reasoning' ? { ...message, parallelLayout: 'split' as const } : message
+    ),
+};
+
+/* ------------------------------------------------------------------ */
+/* 17 · CoForest 案例 1：离散投影集合的不可实现性                      */
+/* ------------------------------------------------------------------ */
+
+const psUploads: WorkspaceFile[] = [
+    up('ps-up-1', 'projection-set-problem.md', 'Markdown', 1240, T('09:30'), {
+        previewKind: 'markdown',
+        excerpt: `# 离散投影集合的不可实现性（zxt-20260605-p00-s01）
+
+设 $d \\ge 3$ 且 $a_1, \\ldots, a_d \\ge 2$ 为整数，记 $[d] = \\{1, \\ldots, d\\}$。对有限集 $F \\subseteq \\mathbb{N}^d$ 与非空子集 $I \\subseteq [d]$，定义坐标投影：
+
+$$F_I = \\{(x_i)_{i \\in I} : (x_1, \\ldots, x_d) \\in F\\} \\subseteq \\mathbb{N}^I.$$
+
+证明不存在有限集 $F \\subseteq \\mathbb{N}^d$ 同时满足：
+1. $|F| = \\prod_{i=1}^d a_i$；
+2. $|F_{[d] \\setminus \\{j\\}}| = \\prod_{i \\in [d], i \\ne j} a_i$（$j = 1, \\ldots, d-1$）；
+3. $|F_{[d-1]}| = 1 + \\prod_{i=1}^{d-1} a_i$。`,
+    }),
+];
+
+const psFiles: WorkspaceFile[] = [
+    ...psUploads,
+    out('ps-f-1', 'proof/projection-set-proof.md', 'Markdown', 10322, T('09:38'), {
+        agentId: 'co-forest',
+        nodeId: 'ps1',
+        previewKind: 'markdown',
+        excerpt: `# 离散投影集合的不可实现性 · 完整证明
+
+## 结论
+对任意 $d \\ge 3$ 与整数 $a_1, \\ldots, a_d \\ge 2$，满足三组投影等式的有限集 $F \\subseteq \\mathbb{N}^d$ 不存在。
+
+## 核心步骤
+1. **有限 Loomis–Whitney 不等式**：由香农熵链式法则与条件互信息非负性，对 $C \\subseteq \\mathbb{N}^n$ 有 $m^{n-1} \\le \\prod_{j=1}^n p_j$，取等当且仅当 $C$ 为笛卡尔盒。
+2. **加权投影不等式**：记 $n=d-1$、$B = \\prod_{i=1}^n a_i$、$q = a_d$。对 $|C| \\le B+1$ 恒有 $\\sum_{j=1}^n a_j |C_{[n]\\setminus\\{j\\}}| \\ge n|C|$；当 $|C|\\le B$ 取等时，$|C|=B$ 且 $C$ 必为边长 $a_1,\\ldots,a_n$ 的笛卡尔盒。
+3. **末坐标分层归约**：记第 $t$ 层 $C_t = \\{x \\in \\mathbb{N}^n : (x,t) \\in F\\}$，定义非负盈余 $\\Delta(C_t) = \\sum_{j=1}^n a_j |(C_t)_{[n]\\setminus\\{j\\}}| - n|C_t| \\ge 0$。全局投影等式迫使 $\\sum_t \\Delta(C_t) = 0$，故每层 $\\Delta(C_t)=0$，只能有 $|C_t| \\in \\{B, B+1\\}$。
+4. **矛盾收口**：若某层 $|C_t|=B+1$，各层大小之和 $qB$ 与 $E = F_{[n]}$ 大小 $B+1$ 导致整除或真包含矛盾；若所有非空层 $|C_t|=B$，则 $E$ 为若干边长 $(a_1,\\ldots,a_n)$ 的盒子之并，其基数不可能恰好等于 $B+1$。`,
+    }),
+    out('ps-f-2', 'forest/projection-set-forest.json', 'JSON', 2680, T('09:38'), {
+        agentId: 'co-forest',
+        nodeId: 'ps1',
+        previewKind: 'json',
+        excerpt: `{
+  "sampleId": "zxt-20260605-p00-s01",
+  "domain": "极值组合 · 投影不等式",
+  "reviewRounds": 1,
+  "terminalVerdict": "correct",
+  "nodes": [
+    { "id": "ps1", "type": "main_theorem", "status": "verified" },
+    { "id": "ps2", "type": "lemma", "status": "verified" },
+    { "id": "ps3", "type": "lemma", "status": "verified" },
+    { "id": "ps4", "type": "lemma", "status": "verified" },
+    { "id": "ps5", "type": "failed_attempt", "status": "failed" },
+    { "id": "ps6", "type": "sub_problem", "status": "verified" },
+    { "id": "ps7", "type": "sub_problem", "status": "verified" }
+  ]
+}`,
+    }),
+];
+
+const psGraph: GraphNode[] = [
+    node('ps1', null, 'main_theorem', '主命题：不存在满足三组坐标投影条件的有限集 F ⊆ ℕ^d', 'resolved', ['ps3', 'ps4', 'ps6'], {
+        messageId: 'ps-m-3',
+        body: '按末坐标对 F 分层，结合加权投影不等式与盈余恒零条件，将所有可能层大小逼入 {B, B+1} 并逐一导出矛盾。',
+        formula: '|F|=qB,\\quad |F_{[d]\\setminus\\{j\\}}|=\\frac{qB}{a_j},\\quad |F_{[n]}|=B+1 \\implies \\text{矛盾}',
+        why: '第 1 轮终端审阅即判为 correct，专家张笑天确认证明完全正确。',
+    }),
+    node('ps2', 'ps1', 'lemma', '引理 L1：有限 Loomis–Whitney 熵不等式与笛卡尔盒等号刻画', 'resolved', [], {
+        messageId: 'ps-m-2',
+        body: '对均匀分布随机向量 X=(X₁,…,Xₙ) 沿任意排列应用熵链式法则与条件互信息非负性，证得 m^(n-1) ≤ ∏ pⱼ；等号成立时各坐标互信息全零，故 C 必为笛卡尔盒。',
+        formula: 'm^{n-1} \\le \\prod_{j=1}^n p_j',
+        why: '自包含熵证法，无需引入连续测度版本。',
+    }),
+    node('ps3', 'ps1', 'lemma', '引理 L2：m ≤ B 时的加权投影不等式与边长 aᵢ 刚性', 'resolved', ['ps2'], {
+        messageId: 'ps2-check',
+        body: '联立 AM–GM 与 Loomis–Whitney：当 m ≤ B 时 ∑ aⱼ pⱼ ≥ n (B ∏ pⱼ)^(1/n) ≥ n (B m^(n-1))^(1/n) ≥ nm；取等时必有 m=B 且各边长 bⱼ = aⱼ。',
+        formula: '\\sum_{j=1}^n a_j |C_{[n]\\setminus\\{j\\}}| \\ge n|C|',
+        why: '等号链在 AM–GM 与 Loomis–Whitney 两处同时锁死盒结构。',
+    }),
+    node('ps4', 'ps1', 'lemma', '引理 L3：m = B+1 时的整除性排除与对调增积界', 'resolved', ['ps2'], {
+        messageId: 'ps-m-3',
+        body: '令 uⱼ = aⱼ pⱼ 且 tⱼ = uⱼ - B。因 aⱼ ≥ 2 且 aⱼ ∣ tⱼ，故 tⱼ ≠ 1。若 ∑ uⱼ ≤ n(B+1)-1，通过正负配对替换 (tᵣ, tₛ) ↦ (tᵣ+tₛ, 0) 严格增大乘积，导出 ∏(B+tⱼ) < B(B+1)^(n-1)，与 Loomis–Whitney 矛盾。',
+        formula: '\\prod_{j=1}^n (B+t_j) < B(B+1)^{n-1}',
+        why: '关键整数刚性（tⱼ ≠ 1）弥补了直接放缩的间隙。',
+    }),
+    node('ps5', 'ps4', 'failed_attempt', '否决路线：在 m = B+1 直接套 AM–GM（界过松）', 'abandoned', [], {
+        messageId: 'ps-m-2',
+        feedback: '直接 AM–GM 仅得 ∑ uⱼ ≥ n(B(B+1)^(n-1))^(1/n) < n(B+1)，不足以闭合整数下界',
+        body: '尝试与 m ≤ B 完全对称地对 m = B+1 套用 AM–GM，但几何平均比 B+1 严格偏小，无法直接得到整数和至少为 n(B+1)。路线保留为失败记录，转由 tⱼ ≠ 1 整除性接力。',
+        why: '保留该否决分支以提示 m=B+1 不可绕过整数整除约束。',
+    }),
+    node('ps6', 'ps1', 'sub_problem', '末坐标分层归约：盈余 Δ(Cₜ)=0 迫使每层大小为 B 或 B+1', 'resolved', ['ps3', 'ps4'], {
+        messageId: 'ps-m-3',
+        body: '将前 n 个坐标投影按末坐标值 t 分解为水平切片 Cₜ ⊆ E := F_{[n]}。由已知投影规模求和得 ∑ₜ Δ(Cₜ) = nqB - nqB = 0，而每层 Δ(Cₜ) ≥ 0，故所有非空层均满足 Δ(Cₜ) = 0 且 |Cₜ| ∈ {B, B+1}。',
+        formula: '\\Delta(C_t) = \\sum_{j=1}^n a_j |(C_t)_{[n]\\setminus\\{j\\}}| - n|C_t| = 0',
+        why: '非负盈余求和为零，实现局部到全局的精确锁定。',
+    }),
+    node('ps7', 'ps6', 'sub_problem', '双情形收口：全 B+1 致整除矛盾，全 B 盒子并集不为 B+1', 'resolved', [], {
+        messageId: 'ps-m-3',
+        body: '若所有层大小为 B+1，则 (B+1) ∣ qB 矛盾；若存在大小 B 的层且由盒子组成，记 k 个盒子交叠或并入尺寸 B+1 的集合 E，两类盒的并集或与 (B+1) 层共存均在基数 |E|=B+1 与总体积 qB 上导出矛盾。',
+        why: '覆盖全部层大小组合，无遗漏情形。',
+    }),
+];
+
+const psMessages: Message[] = [
+    {
+        id: 'ps-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('09:30'),
+        attachments: psUploads,
+        content:
+            '用 CoForest 协同证明「离散投影集合的不可实现性」：设 $d \\ge 3$ 且 $a_1, \\ldots, a_d \\ge 2$，证明不存在有限集 $F \\subseteq \\mathbb{N}^d$ 同时满足 $|F| = \\prod_{i=1}^d a_i$、$|F_{[d]\\setminus\\{j\\}}| = \\prod_{i\\ne j} a_i$（$1 \\le j \\le d-1$）以及 $|F_{[d-1]}| = 1 + \\prod_{i=1}^{d-1} a_i$。',
+    },
+    {
+        id: 'ps-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('09:31'),
+        activities: [
+            think(
+                'ps-a-1',
+                4.6,
+                '记 $n=d-1$、$B=\\prod_{i=1}^n a_i$、$q=a_d$。把 $F$ 按第 $d$ 坐标切片成水平层 $C_t \\subseteq E = F_{[n]}$（$|E|=B+1$），问题森林可拆为：Loomis–Whitney 熵刻画、$m\\le B$ 与 $m=B+1$ 两档加权投影不等式、以及分层盈余归约。'
+            ),
+            tool(
+                'ps-a-2',
+                '组织研究方向',
+                '按末坐标切片 Cₜ ⊆ F_{[n]}，建立非负盈余 Δ(Cₜ) 与全局和为零的分解路径'
+            ),
+            tool(
+                'ps-a-3',
+                '分解待解决问题',
+                '拆出节点 ps2（Loomis–Whitney 等号条件）、ps3（m≤B）、ps4（m=B+1）与 ps6（分层收口）'
+            ),
+            tool(
+                'ps-a-4',
+                '整理中间结论',
+                '否决 ps5（m=B+1 直接 AM–GM 过松）；改用 aⱼ ∣ tⱼ ⇒ tⱼ ≠ 1 与正负对调增积界闭合 ps4'
+            ),
+            tool(
+                'ps-a-5',
+                '校验中间结论',
+                '逐一核验 Δ(Cₜ)=0 迫使每层大小为 B 或 B+1，并排除盒子并集大小为 B+1 的可能'
+            ),
+            tool(
+                'ps-a-6',
+                '审阅研究结果',
+                '第 1 轮终端审阅 verdict: correct · 撰写完整中文报告与问题森林档案'
+            ),
+        ],
+        content: '6 步协同推进，1 轮审阅通过；保留 1 条被否决的直接 AM–GM 分支。',
+    },
+    {
+        id: 'ps-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('09:38'),
+        graphNodeIds: ['ps1', 'ps2', 'ps3', 'ps4', 'ps5', 'ps6', 'ps7'],
+        content:
+            `已完成「离散投影集合不可实现性」的完整证明，并在第 1 轮独立审阅中直接通过（\`correct\`）。
+
+### 结论与核心思路
+
+对任意 $d \\ge 3$ 与整数 $a_1, \\ldots, a_d \\ge 2$，**不存在**同时满足三组坐标投影条件的有限集 $F \\subseteq \\mathbb{N}^d$。记 $n = d-1$、$B = \\prod_{i=1}^n a_i$、$q = a_d$，证明沿以下主链闭合：
+
+1. **有限 Loomis–Whitney 不等式（节点 PS2）**：利用香农熵链式法则与条件互信息非负性，对任意 $C \\subseteq \\mathbb{N}^n$（$m = |C|$，$p_j = |C_{[n]\\setminus\\{j\\}}|$）有
+$$m^{n-1} \\le \\prod_{j=1}^n p_j,$$
+且取等当且仅当 $C$ 是其一维坐标投影的笛卡尔积（盒子）。
+2. **加权投影不等式（节点 PS3 / PS4）**：对 $|C| \\le B+1$ 成立
+$$\\sum_{j=1}^n a_j |C_{[n]\\setminus\\{j\\}}| \\ge n|C|.$$
+当 $|C| \\le B$ 且取等时必有 $|C| = B$ 且 $C$ 为边长 $a_1,\\ldots,a_n$ 的盒子；对 $m = B+1$，否决了直接 AM–GM 路线（PS5），改用 $u_j = a_j p_j$、$t_j = u_j - B$ 满足 $a_j \\mid t_j \\implies t_j \\ne 1$，通过正负配对替换 $(t_r, t_s) \\mapsto (t_r + t_s, 0)$ 严格增大乘积，证得假设 $\\sum u_j < n(B+1)$ 会导出 $\\prod (B+t_j) < B(B+1)^{n-1}$，矛盾。
+3. **末坐标分层归约（节点 PS6 / PS7）**：定义第 $t$ 层切片 $C_t = \\{x \\in \\mathbb{N}^n : (x,t) \\in F\\} \\subseteq E := F_{[n]}$ 与非负盈余 $\\Delta(C_t) = \\sum_{j=1}^n a_j |(C_t)_{[n]\\setminus\\{j\\}}| - n|C_t| \\ge 0$。由总投影条件算得 $\\sum_t \\Delta(C_t) = nqB - nqB = 0$，从而每层只能取 $|C_t| \\in \\{B, B+1\\}$。若全为 $B+1$ 则与 $\\sum |C_t| = qB$ 及 $|E|=B+1$ 矛盾；若存在大小为 $B$ 的盒子层，由于两个不同边长盒至少相差若干元素，盒子之并的基数也无法恰好停在 $B+1$。
+
+完整证明稿与问题森林快照已归档至右侧工作空间。` +
+            assess('专家确认正确', '样本 zxt-20260605-p00-s01 · 1 轮审阅通过', [
+                ['已验证', '熵方法 Loomis–Whitney 等号刻画、m=B+1 整除排除与水平分层盈余论证全部闭合。'],
+                ['已记录', 'm=B+1 直接套 AM–GM 的过松路线保留在节点 PS5，便于后续同类投影题避坑。'],
+                ['边界', '已完成自然语言完整证明与模型终端审阅（correct）；未另做形式化内核验证。'],
+            ]),
+    },
+];
+
+const caseProjectionSet: Conversation = {
+    id: 'case-projection-set',
+    title: '离散投影集合的不可实现性',
+    agentId: 'co-forest',
+    modelId: 's2',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('09:30'),
+    updatedAt: T('09:38'),
+    finishedAt: T('09:38'),
+    messages: psMessages,
+    files: psFiles,
+    graph: psGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 18 · CoForest 案例 2：Y 型河网的主特征函数分类                      */
+/* ------------------------------------------------------------------ */
+
+const reUploads: WorkspaceFile[] = [
+    up('re-up-1', 'river-eigenproblem.md', 'Markdown', 2119, T('10:05'), {
+        previewKind: 'markdown',
+        excerpt: `# Y 型河网的主特征函数分类（zsy-20260605-p25-s01）
+
+设 $d, q, r, L_0, L_1, L_2, A_0, A_1, A_2 > 0$，$b > 0$，且 $A_0 = A_1 + A_2$。
+上游区间 $I_i = (-L_i - L_0, -L_0)$（$i=1,2$）与下游区间 $I_0 = (-L_0, 0)$ 在交汇点 $x = -L_0$ 相接。
+主特征值 $\\lambda_1$ 与主特征函数 $\\phi > 0$ 经指数变换 $\\varphi_i(x) = e^{-qx/(2d)}\\phi_i(x)$ 后满足自伴特征值问题：
+
+$$-d\\varphi_i'' = (c - \\lambda_1)\\varphi_i,\\qquad c = r - \\frac{q^2}{4d},$$
+
+外端点满足 Robin 条件 $\\varphi_0'(0) = \\frac{(1-2b)q}{2d}\\varphi_0(0)$、$\\varphi_i'(-L_i-L_0) = \\frac{q}{2d}\\varphi_i(-L_i-L_0)$，交汇处连续并满足 Kirchhoff 通量守恒 $\\sum_{i=1}^2 A_i\\varphi_i'(-L_0) = A_0\\varphi_0'(-L_0)$。
+
+请分别对 $b \\ge 1/2$ 与 $0 < b < 1/2$，严格判定 $\\varphi$ 何时呈现三角型、仿射线性型或双曲型。`,
+    }),
+];
+
+const reFiles: WorkspaceFile[] = [
+    ...reUploads,
+    out('re-f-1', 'proof/river-eigenfunction-classification.md', 'Markdown', 11118, T('10:20'), {
+        agentId: 'co-forest',
+        nodeId: 're1',
+        previewKind: 'markdown',
+        excerpt: `# Y 型河网的主特征函数分类 · 完整证明（3 轮协同迭代）
+
+## 记号
+$$\\beta = \\frac{q}{2d},\\qquad a = (1-2b)\\beta,\\qquad c = r - \\frac{q^2}{4d},\\qquad \\rho_1 = c - \\lambda_1.$$
+
+## 分类结论
+1. **当 $b \\ge 1/2$**：有 $a \\le 0$，Rayleigh 商所有边界项均非负且 $\\varphi$ 恒正不可为常零，必得 $\\rho_1 > 0$（即 $\\lambda_1 < c$），$\\varphi$ 在每条边上为**三角型**。
+2. **当 $0 < b < 1/2$**（此时 $a > 0$）：
+   - 若 $a L_0 \\ge 1$：取上游零、下游线性函数即可使二次型取负或取零且非特征函数，故 $\\rho_1 < 0$（$\\lambda_1 > c$），$\\varphi$ 为**双曲型**；
+   - 若 $0 < a L_0 < 1$：定义交汇处 Schur 补判别量
+     $$H = \\sum_{i=1}^2 A_i \\frac{\\beta}{1+\\beta L_i} - A_0 \\frac{a}{1-aL_0},$$
+     则 $H > 0 \\Longleftrightarrow \\lambda_1 < c$（三角型），$H = 0 \\Longleftrightarrow \\lambda_1 = c$（仿射线性型），$H < 0 \\Longleftrightarrow \\lambda_1 > c$（双曲型）。`,
+    }),
+    out('re-f-2', 'forest/river-eigenfunction-forest.json', 'JSON', 2840, T('10:20'), {
+        agentId: 'co-forest',
+        nodeId: 're1',
+        previewKind: 'json',
+        excerpt: `{
+  "sampleId": "zsy-20260605-p25-s01",
+  "domain": "偏微分方程 · 谱理论",
+  "reviewRounds": 3,
+  "terminalVerdict": "correct",
+  "nodes": [
+    { "id": "re1", "type": "main_theorem", "status": "verified" },
+    { "id": "re2", "type": "lemma", "status": "verified" },
+    { "id": "re3", "type": "lemma", "status": "verified" },
+    { "id": "re4", "type": "lemma", "status": "verified" },
+    { "id": "re5", "type": "failed_attempt", "status": "failed" },
+    { "id": "re6", "type": "lemma", "status": "verified" },
+    { "id": "re7", "type": "sub_problem", "status": "waiting_confirm" }
+  ]
+}`,
+    }),
+];
+
+const reGraph: GraphNode[] = [
+    node('re1', null, 'main_theorem', '主命题：Y 型河网变换后主特征函数的三角 / 仿射线性 / 双曲完整分类', 'resolved', ['re2', 're3', 're4'], {
+        messageId: 're-m-3',
+        body: '按 b ≥ 1/2 与 0 < b < 1/2 分支，将主特征函数形式完全归结为 c - λ₁ 的符号，并给出显式几何—水动力判别量 H。',
+        formula: '\\varphi_i\\text{ 形式} \\Longleftrightarrow \\operatorname{sgn}(c - \\lambda_1)',
+        why: '历经 3 轮审阅修正后获 verdict: correct，专家赵舒雅确认计算正确。',
+    }),
+    node('re2', 're1', 'lemma', '引理 L1：指数变换与 A₀=A₁+A₂ 下的自伴 Robin–Kirchhoff 二次型', 'resolved', [], {
+        messageId: 're-m-2',
+        body: '由 φᵢ = exp(-qx/(2d))ϕᵢ 消去一阶对流项，A₀ = A₁+A₂ 恰好使交汇点通量变为纯 Kirchhoff 条件，导出 Rayleigh 商分子 Q(φ) = d(∫ Aᵢ|φᵢ\'|² + ∑ β Aᵢ|φᵢ(-Lᵢ-L₀)|² - a A₀|φ₀(0)|²)。',
+        formula: '-d\\varphi_i\'\' = (c-\\lambda_1)\\varphi_i,\\quad c = r - \\frac{q^2}{4d}',
+        why: '自伴二次型是后续边界符号分析与 DtN 比较的共同基础。',
+    }),
+    node('re3', 're1', 'lemma', '引理 L2：b ≥ 1/2 时下游边界项非负，恒有 λ₁ < c（三角型）', 'resolved', ['re2'], {
+        messageId: 're-m-3',
+        body: '当 b ≥ 1/2 时 a = (1-2b)q/(2d) ≤ 0，故 -a A₀ |φ₀(0)|² ≥ 0，Q(φ) ≥ 0 且仅在 φ ≡ 0 时取零；结合主特征函数极小性（不可取零）即得 ρ₁ = c - λ₁ > 0。',
+        formula: 'b \\ge \\frac{1}{2} \\implies a \\le 0 \\implies \\lambda_1 < c',
+        why: '无须参数条件，b ≥ 1/2 一律落入三角分支。',
+    }),
+    node('re4', 're1', 'lemma', '引理 L3：0 < b < 1/2 时的判别量 H 与 aL₀ ≥ 1 充要三分类', 'resolved', ['re2', 're6'], {
+        messageId: 're-m-3',
+        body: '固定交汇值 v=1 并在每条边上求零能量调和极小延拓（Dirichlet-to-Neumann 比较），得到最小二次型值恰为 dH|v|²；于是 aL₀ ≥ 1 恒致 ρ₁ < 0，而 0 < aL₀ < 1 时 ρ₁ 与 H 同号。',
+        formula: 'H = \\sum_{i=1}^2 A_i \\frac{\\beta}{1+\\beta L_i} - A_0 \\frac{a}{1-aL_0}',
+        why: '第 1 轮审阅指出缺失该显式判据后，第 2 轮构造出 H 并获认可。',
+    }),
+    node('re5', 're4', 'failed_attempt', '第 2 轮审阅否决：由 Q > 0 直接断言 ρ₁ > 0（缺极小元达成性）', 'abandoned', [], {
+        messageId: 're-m-2',
+        feedback: '逐点正定二次型下确界仍可能为 0，不能跳过紧性或强制性论证直接写 ρ₁ > 0',
+        body: '第 2 轮草稿在证明 H > 0 ⇒ ρ₁ > 0 时，仅验证了非零函数上 Q(u) > 0 便直接得出下确界严格大于零。Reviewer 在第 2 轮给出 partial，指出需要补齐紧度量图上 Rayleigh 下确界可达的论证。',
+        why: '典型泛函分析严谨性缺口，保留以便审阅溯源。',
+    }),
+    node('re6', 're4', 'lemma', '第 3 轮补证：紧度量图 H¹(Γ) ↪ L²(Γ) 紧嵌入保证 Rayleigh 极小元可达', 'resolved', ['re5'], {
+        messageId: 're-m-3',
+        body: '由于 Y 型度量图 Γ 由三条有限闭区间拼接而成，Sobolev 空间 H¹(Γ) 紧嵌入 L²(Γ)，且边界项关于 H¹ 范数弱连续、下界有强制性，故 Rayleigh 商下确界必定由某非零 φ ∈ H¹(Γ) 达到，结合 Q > 0 严格推出 ρ₁ > 0。',
+        why: '第 3 轮补齐后，终端审阅从 partial 转为 correct。',
+    }),
+    node('re7', 're1', 'sub_problem', '延伸子问题：λ₁ > 0 的几何分离判据（超出本轮，可从此继续）', 'open', [], {
+        messageId: 're-m-3',
+        body: '本轮已完成特征函数在三角 / 线性 / 双曲之间的形式分类；至于不依赖特征函数形式的 λ₁ > 0 几何分离持续性判据，属于后续独立研究目标，未宣称为本例已证结论。',
+        why: '可从该节点补充参数约束继续协同推导。',
+    }),
+];
+
+const reMessages: Message[] = [
+    {
+        id: 're-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('10:05'),
+        attachments: reUploads,
+        content:
+            '对 Y 型河网反应—扩散—平流模型的主特征值问题，经变换 $\\varphi_i(x) = e^{-qx/(2d)}\\phi_i(x)$ 后，请分别讨论 $b \\ge 1/2$ 与 $0 < b < 1/2$，严格刻画 $\\varphi$ 何时呈三角型、仿射线性型或双曲型。',
+    },
+    {
+        id: 're-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('10:08'),
+        activities: [
+            think(
+                're-a-1',
+                5.4,
+                '令 $\\beta = q/(2d)$、$a = (1-2b)\\beta$、$c = r - q^2/(4d)$、$\\rho_1 = c - \\lambda_1$。先用二次型把 $b \\ge 1/2$ 与 $0 < b < 1/2$ 分开，再针对 $0 < b < 1/2$ 建立交汇点 Schur 补判别量 $H$。'
+            ),
+            tool(
+                're-a-2',
+                '分解待解决问题',
+                '拆出二次型边界符号（re3）与 0<b<1/2 阈值分类（re4）'
+            ),
+            tool(
+                're-a-3',
+                '审阅研究结果（第 1 轮）',
+                'verdict: partial · 指出 0<b<1/2 仅说「不唯一」不够，需给出临界阈值判据'
+            ),
+            tool(
+                're-a-4',
+                '理解研究反馈（第 2 轮）',
+                '构造交汇处对数导数 / DtN 判别量 H，但第 2 轮审阅指出 Q>0 不能直接推 ρ₁>0（re5）'
+            ),
+            tool(
+                're-a-5',
+                '校验中间结论（第 3 轮）',
+                '补齐紧度量图 H¹(Γ) ↪ L²(Γ) 紧嵌入与极小元可达性（re6），闭合缺口'
+            ),
+            tool(
+                're-a-6',
+                '审阅研究结果（第 3 轮）',
+                'verdict: correct · 撰写完整分类结论并标出 λ₁>0 延伸子问题（re7）'
+            ),
+        ],
+        content: '3 轮反馈迭代完成，第 3 轮审阅 verdict: correct；保留第 2 轮缺口节点 re5 与后续延伸节点 re7。',
+    },
+    {
+        id: 're-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('10:20'),
+        graphNodeIds: ['re1', 're2', 're3', 're4', 're5', 're6', 're7'],
+        content:
+            `已完成「Y 型河网主特征函数形式分类」的 3 轮协同推导，最终版经独立审阅判定为 \`correct\`。
+
+### 一、完整分类结论
+
+记 $\\beta = \\frac{q}{2d}$，$a = (1-2b)\\beta$，$c = r - \\frac{q^2}{4d}$，方程写为 $-d\\varphi_i'' = (c - \\lambda_1)\\varphi_i$：
+
+1. **当 $b \\ge 1/2$ 时**：下游系数 $a \\le 0$，二次型所有边界项非负，恒有 $\\lambda_1 < c$，$\\varphi$ 在三条边上均为**三角型**（节点 RE3）。
+2. **当 $0 < b < 1/2$ 时**（此时 $a > 0$）：
+   - 若 $aL_0 \\ge 1$：恒有 $\\lambda_1 > c$，$\\varphi$ 为**双曲型**；
+   - 若 $0 < aL_0 < 1$：由交汇点 Dirichlet-to-Neumann 能量比较定义判别量（节点 RE4）
+$$H = \\sum_{i=1}^2 A_i \\frac{\\beta}{1 + \\beta L_i} - A_0 \\frac{a}{1 - aL_0},$$
+则有精确的三分刻画：
+   - $H > 0 \\Longleftrightarrow \\lambda_1 < c$（**三角型**）；
+   - $H = 0 \\Longleftrightarrow \\lambda_1 = c$（**仿射线性型**）；
+   - $H < 0 \\Longleftrightarrow \\lambda_1 > c$（**双曲型**）。
+
+### 二、审阅迭代与严谨性补强
+
+- **第 1 轮（\`partial\`）**：补充了 $0 < b < 1/2$ 情形的显式判别量 $H$；
+- **第 2 轮（\`partial\`，节点 RE5）**：审阅指出仅由二次型 $Q(u) > 0$ 不能直接断言下确界 $\\rho_1 > 0$；
+- **第 3 轮（\`correct\`，节点 RE6）**：补入紧度量图 $H^1(\\Gamma) \\hookrightarrow L^2(\\Gamma)$ 紧嵌入与强制性，严格保证 Rayleigh 极小元可达。` +
+            assess('专家确认正确', '样本 zsy-20260605-p25-s01 · 经 3 轮审阅转为 correct', [
+                ['已验证', 'b ≥ 1/2 恒三角与 0 < b < 1/2 基于 H 的充要三分刻画已由紧性极小元论证闭合。'],
+                ['可溯源', '第 2 轮严谨性缺口保留在节点 RE5，与第 3 轮补证 RE6 形成对照。'],
+                ['边界', '本例只完成特征函数形式分类；后续 λ₁ > 0 的几何分离判据已挂在节点 RE7，不混作本例结论。'],
+            ]),
+    },
+];
+
+const caseRiverEigenfunction: Conversation = {
+    id: 'case-river-eigenfunction',
+    title: 'Y 型河网的主特征函数分类',
+    agentId: 'co-forest',
+    modelId: 's2',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('10:05'),
+    updatedAt: T('10:20'),
+    finishedAt: T('10:20'),
+    messages: reMessages,
+    files: reFiles,
+    graph: reGraph,
+    progress: 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* 19 · CoForest 案例 3：双曲 Choquard 方程的端点反驳                  */
+/* ------------------------------------------------------------------ */
+
+const hcUploads: WorkspaceFile[] = [
+    up('hc-up-1', 'hyperbolic-choquard.md', 'Markdown', 1960, T('11:10'), {
+        previewKind: 'markdown',
+        excerpt: `# 双曲 Choquard 方程的端点反驳（xzc-20260605-p06-s01）
+
+设 $N \\ge 3$，$\\mathbb{B}^N = \\{x \\in \\mathbb{R}^N : |x| < 1\\}$ 配备常曲率 $-1$ 的 Poincaré 度量 $g = \\Omega(x)^2 |dx|^2$，其中 $\\Omega(x) = \\frac{2}{1-|x|^2}$。
+设 $0 < \\mu < N$，$p = 2_\\mu^* = \\frac{2N-\\mu}{N-2}$，$2 < r < 2^* = \\frac{2N}{N-2}$，$\\lambda < \\frac{(N-1)^2}{4}$。
+
+考察方程的正径向弱解 $u \\in H^1(\\mathbb{B}^N, g)$：
+$$-\\Delta_g u - \\lambda u = \\left(\\int_{\\mathbb{B}^N} \\frac{|u(y)|^p}{(2\\sinh(d_g(x,y)/2))^\\mu}\\, dV_g(y)\\right) |u(x)|^{p-2}u(x) + |u(x)|^{r-2}u(x).$$
+
+请证明或反驳以下二分断言，并精确说明结论适用范围：
+1. 若 $N \\ge 4$ 且 $\\frac{N(N-2)}{4} < \\lambda < \\frac{(N-1)^2}{4}$，存在正径向 $H^1$ 解；
+2. 若 $N = 3$ 或 $\\lambda \\le \\frac{N(N-2)}{4}$，不存在正径向 $H^1$ 解。`,
+    }),
+];
+
+const hcFiles: WorkspaceFile[] = [
+    ...hcUploads,
+    out('hc-f-1', 'proof/choquard-endpoint-refutation.md', 'Markdown', 12600, T('11:28'), {
+        agentId: 'co-forest',
+        nodeId: 'hc1',
+        previewKind: 'markdown',
+        excerpt: `# 双曲 Choquard 方程端点存在性反例 · 完整证明
+
+## 结论（反驳原断言）
+原二分断言不成立。对所有 $N \\ge 4$、$0 < \\mu < N$、$2 < r < 2^*$，在临界端点
+$$\\lambda = c_N := \\frac{N(N-2)}{4}$$
+处**存在**正径向 $H^1(\\mathbb{B}^N, g)$ 弱解，从而推翻原命题第 2 条关于 $\\lambda \\le c_N$ 非存在性的断言。
+
+## 证明概要
+1. **共形归约**：令 $u = \\Omega^{-(N-2)/2} v$，结合双曲核恒等式 $2\\sinh(d_g(x,y)/2) = |x-y|\\sqrt{\\Omega(x)\\Omega(y)}$，原方程化为欧氏单位球 $B$ 上的临界 Choquard 方程：
+   $$-\\Delta v = \\left(\\int_B \\frac{|v(y)|^p}{|x-y|^\\mu}\\,dy\\right)|v|^{p-2}v + \\Omega^\\beta |v|^{r-2}v,\\qquad \\beta = N - \\frac{(N-2)r}{2} \\in (0,2).$$
+2. **加权紧性与对称临界性**：证明径向空间 $H^1_{0,\\mathrm{rad}}(B)$ 紧嵌入带权空间 $L^r(B, \\Omega^\\beta dx)$，并由 Palais 对称临界性原则将径向泛函临界点提升为全空间弱解。
+3. **截断 HLS 气泡估计**：在 $N \\ge 4$ 时，局部微扰项 $\\int_B \\Omega^\\beta |\\eta U_\\varepsilon|^r dx = C_r \\varepsilon^\\beta + o(\\varepsilon^\\beta)$ 严格主导截断误差，将 Nehari 极小能压至临界阈值之下，得正解存在性。`,
+    }),
+    out('hc-f-2', 'forest/choquard-forest.json', 'JSON', 2920, T('11:28'), {
+        agentId: 'co-forest',
+        nodeId: 'hc1',
+        previewKind: 'json',
+        excerpt: `{
+  "sampleId": "xzc-20260605-p06-s01",
+  "domain": "非局部方程 · 临界变分",
+  "reviewRounds": 3,
+  "terminalVerdict": "correct",
+  "nodes": [
+    { "id": "hc1", "type": "main_theorem", "status": "verified" },
+    { "id": "hc2", "type": "failed_attempt", "status": "failed" },
+    { "id": "hc3", "type": "lemma", "status": "verified" },
+    { "id": "hc4", "type": "lemma", "status": "verified" },
+    { "id": "hc5", "type": "lemma", "status": "verified" },
+    { "id": "hc6", "type": "sub_problem", "status": "waiting_confirm" },
+    { "id": "hc7", "type": "sub_problem", "status": "pending" }
+  ]
+}`,
+    }),
+];
+
+const hcGraph: GraphNode[] = [
+    node('hc1', null, 'main_theorem', '主结论：反驳原二分猜想——N ≥ 4、λ = c_N 时存在正径向 H¹ 弱解', 'resolved', ['hc3', 'hc4', 'hc5'], {
+        messageId: 'hc-m-3',
+        body: '以严格构造性变分反例否定原命题第 2 条中 λ ≤ N(N-2)/4 的非存在性断言，同时明确不宣称 N=3 或全部 λ < c_N 的完整分类。',
+        formula: '\\lambda = c_N := \\frac{N(N-2)}{4},\\; N \\ge 4 \\implies \\exists\\, u > 0 \\in H^1(\\mathbb{B}^N, g)',
+        why: '历经 3 轮审阅补充对称临界性与双曲核恒等式后获 verdict: correct。',
+    }),
+    node('hc2', 'hc1', 'failed_attempt', '原断言否决：λ ≤ N(N-2)/4 无正径向 H¹ 解', 'abandoned', [], {
+        messageId: 'hc-m-2',
+        feedback: '在端点 λ = c_N 处可构造出严格低于临界门槛的 Nehari 极小解，原非存在性断言不成立',
+        body: '先检验原命题第 2 条给出的临界阈值 λ ≤ N(N-2)/4：共形变换下 λ = c_N 正好对应欧氏平直算子 -Δ，且次临界局部项带来正能量贡献，直接打破非存在性。',
+        why: '该分支作为被推翻的原猜想留存于图谱。',
+    }),
+    node('hc3', 'hc1', 'lemma', '引理 L1：共形变换 u=Ω^(-(N-2)/2)v 与双曲距离核恒等式', 'resolved', [], {
+        messageId: 'hc-m-2',
+        body: '利用 Poincaré 球保角因子 Ω(x)=2/(1-|x|²) 与体积元变换，精确验证 -Δ_g u - c_N u = Ω^(-(N+2)/2)(-Δv) 以及核函数 2 sinh(d_g(x,y)/2) = |x-y|√(Ω(x)Ω(y)) 的等度关系。',
+        formula: '2\\sinh(d_g(x,y)/2) = |x-y|\\sqrt{\\Omega(x)\\Omega(y)}',
+        why: '第 2 轮审阅要求显式核对距离核约定，已补足推导。',
+    }),
+    node('hc4', 'hc1', 'lemma', '引理 L2：径向加权紧嵌入与 O(N) 对称临界性（Palais 原则）', 'resolved', ['hc3'], {
+        messageId: 'hc-m-3',
+        body: '借助 Strauss 径向衰减估计与球内权重 Ω^β 在原点附近的局部有界性，证得 H¹_{0,rad}(B) 紧嵌入 L^r(B, Ω^β dx)；再由 O(N) 作用不变性与 Palais 对称临界性原则得到全空间弱解。',
+        formula: 'H^1_{0,\\mathrm{rad}}(B) \\hookrightarrow\\hookrightarrow L^r(B, \\Omega^\\beta dx)',
+        why: '第 1 轮审阅指出缺少全空间弱解提升步骤，已在第 2–3 轮补全。',
+    }),
+    node('hc5', 'hc1', 'lemma', '引理 L3：截断 HLS 气泡估计压低 Nehari 极小值至临界阈值以下', 'resolved', ['hc3', 'hc4'], {
+        messageId: 'hc-m-3',
+        body: '在 N ≥ 4 时计算截断 Hardy–Littlewood–Sobolev 极值气泡 ηU_ε 的主项误差与局部项渐近：β = N - (N-2)r/2 ∈ (0, 2) 使局部项 C_r ε^β 严格压过 O(ε^(N-2)) 截断误差，从而 Nehari 极小能量严格小于最佳常数对应门槛。',
+        formula: '\\int_B \\Omega^\\beta |\\eta U_\\varepsilon|^r dx = C_r \\varepsilon^\\beta + o(\\varepsilon^\\beta)',
+        why: '核心存在性估计，保证极小化序列不发生集中消失。',
+    }),
+    node('hc6', 'hc1', 'sub_problem', '开放子问题：N = 3 情形的非存在性检验（可从此继续）', 'open', [], {
+        messageId: 'hc-m-3',
+        body: '本轮仅证明了 N ≥ 4 在 λ = c_N 处的端点存在性反例；当 N = 3 时 β = 3 - r/2 与截断阶数关系改变，原命题关于 N=3 的部分仍待单独验证。',
+        why: '专家提醒当前结果范围尚未覆盖 N=3，可从此节点续推。',
+    }),
+    node('hc7', 'hc1', 'sub_problem', '开放子问题：λ < c_N 时的全参数锐存在性阈值分类', 'open', [], {
+        messageId: 'hc-m-3',
+        body: '探索 λ < N(N-2)/4 时加权 Hardy 项符号反转后的存在性/非存在性精确分界。',
+        why: '标记为后续研究方向，不计入本轮反驳结论。',
+    }),
+];
+
+const hcMessages: Message[] = [
+    {
+        id: 'hc-m-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('11:10'),
+        attachments: hcUploads,
+        content:
+            '对 Poincaré 球 $\\mathbb{B}^N$（$N \\ge 3$）上的临界 Choquard + 局部次临界方程，证明或反驳题目给出的存在性/非存在性二分断言，并严格界定结论适用范围。',
+    },
+    {
+        id: 'hc-m-2',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('11:14'),
+        activities: [
+            think(
+                'hc-a-1',
+                6.1,
+                '先验证断言第 2 条的临界端点 $\\lambda = c_N := N(N-2)/4$：通过保角因子 $\\Omega(x) = 2/(1-|x|^2)$ 将问题共形映回欧氏球 $B$，看次临界局部项能否提供负向能量偏移。'
+            ),
+            tool(
+                'hc-a-2',
+                '分解待解决问题',
+                '否决原断言 λ ≤ c_N 非存在性分支（hc2），拆出共形归约、对称临界性与气泡估计三条引理'
+            ),
+            tool(
+                'hc-a-3',
+                '审阅研究结果（第 1 轮）',
+                'verdict: partial · 指出仅在径向子空间求得 J\'(v)=0，需补 Palais 对称临界性原则（hc4）'
+            ),
+            tool(
+                'hc-a-4',
+                '理解研究反馈（第 2 轮）',
+                'verdict: partial · 审阅要求显式验证双曲距离核共形恒等式（hc3）与加权紧嵌入阶数'
+            ),
+            tool(
+                'hc-a-5',
+                '校验中间结论（第 3 轮）',
+                '核实 N ≥ 4 时 β ∈ (0, 2) 使 C_r ε^β 主导截断误差，闭合 Nehari 阈值估计（hc5）'
+            ),
+            tool(
+                'hc-a-6',
+                '审阅研究结果（第 3 轮）',
+                'verdict: correct · 锁定反驳结论范围，并将 N=3 与 λ<c_N 挂为后续开放分支（hc6/hc7）'
+            ),
+        ],
+        content: '3 轮反馈迭代完成，第 3 轮审阅 verdict: correct；已明确区分已证端点反例与未宣称范围。',
+    },
+    {
+        id: 'hc-m-3',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('11:28'),
+        graphNodeIds: ['hc1', 'hc2', 'hc3', 'hc4', 'hc5', 'hc6', 'hc7'],
+        content:
+            `已严格**反驳**原二分断言（节点 HC2 标为否决），第 3 轮终端审阅判定为 \`correct\`。
+
+### 一、核心反驳结论
+
+原断言第 2 条关于 $\\lambda \\le \\frac{N(N-2)}{4}$ 不存在正径向 $H^1$ 解的结论**不成立**。具体地，对任意
+$$N \\ge 4,\\qquad 0 < \\mu < N,\\qquad 2 < r < 2^*,$$
+在端点 $\\lambda = c_N := \\frac{N(N-2)}{4}$ 处**存在**正径向 $H^1(\\mathbb{B}^N, g)$ 弱解。
+
+### 二、证明主链与 3 轮补全
+
+1. **共形归约（节点 HC3）**：作变换 $u = \\Omega^{-(N-2)/2} v$（$\\Omega(x) = \\frac{2}{1-|x|^2}$），利用双曲核恒等式 $2\\sinh(d_g(x,y)/2) = |x-y|\\sqrt{\\Omega(x)\\Omega(y)}$，将方程等价化为欧氏球 $B$ 上的临界 Choquard 方程
+$$-\\Delta v = \\left(\\int_B \\frac{|v(y)|^p}{|x-y|^\\mu}\\,dy\\right)|v|^{p-2}v + \\Omega^\\beta |v|^{r-2}v,$$
+其中 $p = 2_\\mu^*$，$\\beta = N - \\frac{(N-2)r}{2} \\in (0, 2)$。
+2. **加权紧性与 Palais 对称临界性（节点 HC4）**：证明径向空间 $H^1_{0,\\mathrm{rad}}(B)$ 紧嵌入 $L^r(B, \\Omega^\\beta dx)$，并依第 1 轮审阅意见补入 $O(N)$ 对称临界性原则，确保径向临界点即为全空间弱解。
+3. **截断 HLS 气泡估计（节点 HC5）**：利用截断极限气泡 $\\eta U_\\varepsilon$ 测试 Nehari 极小能；在 $N \\ge 4$ 时，局部扰动项给出 $C_r \\varepsilon^\\beta + o(\\varepsilon^\\beta) > 0$，严格压倒截断误差，将极小能量压至临界门槛之下。` +
+            assess('专家确认当前结果正确', '样本 xzc-20260605-p06-s01 · 3 轮审阅通过', [
+                ['已验证', 'N ≥ 4、λ = N(N-2)/4 端点存在性反例及共形、紧嵌入、气泡估计全部闭合。'],
+                ['诚实边界', '本结论仅推翻原二分断言；不宣称 N=3 非存在性（HC6），也不宣称已给出 λ < c_N 的全参数分类（HC7）。'],
+                ['可续推', '可在右侧问题森林节点 HC6 / HC7 上继续探索 N=3 与全参数锐阈值。'],
+            ]),
+    },
+];
+
+const caseHyperbolicChoquard: Conversation = {
+    id: 'case-hyperbolic-choquard',
+    title: '双曲 Choquard 方程的端点反驳',
+    agentId: 'co-forest',
+    modelId: 's2',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('11:10'),
+    updatedAt: T('11:28'),
+    finishedAt: T('11:28'),
+    messages: hcMessages,
+    files: hcFiles,
+    graph: hcGraph,
+    progress: 100,
+};
+
 /**
  * 顺序按研究线的推进排：先读、再探索、再证明，随后三段计算复核，
  * 形式化与成文跟上，最后沉淀成清单，末尾附三条全自动证明与三条 VeryMath 精选案例。
@@ -2685,4 +3512,8 @@ export const CASE_CONVERSATIONS: readonly Conversation[] = [
     caseAdmmCounterexample,
     caseEnergyLean,
     caseGaloisLattice,
+    caseRicciParallel,
+    caseProjectionSet,
+    caseRiverEigenfunction,
+    caseHyperbolicChoquard,
 ];

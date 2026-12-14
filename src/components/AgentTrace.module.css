@@ -43,36 +43,13 @@
     color: var(--muted-foreground);
 }
 
-/* 收起时带上最近一步的步骤名：运行中给 shimmer 流光（AgentLoop 的运行中摘要形态）。 */
+/* 摘要行展示最近一步的步骤名；流光状态统一由回复左下角的「生成中」承担，避免双流光。 */
 .summaryCurrent {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--muted-foreground);
-}
-
-.summaryCurrent[data-running='true'] {
-    background: linear-gradient(
-        90deg,
-        var(--muted-foreground) 0%,
-        var(--foreground) 50%,
-        var(--muted-foreground) 100%
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: traceShimmer 2s linear infinite;
-}
-
-@keyframes traceShimmer {
-    from {
-        background-position: 200% 0;
-    }
-    to {
-        background-position: -200% 0;
-    }
 }
 
 .summaryMeta {
@@ -100,6 +77,219 @@
     margin: 0;
     padding: var(--spacing-4) var(--spacing-8) var(--spacing-4);
     list-style: none;
+}
+
+/* 多智能体并行过程：向普通 AgentTrace 克制单色风格靠拢，仅在顶部提供紧凑的弱化子 Agent 切换条。 */
+.parallelBox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    margin: var(--spacing-2) var(--spacing-8) var(--spacing-4);
+    padding-left: var(--spacing-12);
+    border-left: var(--dimension-border-width) solid var(--separator);
+}
+
+.stationBar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+}
+
+.stationTab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    height: var(--spacing-24);
+    padding: 0 var(--spacing-8);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--easing-standard),
+        color var(--duration-fast) var(--easing-standard);
+}
+
+.stationTab:hover {
+    background: var(--muted);
+    color: var(--foreground);
+}
+
+.stationTab[data-selected='true'] {
+    background: var(--accent-active);
+    color: var(--foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.stationTabName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stationBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+.stationBodyHead {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    padding: 0 var(--spacing-4);
+    font-size: var(--font-size-xs);
+}
+
+.laneTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--font-weight-medium);
+    color: var(--muted-foreground);
+}
+
+.laneMeta {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.laneSteps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: var(--spacing-2) 0 0;
+    list-style: none;
+}
+
+/* 方案二：线框独立模块，左线性子任务列表（白底定宽） + 右联动详情区（固定高度内部滚动，展开思考不撑高模块）。 */
+.splitBox {
+    display: grid;
+    grid-template-columns: calc(var(--spacing-48) * 3) minmax(0, 1fr);
+    height: calc(var(--spacing-48) * 5);
+    margin: var(--spacing-4) var(--spacing-4) var(--spacing-6);
+    border: var(--dimension-border-width) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    overflow: hidden;
+}
+
+@media (max-width: 640px) {
+    .splitBox {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: none;
+    }
+}
+
+.splitNav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    padding: var(--spacing-6);
+    border-right: var(--dimension-border-width) solid var(--separator);
+    background: var(--card);
+    overflow-y: auto;
+}
+
+.splitNavItem {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-6) var(--spacing-8);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    text-align: start;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--easing-standard),
+        color var(--duration-fast) var(--easing-standard);
+}
+
+.splitNavItem:hover {
+    background: var(--accent-active);
+    color: var(--foreground);
+}
+
+.splitNavItem[data-selected='true'] {
+    background: var(--muted);
+    color: var(--foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.splitNavDot {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+    border-radius: var(--radius-full);
+    background: var(--border);
+    color: var(--status-info-foreground);
+}
+
+.splitNavItem[data-selected='true'] .splitNavDot:not([data-running='true']) {
+    background: var(--foreground);
+}
+
+.splitNavDot[data-running='true'] {
+    width: auto;
+    height: auto;
+    background: transparent;
+}
+
+.splitNavText {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-6);
+    min-width: 0;
+}
+
+.splitNavRole {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.splitNavState {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-regular);
+}
+
+.splitDetail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    min-width: 0;
+    padding: var(--spacing-10) var(--spacing-12);
+    overflow-y: auto;
+}
+
+.splitDetailHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-6);
+    padding-bottom: var(--spacing-6);
+    border-bottom: var(--dimension-border-width) solid var(--separator);
+    font-size: var(--font-size-xs);
 }
 
 .step {
@@ -237,12 +427,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .summaryCurrent[data-running='true'] {
-        animation: none;
-        background: none;
-        color: var(--status-info-foreground);
-    }
-
     .summaryChevron,
     .stepChevron {
         transition: none;

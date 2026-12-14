@@ -46,6 +46,7 @@ function timeLabel(iso: string): string {
 /** 侧栏只在「排队 / 进行中 / 等待确认 / 部分完成 / 失败」这几种需要留意的状态上叠加圆点。 */
 const HAS_STATUS_DOT: Record<ConversationStatus, boolean> = {
     queued: true,
+    insufficient_credits: true,
     active: true,
     waiting: true,
     partial: true,
@@ -57,6 +58,8 @@ const HAS_STATUS_DOT: Record<ConversationStatus, boolean> = {
 export interface SidebarProps {
     readonly conversations: readonly Conversation[];
     readonly activeId: string | null;
+    /** 新完成但尚未被用户首次点入查看的对话 ID 集合（展示绿色脉冲点）。 */
+    readonly unreadDoneIds?: ReadonlySet<string>;
     readonly collapsed: boolean;
     /** 方案二：行首换状态图标、行尾换模式 tag，不再用 Agent 图标 + 时间。 */
     readonly plan: PlanId;
@@ -78,6 +81,7 @@ const RECENT_LIMIT = 8;
 export function Sidebar({
     conversations,
     activeId,
+    unreadDoneIds,
     collapsed,
     plan,
     onToggleCollapse,
@@ -128,9 +132,7 @@ export function Sidebar({
                                 alt=""
                             />
                         </Button>
-                        <Tag className={styles.brandTag} size="md" variant="outlined" tone="neutral">
-                            数学
-                        </Tag>
+                        <span className={styles.brandTag}>数学</span>
                     </span>
                 )}
                 <Button
@@ -203,6 +205,12 @@ export function Sidebar({
                                                 >
                                                     <LoadingIcon size={6} />
                                                 </span>
+                                            ) : conversation.status === 'done' && unreadDoneIds?.has(conversation.id) ? (
+                                                <span
+                                                    className={styles.statusDot}
+                                                    data-status="done-unread"
+                                                    aria-hidden="true"
+                                                />
                                             ) : HAS_STATUS_DOT[conversation.status] ? (
                                                 <span
                                                     className={styles.statusDot}

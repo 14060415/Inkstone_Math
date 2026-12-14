@@ -18,7 +18,7 @@ import {
  * - 拖拽过程中只写 :root 的 CSS 变量，不触发 React 渲染；松手才提交到 state 并落盘。
  */
 
-const STORAGE_KEY = 'inkstone-math-panel-widths-v1';
+const STORAGE_KEY = 'inkstone-math-panel-widths-v2';
 
 /**
  * 响应式断点：宽度不足时右栏隐藏、左栏收成轨道。

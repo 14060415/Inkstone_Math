@@ -7,7 +7,7 @@ import {
     ZoomInIcon,
     ZoomOutIcon,
 } from '@inkstone/icons';
-import type { Conversation, GraphNode } from '../data/types';
+import type { Conversation, GraphNode, GraphNodeStatus } from '../data/types';
 import { renderMarkdown } from '../lib/markdown';
 import { NodeStatusTag } from './StatusTag';
 import styles from './ResearchGraph.module.css';
@@ -75,9 +75,28 @@ function layoutGraph(graph: readonly GraphNode[]): {
     return { placement, width, height };
 }
 
-/** 卡片的三种读法：被否决的分支、用户续推出来的分支、其余已展开的结论。 */
-function cardState(node: GraphNode): 'rejected' | 'continuation' | 'normal' {
-    if (node.type === 'failed_attempt' || node.status === 'failed') return 'rejected';
+const BODY_PREVIEW_LIMIT = 420;
+
+/** 兼容 CoForest 公开投影中常见的 \(...\) 与 \[...\] 定界符，统一交给 Markdown/MathML 渲染。 */
+function normalizeMathDelimiters(text: string): string {
+    return text
+        .replace(/\\\[([\s\S]+?)\\\]/g, (_match, tex: string) => `\n\n$$${tex.trim()}$$\n\n`)
+        .replace(/\\\(([\s\S]+?)\\\)/g, (_match, tex: string) => `$${tex.trim()}$`);
+}
+
+function effectiveStatus(status: GraphNodeStatus, isCoForest: boolean): GraphNodeStatus {
+    if (!isCoForest) return status;
+    if (status === 'verified') return 'resolved';
+    if (status === 'waiting_confirm') return 'partial';
+    if (status === 'pending') return 'open';
+    if (status === 'failed') return 'abandoned';
+    return status;
+}
+
+/** 卡片的三种读法：被否决/放弃的分支、用户续推出来的分支、其余已展开的结论。 */
+function cardState(node: GraphNode, isCoForest: boolean): 'rejected' | 'continuation' | 'normal' {
+    const status = effectiveStatus(node.status, isCoForest);
+    if (node.type === 'failed_attempt' || status === 'failed' || status === 'abandoned') return 'rejected';
     if (node.request) return 'continuation';
     return 'normal';
 }
@@ -96,10 +115,12 @@ function clampScale(value: number): number {
 
 function GraphCanvas({
     graph,
+    isCoForest,
     selectedId,
     onSelect,
 }: {
     readonly graph: readonly GraphNode[];
+    readonly isCoForest: boolean;
     readonly selectedId: string | null;
     readonly onSelect: (node: GraphNode) => void;
 }): React.JSX.Element {
@@ -130,7 +151,7 @@ function GraphCanvas({
         return [
             {
                 id: `${node.parentId}-${node.id}`,
-                rejected: cardState(node) === 'rejected',
+                rejected: cardState(node, isCoForest) === 'rejected',
                 x1,
                 y1,
                 x2,
@@ -251,7 +272,8 @@ function GraphCanvas({
                     {graph.map(node => {
                         const spot = placement.get(node.id);
                         if (!spot) return null;
-                        const state = cardState(node);
+                        const state = cardState(node, isCoForest);
+                        const status = effectiveStatus(node.status, isCoForest);
                         return (
                             <Button
                                 key={node.id}
@@ -270,7 +292,7 @@ function GraphCanvas({
                             >
                                 <span className={styles.cardHead}>
                                     <NodeId node={node} />
-                                    {node.status === 'pending' ? null : <NodeStatusTag status={node.status} />}
+                                    {isCoForest || status !== 'pending' ? <NodeStatusTag status={status} /> : null}
                                 </span>
                                 <span className={styles.cardLabel}>{node.summary}</span>
                             </Button>
@@ -329,23 +351,32 @@ function NodeDetail({
     node,
     parent,
     dependencies,
+    isCoForest,
     readOnly = false,
     onSelect,
     onJumpToMessage,
+    onQuoteNode,
     onFeedback,
 }: {
     readonly node: GraphNode;
     readonly parent: GraphNode | null;
     readonly dependencies: readonly GraphNode[];
+    readonly isCoForest: boolean;
     readonly readOnly?: boolean;
     readonly onSelect: (node: GraphNode) => void;
     readonly onJumpToMessage: (messageId: string) => void;
+    readonly onQuoteNode?: (node: GraphNode) => void;
     readonly onFeedback: (nodeId: string, feedback: string) => void;
 }): React.JSX.Element {
     const [composing, setComposing] = useState(false);
     const [issue, setIssue] = useState('');
     const [condition, setCondition] = useState('');
+    const [bodyExpanded, setBodyExpanded] = useState(false);
     const formRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setBodyExpanded(false);
+    }, [node.id]);
 
     const start = (): void => {
         setComposing(true);
@@ -367,13 +398,22 @@ function NodeDetail({
         setCondition('');
     };
 
-    const body = node.body ?? node.summary;
+    const status = effectiveStatus(node.status, isCoForest);
+    const rawBody = node.body ?? node.statement ?? node.summary;
+    const isLongBody = rawBody.length > BODY_PREVIEW_LIMIT;
+    const displayBody =
+        isLongBody && !bodyExpanded ? `${rawBody.slice(0, BODY_PREVIEW_LIMIT).trimEnd()}…` : rawBody;
+    const bodyHtml = useMemo(() => renderMarkdown(normalizeMathDelimiters(displayBody)), [displayBody]);
 
     return (
         <div className={styles.detail}>
             <div className={styles.detailMeta}>
                 <NodeId node={node} />
-                <NodeStatusTag status={node.status} />
+                <span className={styles.nodeRole}>{NODE_LABEL[node.type]}</span>
+                <NodeStatusTag status={status} />
+                {isCoForest && node.inherited ? (
+                    <span className={styles.inheritedBadge}>继承记忆</span>
+                ) : null}
                 {parent ? (
                     <Button variant="link" size="xs" className={styles.metaLink} onClick={() => onSelect(parent)}>
                         原节点 {parent.id.toUpperCase()}
@@ -395,10 +435,32 @@ function NodeDetail({
             {node.request ? (
                 <div className={styles.response}>
                     <b>{node.responseLabel ?? '续推回答'}</b>
-                    <p>{body}</p>
+                    <div className={`md ${styles.detailBody}`} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+                    {isLongBody ? (
+                        <Button
+                            variant="link"
+                            size="xs"
+                            className={styles.expandToggle}
+                            onClick={() => setBodyExpanded(current => !current)}
+                        >
+                            {bodyExpanded ? '收起全文' : '展开全文'}
+                        </Button>
+                    ) : null}
                 </div>
             ) : (
-                <p className={styles.detailBody}>{body}</p>
+                <>
+                    <div className={`md ${styles.detailBody}`} dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+                    {isLongBody ? (
+                        <Button
+                            variant="link"
+                            size="xs"
+                            className={styles.expandToggle}
+                            onClick={() => setBodyExpanded(current => !current)}
+                        >
+                            {bodyExpanded ? '收起全文' : '展开全文'}
+                        </Button>
+                    ) : null}
+                </>
             )}
 
             {node.formula ? (
@@ -410,7 +472,10 @@ function NodeDetail({
             ) : null}
 
             {node.why ? (
-                <div className={styles.callout} data-tone={node.status === 'failed' ? 'warning' : 'neutral'}>
+                <div
+                    className={styles.callout}
+                    data-tone={status === 'failed' || status === 'abandoned' ? 'warning' : 'neutral'}
+                >
                     <b>{node.request ? '验证范围' : '审查说明'}</b>
                     <p>{node.why}</p>
                 </div>
@@ -442,6 +507,17 @@ function NodeDetail({
                         </Button>
                     </div>
                 ) : null
+            ) : isCoForest ? (
+                <div className={styles.detailActions}>
+                    <Button variant="secondary" size="sm" onClick={() => onQuoteNode?.(node)}>
+                        引用此节点发起反馈
+                    </Button>
+                    {node.messageId ? (
+                        <Button variant="link" size="sm" onClick={() => onJumpToMessage(node.messageId ?? '')}>
+                            定位到对话
+                        </Button>
+                    ) : null}
+                </div>
             ) : composing ? (
                 /* 续推表单对齐 artifact 的 research-scope：先说清「从哪个节点继承什么」，
                    再把原节点论证收进二层折叠，最后才是两个输入框。 */
@@ -451,7 +527,7 @@ function NodeDetail({
                     </p>
                     <details className={styles.origin}>
                         <summary>查看原节点论证</summary>
-                        <p>{body}</p>
+                        <p>{rawBody}</p>
                         {node.formula ? <p className={styles.originFormula}>{node.formula}</p> : null}
                     </details>
                     <label className={styles.field}>
@@ -509,6 +585,7 @@ export interface ResearchGraphProps {
     readonly selectedNodeId: string | null;
     readonly onSelectNode: (nodeId: string) => void;
     readonly onJumpToMessage: (messageId: string) => void;
+    readonly onQuoteNode?: (node: GraphNode) => void;
     readonly onNodeFeedback: (nodeId: string, feedback: string) => void;
 }
 
@@ -524,10 +601,12 @@ export function ResearchGraph({
     selectedNodeId,
     onSelectNode,
     onJumpToMessage,
+    onQuoteNode,
     onNodeFeedback,
 }: ResearchGraphProps): React.JSX.Element {
     const [fullscreen, setFullscreen] = useState(false);
     const detailRef = useRef<HTMLDivElement>(null);
+    const isCoForest = conversation.agentId === 'co-forest';
     const readOnlyDetail = conversation.agentId === 'sage-turing';
 
     useEffect(() => {
@@ -568,9 +647,54 @@ export function ResearchGraph({
         onJumpToMessage(messageId);
     };
 
+    const handleQuote = (node: GraphNode): void => {
+        setFullscreen(false);
+        onQuoteNode?.(node);
+    };
+
+    const statusSummary = isCoForest
+        ? [
+              {
+                  key: 'verified' as const,
+                  label: '已解决',
+                  count: graph.filter(n => effectiveStatus(n.status, true) === 'resolved').length,
+              },
+              {
+                  key: 'waiting_confirm' as const,
+                  label: '部分进展',
+                  count: graph.filter(n => effectiveStatus(n.status, true) === 'partial').length,
+              },
+              {
+                  key: 'pending' as const,
+                  label: '开放',
+                  count: graph.filter(n => effectiveStatus(n.status, true) === 'open').length,
+              },
+              {
+                  key: 'failed' as const,
+                  label: '已放弃',
+                  count: graph.filter(n => effectiveStatus(n.status, true) === 'abandoned').length,
+              },
+          ].filter(item => item.count > 0)
+        : [
+              { key: 'verified' as const, label: '已验证', count: graph.filter(n => n.status === 'verified').length },
+              { key: 'waiting_confirm' as const, label: '待确认', count: graph.filter(n => n.status === 'waiting_confirm').length },
+              { key: 'pending' as const, label: '待探索', count: graph.filter(n => n.status === 'pending').length },
+              { key: 'failed' as const, label: '否决', count: graph.filter(n => n.status === 'failed').length },
+          ].filter(item => item.count > 0);
+
     const toolbar = (
         <div className={styles.toolbar}>
-            <span className={styles.count}>画布 · {graph.length} 个节点</span>
+            <div className={styles.toolbarMeta}>
+                <span className={styles.count}>画布 · {graph.length} 个节点</span>
+                <span className={styles.statusCounts} aria-label="节点状态分布">
+                    {statusSummary.map(item => (
+                        <span key={item.key} className={styles.statusChip}>
+                            <span className={styles.statusDot} data-tone={item.key} aria-hidden="true" />
+                            {item.label} {item.count}
+                        </span>
+                    ))}
+                </span>
+            </div>
             <div className={styles.toolbarRight}>
                 <Button
                     variant="ghost"
@@ -591,7 +715,16 @@ export function ResearchGraph({
         </div>
     );
 
-    const graphBody = <GraphCanvas graph={graph} selectedId={selected.id} onSelect={select} />;
+    const graphBody = (
+        <>
+            <GraphCanvas graph={graph} isCoForest={isCoForest} selectedId={selected.id} onSelect={select} />
+            {isCoForest ? (
+                <p className={styles.forestNote}>
+                    连线表示问题分解或前置关系；全局记忆可跨分支复用。节点状态来自系统记录，不等于独立数学认证。
+                </p>
+            ) : null}
+        </>
+    );
 
     const detailNode = (
         <div ref={detailRef} className={fullscreen ? styles.fullscreenDetail : undefined}>
@@ -599,9 +732,11 @@ export function ResearchGraph({
                 node={selected}
                 parent={parent}
                 dependencies={dependencies}
+                isCoForest={isCoForest}
                 readOnly={readOnlyDetail}
                 onSelect={select}
                 onJumpToMessage={handleJump}
+                onQuoteNode={handleQuote}
                 onFeedback={onNodeFeedback}
             />
         </div>

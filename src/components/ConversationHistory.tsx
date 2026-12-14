@@ -22,7 +22,7 @@ import {
 } from '@inkstone/icons';
 import { AGENTS, modeOf } from '../data/catalog';
 import type { PlanId } from '../data/plan';
-import type { AgentId, Conversation } from '../data/types';
+import type { AgentId, Conversation, ConversationStatus } from '../data/types';
 import {
     CONVERSATION_SORT_OPTIONS,
     formatStamp,
@@ -48,6 +48,31 @@ const AGENT_FILTER_LABEL: Record<AgentId, string> = {
 
 /** 筛选值沿用 AgentId：两套方案只是文案不同，不另造一套 id。 */
 type FilterValue = 'all' | AgentId;
+
+/** 默认排序下把所有可能状态各置顶一条，方便研发与评审集中核对全部状态样式。 */
+const STATUS_SHOWCASE_ORDER: readonly ConversationStatus[] = [
+    'active',
+    'waiting',
+    'queued',
+    'insufficient_credits',
+    'partial',
+    'failed',
+    'done',
+    'stopped',
+];
+
+function prioritizeAllStatuses(sorted: readonly Conversation[]): Conversation[] {
+    const picked: Conversation[] = [];
+    const pickedIds = new Set<string>();
+    for (const status of STATUS_SHOWCASE_ORDER) {
+        const match = sorted.find(item => item.status === status && !pickedIds.has(item.id));
+        if (match) {
+            picked.push(match);
+            pickedIds.add(match.id);
+        }
+    }
+    return [...picked, ...sorted.filter(item => !pickedIds.has(item.id))];
+}
 
 export interface ConversationHistoryProps {
     readonly conversations: readonly Conversation[];
@@ -101,7 +126,11 @@ export function ConversationHistory({
             conversation =>
                 (filter === 'all' || conversation.agentId === filter) && matchesQuery(conversation, query)
         );
-        return sortConversations(filtered, sort);
+        const sorted = sortConversations(filtered, sort);
+        if (sort === 'recent' && filter === 'all' && !query.trim()) {
+            return prioritizeAllStatuses(sorted);
+        }
+        return sorted;
     }, [conversations, filter, query, sort]);
 
     const filtering = filter !== 'all' || query.trim().length > 0;

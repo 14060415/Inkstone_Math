@@ -7,9 +7,110 @@ import {
     ListTreeIcon,
     WrenchIcon,
 } from '@inkstone/icons';
-import type { Activity, Message } from '../data/types';
+import type { Activity, ActorRole, Message } from '../data/types';
 import { renderMarkdown } from '../lib/markdown';
 import styles from './AgentTrace.module.css';
+
+const ROLE_LABEL: Record<ActorRole, string> = {
+    main: 'Main',
+    explorer: 'Explorer',
+    reviewer: 'Reviewer',
+    prover: 'Prover',
+};
+
+interface AttemptGroup {
+    readonly attemptId: string;
+    readonly role: ActorRole;
+    readonly label: string;
+    readonly parallelNote?: string;
+    readonly activities: Activity[];
+}
+
+function groupByAttempt(activities: readonly Activity[]): AttemptGroup[] {
+    const groups: AttemptGroup[] = [];
+    const byId = new Map<string, AttemptGroup>();
+    activities.forEach(activity => {
+        const key = activity.attemptId ?? 'default';
+        let group = byId.get(key);
+        if (!group) {
+            const role: ActorRole = activity.actorRole ?? 'main';
+            group = {
+                attemptId: key,
+                role,
+                label: activity.attemptLabel ?? ROLE_LABEL[role],
+                parallelNote: activity.parallelNote,
+                activities: [],
+            };
+            byId.set(key, group);
+            groups.push(group);
+        }
+        group.activities.push(activity);
+    });
+    return groups;
+}
+
+function ParallelStations({
+    groups,
+    running,
+    onCite,
+}: {
+    readonly groups: readonly AttemptGroup[];
+    readonly running: boolean;
+    readonly onCite: (citationId: string) => void;
+}): React.JSX.Element {
+    const activeRunning = groups.find(g => g.activities.some(a => a.status === 'running'));
+    const [selectedId, setSelectedId] = useState<string>(
+        () => (running ? activeRunning?.attemptId ?? groups[0]?.attemptId ?? '' : groups[0]?.attemptId ?? '')
+    );
+    const selected = groups.find(g => g.attemptId === selectedId) ?? groups[0];
+
+    return (
+        <div className={styles.parallelBox}>
+            <div className={styles.stationBar} role="tablist" aria-label="并行子智能体切换">
+                {groups.map(group => {
+                    const isRunning = group.activities.some(a => a.status === 'running');
+                    const isSelected = group.attemptId === selected?.attemptId;
+                    return (
+                        <button
+                            key={group.attemptId}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            className={styles.stationTab}
+                            data-selected={isSelected ? 'true' : undefined}
+                            title={`${ROLE_LABEL[group.role]} · ${group.label}`}
+                            onClick={() => setSelectedId(group.attemptId)}
+                        >
+                            {isRunning ? <LoadingIcon size={12} /> : null}
+                            <span className={styles.stationTabName}>{ROLE_LABEL[group.role]}</span>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {selected ? (
+                <div className={styles.stationBody} role="tabpanel" aria-label={`${selected.label} 详情`}>
+                    <div className={styles.stationBodyHead}>
+                        <span className={styles.laneTitle}>{selected.label}</span>
+                        {selected.parallelNote ? (
+                            <span className={styles.laneMeta}>· {selected.parallelNote}</span>
+                        ) : null}
+                    </div>
+                    <ol className={styles.laneSteps}>
+                        {selected.activities.map((activity, index) => (
+                            <ActivityStep
+                                key={activity.id}
+                                activity={activity}
+                                last={index === selected.activities.length - 1}
+                                onCite={onCite}
+                            />
+                        ))}
+                    </ol>
+                </div>
+            ) : null}
+        </div>
+    );
+}
 
 /**
  * 执行记录（思考 + 工具调用）：UI 对齐 Storybook「任务/消息/AgentLoop」——
@@ -46,6 +147,74 @@ function stepMeta(activity: Activity): string {
         return `${activity.durationSeconds.toFixed(1)} 秒`;
     }
     return '已完成';
+}
+
+function ParallelSplitView({
+    groups,
+    running,
+    onCite,
+}: {
+    readonly groups: readonly AttemptGroup[];
+    readonly running: boolean;
+    readonly onCite: (citationId: string) => void;
+}): React.JSX.Element {
+    const activeRunning = groups.find(g => g.activities.some(a => a.status === 'running'));
+    const [selectedId, setSelectedId] = useState<string>(
+        () => (running ? activeRunning?.attemptId ?? groups[0]?.attemptId ?? '' : groups[0]?.attemptId ?? '')
+    );
+    const selected = groups.find(g => g.attemptId === selectedId) ?? groups[0];
+
+    return (
+        <div className={styles.splitBox}>
+            <div className={styles.splitNav} role="tablist" aria-label="子智能体列表">
+                {groups.map(group => {
+                    const isRunning = group.activities.some(a => a.status === 'running');
+                    const isSelected = group.attemptId === selected?.attemptId;
+                    return (
+                        <button
+                            key={group.attemptId}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            className={styles.splitNavItem}
+                            data-selected={isSelected ? 'true' : undefined}
+                            title={`${ROLE_LABEL[group.role]} · ${group.label}`}
+                            onClick={() => setSelectedId(group.attemptId)}
+                        >
+                            <span className={styles.splitNavDot} data-running={isRunning ? 'true' : undefined} aria-hidden="true">
+                                {isRunning ? <LoadingIcon size={12} /> : null}
+                            </span>
+                            <span className={styles.splitNavText}>
+                                <span className={styles.splitNavRole}>{ROLE_LABEL[group.role]}</span>
+                                <span className={styles.splitNavState}>{isRunning ? '工作中' : '已完成'}</span>
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {selected ? (
+                <div className={styles.splitDetail} role="tabpanel" aria-label={`${selected.label} 详情`}>
+                    <div className={styles.splitDetailHead}>
+                        <span className={styles.laneTitle}>{selected.label}</span>
+                        {selected.parallelNote ? (
+                            <span className={styles.laneMeta}>· {selected.parallelNote}</span>
+                        ) : null}
+                    </div>
+                    <ol className={styles.laneSteps}>
+                        {selected.activities.map((activity, index) => (
+                            <ActivityStep
+                                key={activity.id}
+                                activity={activity}
+                                last={index === selected.activities.length - 1}
+                                onCite={onCite}
+                            />
+                        ))}
+                    </ol>
+                </div>
+            ) : null}
+        </div>
+    );
 }
 
 function ActivityStep({
@@ -131,6 +300,11 @@ export function AgentTrace({
     const running = reasoning.status === 'running';
     const [open, setOpen] = useState(running);
     const activities = activitiesOf(reasoning);
+    const hasParallel = activities.some(activity => Boolean(activity.attemptId));
+    const attemptGroups = useMemo(
+        () => (hasParallel ? groupByAttempt(activities) : []),
+        [activities, hasParallel]
+    );
     const doneCount = activities.filter(activity => activity.status === 'done').length;
     const current = [...activities].reverse().find(activity => activity.status === 'running');
     const latest = current ?? activities[activities.length - 1];
@@ -147,6 +321,8 @@ export function AgentTrace({
                 <span className={styles.summaryLead}>
                     {running ? (
                         <LoadingIcon size={14} />
+                    ) : hasParallel ? (
+                        <ListTreeIcon size={14} aria-hidden="true" />
                     ) : latest?.kind === 'thinking' ? (
                         <BrainIcon size={14} aria-hidden="true" />
                     ) : (
@@ -154,7 +330,9 @@ export function AgentTrace({
                     )}
                 </span>
                 <span className={styles.summaryCurrent} data-running={running}>
-                    {latest?.title ?? '执行过程'}
+                    {hasParallel
+                        ? `${attemptGroups.length} 个子智能体协作（含并行）`
+                        : latest?.title ?? '执行过程'}
                 </span>
                 <span className={styles.summaryMeta}>
                     {running ? `${doneCount}/${activities.length} 步` : `已完成 ${activities.length} 步`}
@@ -163,16 +341,24 @@ export function AgentTrace({
             </button>
 
             {open ? (
-                <ol className={styles.steps} aria-label="执行步骤">
-                    {activities.map((activity, index) => (
-                        <ActivityStep
-                            key={activity.id}
-                            activity={activity}
-                            last={index === activities.length - 1}
-                            onCite={onCite}
-                        />
-                    ))}
-                </ol>
+                hasParallel ? (
+                    reasoning.parallelLayout === 'split' ? (
+                        <ParallelSplitView groups={attemptGroups} running={running} onCite={onCite} />
+                    ) : (
+                        <ParallelStations groups={attemptGroups} running={running} onCite={onCite} />
+                    )
+                ) : (
+                    <ol className={styles.steps} aria-label="执行步骤">
+                        {activities.map((activity, index) => (
+                            <ActivityStep
+                                key={activity.id}
+                                activity={activity}
+                                last={index === activities.length - 1}
+                                onCite={onCite}
+                            />
+                        ))}
+                    </ol>
+                )
             ) : null}
         </section>
     );

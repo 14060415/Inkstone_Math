@@ -40,16 +40,6 @@
     font-size: var(--font-size-xs);
 }
 
-.runningFlag {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    margin-left: auto;
-    color: var(--status-info-foreground);
-    font-size: var(--font-size-xs);
-    white-space: nowrap;
-}
-
 .body {
     min-width: 0;
 }
@@ -82,6 +72,52 @@
 .actions .actionBtn:hover,
 .actions .actionBtn[data-active='true'] {
     color: var(--foreground);
+}
+
+/* 生成中状态行：与操作按钮栏共占回复左下角槽位，完成后切换不跳动。 */
+.generatingStatus {
+    display: flex;
+    align-items: center;
+    min-height: var(--spacing-24);
+}
+
+.generatingText {
+    display: inline-block;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-label);
+    background: linear-gradient(
+        90deg,
+        var(--muted-foreground) 0%,
+        var(--muted-foreground) 42%,
+        var(--foreground) 50%,
+        var(--muted-foreground) 58%,
+        var(--muted-foreground) 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: generatingShimmer 1.8s linear infinite;
+}
+
+@keyframes generatingShimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: 0% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .generatingText {
+        animation: none;
+        background: none;
+        -webkit-text-fill-color: currentColor;
+        color: var(--muted-foreground);
+    }
 }
 
 .userRow {

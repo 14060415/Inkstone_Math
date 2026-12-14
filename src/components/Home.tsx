@@ -40,6 +40,11 @@ const CASE_KIND: Record<string, string> = {
     'case-admm-counterexample': '反例构造',
     'case-energy-lean': 'Lean 形式化',
     'case-galois-lattice': '符号计算',
+    'case-ricci-parallel': '并行方案一',
+    'case-ricci-parallel-split': '并行方案二',
+    'case-projection-set': '极值组合',
+    'case-river-eigenfunction': '谱理论',
+    'case-hyperbolic-choquard': '临界变分',
 };
 
 const CASE_BY_ID = new Map(CASE_CONVERSATIONS.map(conversation => [conversation.id, conversation]));
@@ -75,7 +80,11 @@ const PLAN_ONE_CASES: readonly CaseExample[] = [
  */
 const PLAN_TWO_CASES: Readonly<Record<AgentId, readonly CaseExample[]>> = {
     verymath: ['case-admm-counterexample', 'case-energy-lean', 'case-galois-lattice'].map(caseEntry),
-    'co-forest': ['case-tree', 'case-proof', 'case-model'].map(caseEntry),
+    'co-forest': [
+        'case-projection-set',
+        'case-river-eigenfunction',
+        'case-hyperbolic-choquard',
+    ].map(caseEntry),
     'sage-turing': [
         'case-diffusion-schedule',
         'case-stream-consistency',
@@ -177,6 +186,17 @@ export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Ele
 
     return (
         <div className={styles.home} ref={homeRef}>
+            {agentId === 'sage-turing' ? (
+                <div className={styles.parallelDemoBar} aria-label="多智能体并行演示入口">
+                    <Button
+                        variant="soft"
+                        size="xs"
+                        onClick={() => fillCase('case-ricci-parallel')}
+                    >
+                        多智能体并行演示
+                    </Button>
+                </div>
+            ) : null}
             <div className={styles.content} ref={contentRef}>
                 <header className={styles.hero} data-plan="two">
                     <ModeAsciiArt agentId={agentId} />

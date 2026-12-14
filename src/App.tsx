@@ -5,6 +5,7 @@ import { CASE_CONVERSATIONS } from './data/cases';
 import { DEFAULT_MODEL_BY_AGENT } from './data/catalog';
 import { SEED_CONVERSATIONS } from './data/seed';
 import type {
+    Activity,
     AgentId,
     Checkpoint,
     Citation,
@@ -22,8 +23,8 @@ import { loadPlan, savePlan, type PlanId } from './data/plan';
 import { usePanelLayout, LAYOUT_BREAKPOINTS } from './lib/panel-layout';
 import styles from './App.module.css';
 
-/* v4：种子里新增九个产物类型的样例会话（12-04），旧存档不会自动带上，直接换种子。 */
-const STORAGE_KEY = 'inkstone-math-prototype-v4';
+/* v7：隐藏并行方案二会话入口（保留代码），切换存档 key 使全部对话页同步更新。 */
+const STORAGE_KEY = 'inkstone-math-prototype-v7';
 
 interface Persisted {
     readonly conversations: readonly Conversation[];
@@ -133,34 +134,34 @@ const RUN_SCRIPTS: Record<AgentId, RunScript> = {
     },
     'co-forest': {
         intro: [
-            '### 第 1 轮递归拆解\n\n把主命题拆成「存在性引理」与「凸性引理」两支，各自递归求解；失败的分支保留原因，方便下一轮换方向。',
-            '\n\n### 第 2 轮\n\n已新增 2 个引理节点，其中 1 个分支判为失败（原因：缺少凸性论证）。',
-            '\n\n### 本轮小结\n\n当前 3 个节点已验证、1 个待确认。你可以在右侧节点摘要上注入判断，决定下一轮走向。',
+            '### 组织研究方向与问题拆解\n\n将目标命题分解为独立引理与可验证子问题，并建立全局研究记忆与前置依赖边。',
+            '\n\n### 整理与校验中间结论\n\n已完成关键引理校验；对受阻分支保留失败原因与反例记录，防止后续轮次重复踩坑。',
+            '\n\n### 审阅与本轮小结\n\n问题森林已更新。你可以在右侧画布的任意节点上补充疑问或约束条件，发起下一轮协同续推。',
         ],
         nodes: [
             {
-                id: 'k-new-1',
+                id: 'cf-new-1',
                 type: 'lemma',
-                summary: '引理（新增）：把目标不等式化归为两点 T-变换上的局部比较',
-                status: 'verified',
+                summary: '引理（已校验）：完成核心归约与中间结论整理',
+                status: 'resolved',
                 deps: [],
             },
             {
-                id: 'k-new-2',
+                id: 'cf-new-2',
                 type: 'sub_problem',
-                summary: '子问题（新增）：无限维情形是否需要紧性补充',
-                status: 'waiting_confirm',
-                deps: ['k-new-1'],
+                summary: '子问题（待确认）：边界情形与附加约束的协同检验',
+                status: 'open',
+                deps: ['cf-new-1'],
             },
         ],
         file: {
             category: 'output',
-            name: 'karamata-tree.json',
+            name: 'forest/problem-forest.json',
             format: 'JSON',
-            size: '12 KB',
+            size: '3.2 KB',
             source: 'agent',
             agentId: 'co-forest',
-            nodeId: 'k-new-1',
+            nodeId: 'cf-new-1',
         },
         citations: [],
     },
@@ -236,6 +237,10 @@ export default function App(): React.JSX.Element {
     const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('graph');
     const [previewFile, setPreviewFile] = useState<WorkspaceFile | null>(null);
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+    /** 新完成但用户尚未点入查看的对话：侧栏 icon 处显示绿色脉冲点，首次点入后清除。 */
+    const [unreadDoneIds, setUnreadDoneIds] = useState<ReadonlySet<string>>(
+        () => new Set(['c-ricci-parallel', 'c-done'])
+    );
     const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
     const [highlightedCitationId, setHighlightedCitationId] = useState<string | null>(null);
     const [homeSetup, setHomeSetup] = useState<{ agentId: AgentId; modelId: string; mode: 'quick' | 'deep' }>({
@@ -250,6 +255,8 @@ export default function App(): React.JSX.Element {
     const [historyOpen, setHistoryOpen] = useState(
         () => new URLSearchParams(window.location.search).get('view') === 'history'
     );
+    const [chatDraft, setChatDraft] = useState('');
+    const [chatFocusToken, setChatFocusToken] = useState(0);
     const timers = useRef<number[]>([]);
 
     // 两侧面板宽度：拖拽手柄 + 视口夹紧 + localStorage 记忆宽度。
@@ -324,6 +331,45 @@ export default function App(): React.JSX.Element {
                 }));
             };
 
+            const coForestActivities = (runningStep: boolean): Activity[] | undefined =>
+                agentId === 'co-forest'
+                    ? [
+                          {
+                              id: `${reasoningId}-plan`,
+                              kind: 'thinking',
+                              title: '组织研究方向',
+                              status: 'done',
+                              durationSeconds: 1.8,
+                              detail: '分析命题结构与已有前置条件，构建问题分解与引理校验路径。',
+                          },
+                          {
+                              id: `${reasoningId}-propose`,
+                              kind: 'tool',
+                              title: '分解待解决问题',
+                              status: 'done',
+                              detail: '拆解为中间引理节点与待确认边界子问题，写入问题森林',
+                          },
+                          {
+                              id: `${reasoningId}-verify`,
+                              kind: 'tool',
+                              title: '校验中间结论',
+                              status: runningStep ? 'running' : 'done',
+                              detail: '逐条核对核心推导步骤并更新全局记忆',
+                          },
+                          ...(runningStep
+                              ? []
+                              : [
+                                    {
+                                        id: `${reasoningId}-review`,
+                                        kind: 'tool' as const,
+                                        title: '审阅研究结果',
+                                        status: 'done' as const,
+                                        detail: '完成终端一致性复核并同步图谱节点',
+                                    },
+                                ]),
+                      ]
+                    : undefined;
+
             schedule(() => {
                 patch(conversationId, current => ({
                     ...current,
@@ -347,6 +393,7 @@ export default function App(): React.JSX.Element {
                             agentId,
                             modelId,
                             createdAt: now(),
+                            activities: coForestActivities(true),
                         },
                         {
                             id: messageId,
@@ -377,7 +424,11 @@ export default function App(): React.JSX.Element {
                             };
                         }
                         if (message.id === reasoningId) {
-                            return { ...message, status: 'done' as const };
+                            return {
+                                ...message,
+                                status: 'done' as const,
+                                activities: coForestActivities(false),
+                            };
                         }
                         return message;
                     }),
@@ -512,6 +563,7 @@ export default function App(): React.JSX.Element {
         setWorkspaceTab('graph');
         setSelectedNodeId(null);
         setHighlightedMessageId(null);
+        setChatDraft('');
     }, [stopTimers]);
 
     const handlePlanChange = useCallback((next: PlanId) => {
@@ -524,10 +576,17 @@ export default function App(): React.JSX.Element {
             stopTimers();
             setHistoryOpen(false);
             setActiveId(id);
+            setUnreadDoneIds(current => {
+                if (!current.has(id)) return current;
+                const next = new Set(current);
+                next.delete(id);
+                return next;
+            });
             const target = conversations.find(item => item.id === id);
             setWorkspaceTab(target?.agentId === 'verymath' ? 'output' : 'graph');
             setSelectedNodeId(null);
             setHighlightedMessageId(null);
+            setChatDraft('');
         },
         [conversations, stopTimers]
     );
@@ -550,6 +609,7 @@ export default function App(): React.JSX.Element {
             setWorkspaceTab(template.agentId === 'verymath' ? 'output' : 'graph');
             setSelectedNodeId(null);
             setHighlightedMessageId(null);
+            setChatDraft('');
 
             const userMessage = template.messages.find(message => message.role === 'user');
             const reasoningMessage = template.messages.find(
@@ -611,6 +671,16 @@ export default function App(): React.JSX.Element {
                                   status: (idx === currentStep ? 'running' : 'done') as 'running' | 'done',
                               }))
                             : undefined;
+                        const visibleCount =
+                            template.agentId === 'co-forest' && template.graph.length > 0
+                                ? Math.max(
+                                      1,
+                                      Math.min(
+                                          template.graph.length,
+                                          Math.ceil(((currentStep + 1) / stepCount) * template.graph.length)
+                                      )
+                                  )
+                                : 0;
                         patch(caseId, current => {
                             const nextReasoning: Message = {
                                 ...reasoningMessage,
@@ -623,6 +693,10 @@ export default function App(): React.JSX.Element {
                                 ...current,
                                 progress: stepProgress,
                                 updatedAt: now(),
+                                graph:
+                                    visibleCount > 0
+                                        ? template.graph.slice(0, visibleCount)
+                                        : current.graph,
                                 messages: hasReasoning
                                     ? current.messages.map(m =>
                                           m.id === reasoningMessage.id ? nextReasoning : m
@@ -744,6 +818,16 @@ export default function App(): React.JSX.Element {
         setWorkspaceOpen(true);
         setWorkspaceTab('graph');
         setSelectedNodeId(nodeId);
+    }, []);
+
+    const handleQuoteNode = useCallback((node: GraphNode) => {
+        const prefix = `针对节点 ${node.id.toUpperCase()}（${node.summary}）：`;
+        setChatDraft(current => {
+            const trimmed = current.trim();
+            if (!trimmed || trimmed.startsWith('针对节点 ')) return prefix;
+            return `${prefix}\n${current}`;
+        });
+        setChatFocusToken(current => current + 1);
     }, []);
 
     const handleNodeFeedback = useCallback(
@@ -924,6 +1008,7 @@ export default function App(): React.JSX.Element {
                     plan={plan}
                     conversations={conversations}
                     activeId={activeId}
+                    unreadDoneIds={unreadDoneIds}
                     collapsed={sidebarCollapsed}
                     onToggleCollapse={() => setSidebarCollapsed(value => !value)}
                     onNewChat={handleNewChat}
@@ -964,6 +1049,9 @@ export default function App(): React.JSX.Element {
                             onRetry={handleRetry}
                             onContinue={handleContinue}
                             onPreviewFile={handlePreviewFile}
+                            draftText={chatDraft}
+                            onDraftChange={setChatDraft}
+                            draftFocusToken={chatFocusToken}
                         />
                     ) : (
                         <Home
@@ -997,6 +1085,7 @@ export default function App(): React.JSX.Element {
                         onJumpToMessage={jumpToMessage}
                         onCiteOpen={handleCite}
                         highlightedCitationId={highlightedCitationId}
+                        onQuoteNode={handleQuoteNode}
                         onNodeFeedback={handleNodeFeedback}
                         previewFile={previewFile}
                         onPreviewFileChange={setPreviewFile}

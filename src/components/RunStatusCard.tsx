@@ -1,6 +1,7 @@
-import { Button, FileKindIcon, LoadingIcon } from '@inkstone/ui';
+import { Button, FileKindIcon } from '@inkstone/ui';
 import {
     ArrowRightIcon,
+    ArrowUpRightIcon,
     CircleCheckIcon,
     CircleDotDashedIcon,
     CircleSlashIcon,
@@ -109,6 +110,39 @@ export function RunStatusCard({
         return null;
     }
 
+    if (status === 'insufficient_credits') {
+        return (
+            <section className={styles.card} data-status="queued" aria-label="墨点不足">
+                <header className={styles.head}>
+                    <span className={styles.glyph}>
+                        <HourglassIcon size={16} aria-hidden="true" />
+                    </span>
+                    <span className={styles.headline}>墨点不足，暂无法继续</span>
+                </header>
+
+                <p className={styles.body}>
+                    当前账号墨点余额不足，本轮任务暂未启动。请先申请提额，你的输入与附件已完整保留。
+                </p>
+                <footer className={styles.actions}>
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() =>
+                            window.open(
+                                'https://discovery.intern-ai.org.cn/token-plan/points',
+                                '_blank',
+                                'noopener,noreferrer'
+                            )
+                        }
+                    >
+                        申请提额
+                        <ArrowUpRightIcon size={14} aria-hidden="true" />
+                    </Button>
+                </footer>
+            </section>
+        );
+    }
+
     if (status === 'queued') {
         return (
             <section className={styles.card} data-status="queued" aria-label="资源繁忙">
@@ -121,13 +155,9 @@ export function RunStatusCard({
 
                 <p className={styles.body}>当前计算资源紧张，本轮任务暂未启动，请稍后重试。</p>
                 <footer className={styles.actions}>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        icon={<RotateCcwIcon size={14} aria-hidden="true" />}
-                        onClick={onRetry}
-                    >
+                    <Button variant="primary" size="sm" onClick={onRetry}>
                         重试
+                        <RotateCcwIcon size={14} aria-hidden="true" />
                     </Button>
                 </footer>
             </section>
@@ -135,26 +165,8 @@ export function RunStatusCard({
     }
 
     if (status === 'active') {
-        return (
-            <section className={styles.card} data-status="active" aria-label="任务运行中">
-                                <header className={styles.head}>
-                    <span className={styles.glyph}>
-                        <LoadingIcon size={16} />
-                    </span>
-                    <span className={styles.headline}>正在执行</span>
-                    <span className={styles.stamp}>最近更新 {clockOf(conversation.updatedAt)}</span>
-                </header>
-                <div className={styles.progress} aria-hidden="true">
-                    <span style={{ width: `${conversation.progress ?? 0}%` }} />
-                </div>
-                <footer className={styles.actions}>
-                    <span className={styles.hint}>
-                        进度 {conversation.progress ?? 0}% · 支持后台运行
-                    </span>
-                </footer>
-                <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
-            </section>
-        );
+        /* 接入真实后端后无法预估任务进度，隐藏对话中的「正在执行」卡片。 */
+        return null;
     }
 
     if (status === 'done') {
@@ -215,13 +227,9 @@ export function RunStatusCard({
                 <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
                 <footer className={styles.actions}>
                     <span className={styles.hint}>未闭合环节已保留，可直接继续。</span>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        icon={<ArrowRightIcon size={14} aria-hidden="true" />}
-                        onClick={onContinue}
-                    >
+                    <Button variant="primary" size="sm" onClick={onContinue}>
                         继续未完成部分
+                        <ArrowRightIcon size={14} aria-hidden="true" />
                     </Button>
                 </footer>
             </section>
@@ -255,13 +263,9 @@ export function RunStatusCard({
                             : '建议调整思路后重新发起。'}
                     </span>
                     {failure?.retryable ? (
-                        <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={<RotateCcwIcon size={14} aria-hidden="true" />}
-                            onClick={onRetry}
-                        >
+                        <Button variant="secondary" size="sm" onClick={onRetry}>
                             从断点重试
+                            <RotateCcwIcon size={14} aria-hidden="true" />
                         </Button>
                     ) : null}
                 </footer>

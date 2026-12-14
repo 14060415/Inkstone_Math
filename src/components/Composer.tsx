@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, FileKindIcon, Input, Popover, Tag, Upload } from '@inkstone/ui';
+import { Button, FileKindIcon, Input, Tag, Tooltip, Upload } from '@inkstone/ui';
 import { ArrowUpIcon, PaperclipIcon, SquareIcon } from '@inkstone/icons';
 import { MATERIAL_ACCEPT, formatOf, isSupportedMaterial, materialOf } from '../data/materials';
 import type { AgentId, WorkspaceFile } from '../data/types';
 import { AgentPicker, ModelPicker } from './Picker';
-import { MaterialGuide } from './MaterialGuide';
 import { RESOURCE_PROMPT_THRESHOLD, ResourceRequestDialog } from './ResourceRequestDialog';
 import styles from './Composer.module.css';
 
@@ -189,14 +188,7 @@ export function Composer({
 
             <div className={styles.toolbar}>
                 <div className={styles.tools}>
-                    {/* 悬停展开「支持的输入材料」：扩展名清单与下面的 accept 同一份数据源。 */}
-                    <Popover
-                        trigger={['hover']}
-                        placement="topLeft"
-                        appearance="content"
-                        arrow={false}
-                        content={<MaterialGuide />}
-                    >
+                    <Tooltip title="添加 200MB 以内的文件" placement="top">
                         <span className={styles.attachSlot}>
                             <Upload
                                 multiple
@@ -211,12 +203,12 @@ export function Composer({
                                     variant="ghost"
                                     size="sm"
                                     shape="circle"
-                                    aria-label="添加材料（文档、图片、表格、LaTeX、Lean、代码）"
+                                    aria-label="添加 200MB 以内的文件"
                                     icon={<PaperclipIcon size={16} aria-hidden="true" />}
                                 />
                             </Upload>
                         </span>
-                    </Popover>
+                    </Tooltip>
                 </div>
 
                 <div className={styles.tools}>

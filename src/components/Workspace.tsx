@@ -9,7 +9,7 @@ import {
     type ResizeHandleProps,
 } from '@inkstone/ui';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from '@inkstone/icons';
-import type { Conversation, WorkspaceFile } from '../data/types';
+import type { Conversation, GraphNode, WorkspaceFile } from '../data/types';
 import { formatFileSize, parseFileSizeBytes } from '../lib/protocol';
 import { FileAccessActions, useFileAccess, type FileAccess } from './FileAccess';
 import { FilePreviewBody } from './FilePreview';
@@ -42,6 +42,7 @@ export interface WorkspaceProps {
     readonly onJumpToMessage: (messageId: string, citationIndex?: number) => void;
     readonly onCiteOpen: (citationId: string) => void;
     readonly highlightedCitationId: string | null;
+    readonly onQuoteNode?: (node: GraphNode) => void;
     readonly onNodeFeedback: (nodeId: string, feedback: string) => void;
     /** 受控的文件预览目标（如从结果卡片直达工作空间输出文件预览页）。 */
     readonly previewFile?: WorkspaceFile | null;
@@ -180,6 +181,7 @@ export function Workspace({
     onJumpToMessage,
     onCiteOpen,
     highlightedCitationId,
+    onQuoteNode,
     onNodeFeedback,
     previewFile,
     onPreviewFileChange,
@@ -380,6 +382,7 @@ export function Workspace({
                             selectedNodeId={selectedNodeId}
                             onSelectNode={onSelectNode}
                             onJumpToMessage={onJumpToMessage}
+                            onQuoteNode={onQuoteNode}
                             onNodeFeedback={onNodeFeedback}
                         />
                     ) : null}

@@ -87,6 +87,9 @@ const SYMBOLS: Record<string, { text: string; variant?: string }> = {
     impliedby: { text: '⟸' },
     implies: { text: '⟹' },
     iff: { text: '⟺' },
+    Longleftrightarrow: { text: '⟺' },
+    hookrightarrow: { text: '↪' },
+    setminus: { text: '∖' },
     quad: { text: '\u2003' },
     qquad: { text: '\u2003\u2003' },
     ',': { text: '\u2009' },
@@ -115,6 +118,8 @@ const BLACKBOARD: Record<string, string> = {
     C: 'ℂ',
     P: 'ℙ',
     E: '𝔼',
+    B: '𝔹',
+    H: 'ℍ',
 };
 
 const CAL: Record<string, string> = { A: '𝒜', B: 'ℬ', D: '𝒟', F: 'ℱ', L: 'ℒ', P: '𝒫', S: '𝒮', X: '𝒳' };

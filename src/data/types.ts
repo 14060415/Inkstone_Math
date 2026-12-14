@@ -3,8 +3,10 @@
 export type AgentId = 'verymath' | 'co-forest' | 'sage-turing';
 
 export type ConversationStatus =
-    /** 已提交、等待算力资源：还没有任何消息产出。 */
+    /** 已提交、等待算力资源（资源繁忙）：还没有任何消息产出。 */
     | 'queued'
+    /** 墨点余额不足，暂无法启动或继续执行。 */
+    | 'insufficient_credits'
     | 'active'
     | 'waiting'
     | 'done'
@@ -19,6 +21,9 @@ export type MessageType = 'text' | 'reasoning' | 'file_output' | 'checkpoint';
 
 /** 对齐 OrbitChat `agent_events` 协议的标准 5 态。 */
 export type AgentEventStatus = 'RUNNING' | 'PENDING' | 'COMPLETED' | 'FAILED' | 'TIMEOUT';
+
+/** 多智能体并行执行时的子角色标识（如书生·灵验 GLM-5.3 并行流）。 */
+export type ActorRole = 'main' | 'explorer' | 'reviewer' | 'prover';
 
 /** 执行记录里的一步：工具调用或一段思考，对齐 AgentLoop 与 `agent_events` 协议。 */
 export interface Activity {
@@ -37,6 +42,11 @@ export interface Activity {
     readonly seq?: number;
     /** 协议对齐字段：后端原始 5 态。 */
     readonly eventStatus?: AgentEventStatus;
+    /** 多智能体并行归属字段：单次执行 ID、角色与并行重叠说明。 */
+    readonly attemptId?: string;
+    readonly actorRole?: ActorRole;
+    readonly attemptLabel?: string;
+    readonly parallelNote?: string;
 }
 
 export type CitationType = 'paper' | 'theorem_library' | 'lemma' | 'link';
@@ -47,7 +57,15 @@ export type GraphNodeType =
     | 'sub_problem'
     | 'failed_attempt';
 
-export type GraphNodeStatus = 'verified' | 'pending' | 'waiting_confirm' | 'failed';
+export type GraphNodeStatus =
+    | 'verified'
+    | 'pending'
+    | 'waiting_confirm'
+    | 'failed'
+    | 'resolved'
+    | 'partial'
+    | 'open'
+    | 'abandoned';
 
 export type FileCategory = 'upload' | 'output' | 'citation';
 
@@ -118,6 +136,10 @@ export interface GraphNode {
     readonly feedback?: string;
     /** 节点结论正文：详情面板里展开讲「这一步到底做了什么」，摘要放不下的部分写这里。 */
     readonly body?: string;
+    /** CoForest 公开投影的完整题面文本（兼容原型 body 字段）。 */
+    readonly statement?: string;
+    /** CoForest 跨轮/跨问题继承的研究记忆标记。 */
+    readonly inherited?: boolean;
     /** 结论式公式（TeX）：详情里单独成块，与正文分开读。 */
     readonly formula?: string;
     /** 审查说明 / 验证范围：这条结论能信到什么程度、边界在哪。 */
@@ -155,6 +177,8 @@ export interface Message {
     readonly createdAt: string;
     /** reasoning 消息的执行步骤流：有值时按 AgentLoop 形态渲染，缺省回退为整段 Markdown。 */
     readonly activities?: readonly Activity[];
+    /** 多智能体并行过程展示方案：tabs（方案一：顶部横向轻标签）| split（方案二：线框左列表右详情）。 */
+    readonly parallelLayout?: 'tabs' | 'split';
     readonly citations?: readonly Citation[];
     readonly attachments?: readonly WorkspaceFile[];
     readonly graphNodeIds?: readonly string[];

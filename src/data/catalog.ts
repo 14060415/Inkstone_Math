@@ -29,7 +29,7 @@ export const AGENTS: readonly AgentOption[] = [
         note: '模型无关，可接任意大模型 API / coding agent；29 个科研 Skill 组成 Frame → Work → Verify 闭环。',
         introTitle: 'VeryMath',
         introDescription:
-            'VeryMath 是面向 AI 辅助数学研究的开源平台，致力于构建可复用、可验证、可协作的科研流程，覆盖论文阅读、数学计算、形式化验证与自动化研究。',
+            '与AI一起推进数学研究，连接论文阅读、数学计算与形式化验证。联合华东师范大学数学科学学院和数学与工程应用教育部重点实验室打造，支持论文阅读、数学计算、建模、形式化验证与自动化研究。',
     },
     {
         id: 'co-forest',
@@ -42,7 +42,7 @@ export const AGENTS: readonly AgentOption[] = [
         note: '对每轮子问题递归求解与验证，集中到 lemma library；迭代较多时由研究者在树形节点上介入判断。',
         introTitle: 'CoForest',
         introDescription:
-            '面向复杂证明探索的数学 Agent。它递归拆解证明、检查论证，将结论汇入引理库，把未证步骤转为子问题；你可补充子问题或调整方向，结果以问题树呈现。',
+            'CoForest 帮助数学家分多轮研究一个证明问题。系统尝试证明、检查论证，并把尚未证出的步骤拆成子问题。数学家可以查看已有结果，指出哪一步需要补证，或提出新的研究方向。',
     },
     {
         id: 'sage-turing',

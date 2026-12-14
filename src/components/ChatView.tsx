@@ -3,7 +3,7 @@ import { Button, Input, ScrollArea } from '@inkstone/ui';
 import { ArrowDownIcon, PencilIcon } from '@inkstone/icons';
 import type { Conversation, Message, WorkspaceFile } from '../data/types';
 import { Composer } from './Composer';
-import { MessageCard } from './MessageCard';
+import { MessageCard, PendingAgentCard } from './MessageCard';
 import { RunStatusCard } from './RunStatusCard';
 import { ConversationStatusTag } from './StatusTag';
 import { STREAM_TICK_EVENT } from './StreamingMarkdown';
@@ -28,6 +28,10 @@ export interface ChatViewProps {
     readonly onContinue: () => void;
     /** 从结果卡点击产物预览：展开右侧工作空间并直达对应输出文件的预览页。 */
     readonly onPreviewFile: (file: WorkspaceFile) => void;
+    /** 受控草稿文本（用于右侧图谱「引用此节点发起反馈」回填到左侧输入框）。 */
+    readonly draftText?: string;
+    readonly onDraftChange?: (next: string) => void;
+    readonly draftFocusToken?: number;
 }
 
 /** 时长只做展示：超过一小时才补上小时位，秒数补零避免宽度跳动。 */
@@ -104,6 +108,9 @@ export function ChatView({
     onRetry,
     onContinue,
     onPreviewFile,
+    draftText,
+    onDraftChange,
+    draftFocusToken,
 }: ChatViewProps): React.JSX.Element {
     const endRef = useRef<HTMLDivElement>(null);
     const [nearBottom, setNearBottom] = useState(true);
@@ -118,6 +125,15 @@ export function ChatView({
         }
         return -1;
     }, [items]);
+    const hasRunningAgentMessage = useMemo(
+        () =>
+            items.some(
+                ({ message, reasoning }) =>
+                    message.role === 'agent' &&
+                    (message.status === 'running' || reasoning?.status === 'running')
+            ),
+        [items]
+    );
 
     /* ------------------------- 顶栏标题就地编辑 ------------------------- */
     const [editingTitle, setEditingTitle] = useState(false);
@@ -203,9 +219,11 @@ export function ChatView({
                     {running ? (
                         <span className={styles.elapsed}>已运行 {formatDuration(elapsed)}</span>
                     ) : null}
-                    {/* 资源繁忙态不展示预计耗时，顶栏直接提示稍后重试。 */}
+                    {/* 资源繁忙 / 墨点不足态不展示预计耗时，顶栏直接给出对应提示。 */}
                     {conversation.status === 'queued' ? (
                         <span className={styles.elapsed}>当前算力紧张，请稍后重试</span>
+                    ) : conversation.status === 'insufficient_credits' ? (
+                        <span className={styles.elapsed}>当前墨点余额不足，请先申请提额</span>
                     ) : null}
                 </div>
                 {/* 右栏开关浮在页面右上角（App 层），这里不再放按钮，只保证标题不顶到那里。 */}
@@ -251,6 +269,9 @@ export function ChatView({
                                 }
                             />
                         ))}
+                        {running && !hasRunningAgentMessage ? (
+                            <PendingAgentCard agentId={conversation.agentId} modelId={conversation.modelId} />
+                        ) : null}
                         {lastAgentTextIndex === -1 ? (
                             <RunStatusCard
                                 conversation={conversation}
@@ -284,7 +305,14 @@ export function ChatView({
                 <Composer
                     modelId={conversation.modelId}
                     running={running}
-                    placeholder="继续追问，或描述新的探索方向……"
+                    placeholder={
+                        conversation.agentId === 'co-forest'
+                            ? '输入研究反馈：指出缺口、补充条件或建议新的方向……'
+                            : '继续追问，或描述新的探索方向……'
+                    }
+                    value={draftText}
+                    onValueChange={onDraftChange}
+                    focusToken={draftFocusToken}
                     onModelChange={onModelChange}
                     onSend={onSend}
                     onStop={onStop}
