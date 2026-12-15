@@ -49,6 +49,51 @@ function groupByAttempt(activities: readonly Activity[]): AttemptGroup[] {
     return groups;
 }
 
+type TraceSegment =
+    | { readonly kind: 'steps'; readonly key: string; readonly activities: Activity[] }
+    | {
+          readonly kind: 'parallel';
+          readonly key: string;
+          readonly title: string;
+          readonly groups: AttemptGroup[];
+      };
+
+/** 将平铺的 activities 按顺序切分为「普通步骤段」与「多智能体并行协作组」，支持前后步骤及多组并行交替出现。 */
+function segmentActivities(activities: readonly Activity[]): TraceSegment[] {
+    const segments: TraceSegment[] = [];
+    let index = 0;
+    while (index < activities.length) {
+        const item = activities[index];
+        if (!item.attemptId) {
+            const batch: Activity[] = [];
+            while (index < activities.length && !activities[index].attemptId) {
+                batch.push(activities[index]);
+                index += 1;
+            }
+            segments.push({ kind: 'steps', key: `steps-${batch[0].id}`, activities: batch });
+        } else {
+            const groupId = item.parallelGroupId ?? 'default-parallel';
+            const title = item.parallelGroupTitle ?? '多智能体并行协作';
+            const batch: Activity[] = [];
+            while (
+                index < activities.length &&
+                Boolean(activities[index].attemptId) &&
+                (activities[index].parallelGroupId ?? 'default-parallel') === groupId
+            ) {
+                batch.push(activities[index]);
+                index += 1;
+            }
+            segments.push({
+                kind: 'parallel',
+                key: `parallel-${groupId}-${batch[0].id}`,
+                title,
+                groups: groupByAttempt(batch),
+            });
+        }
+    }
+    return segments;
+}
+
 function ParallelStations({
     groups,
     running,
@@ -66,26 +111,31 @@ function ParallelStations({
 
     return (
         <div className={styles.parallelBox}>
-            <div className={styles.stationBar} role="tablist" aria-label="并行子智能体切换">
-                {groups.map(group => {
-                    const isRunning = group.activities.some(a => a.status === 'running');
-                    const isSelected = group.attemptId === selected?.attemptId;
-                    return (
-                        <button
-                            key={group.attemptId}
-                            type="button"
-                            role="tab"
-                            aria-selected={isSelected}
-                            className={styles.stationTab}
-                            data-selected={isSelected ? 'true' : undefined}
-                            title={`${ROLE_LABEL[group.role]} · ${group.label}`}
-                            onClick={() => setSelectedId(group.attemptId)}
-                        >
-                            {isRunning ? <LoadingIcon size={12} /> : null}
-                            <span className={styles.stationTabName}>{ROLE_LABEL[group.role]}</span>
-                        </button>
-                    );
-                })}
+            <div className={styles.parallelHeader}>
+                <span className={styles.parallelIcon} title="多智能体并行" aria-hidden="true">
+                    <ListTreeIcon size={14} />
+                </span>
+                <div className={styles.stationBar} role="tablist" aria-label="并行子智能体切换">
+                    {groups.map(group => {
+                        const isRunning = group.activities.some(a => a.status === 'running');
+                        const isSelected = group.attemptId === selected?.attemptId;
+                        return (
+                            <button
+                                key={group.attemptId}
+                                type="button"
+                                role="tab"
+                                aria-selected={isSelected}
+                                className={styles.stationTab}
+                                data-selected={isSelected ? 'true' : undefined}
+                                title={`${ROLE_LABEL[group.role]} · ${group.label}`}
+                                onClick={() => setSelectedId(group.attemptId)}
+                            >
+                                {isRunning ? <LoadingIcon size={12} /> : null}
+                                <span className={styles.stationTabName}>{ROLE_LABEL[group.role]}</span>
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
 
             {selected ? (
@@ -300,12 +350,9 @@ export function AgentTrace({
     const running = reasoning.status === 'running';
     const [open, setOpen] = useState(running);
     const activities = activitiesOf(reasoning);
-    const hasParallel = activities.some(activity => Boolean(activity.attemptId));
-    const attemptGroups = useMemo(
-        () => (hasParallel ? groupByAttempt(activities) : []),
-        [activities, hasParallel]
-    );
-    const doneCount = activities.filter(activity => activity.status === 'done').length;
+    const segments = useMemo(() => segmentActivities(activities), [activities]);
+    const parallelBlockCount = segments.filter(s => s.kind === 'parallel').length;
+    const hasParallel = parallelBlockCount > 0;
     const current = [...activities].reverse().find(activity => activity.status === 'running');
     const latest = current ?? activities[activities.length - 1];
 
@@ -321,8 +368,6 @@ export function AgentTrace({
                 <span className={styles.summaryLead}>
                     {running ? (
                         <LoadingIcon size={14} />
-                    ) : hasParallel ? (
-                        <ListTreeIcon size={14} aria-hidden="true" />
                     ) : latest?.kind === 'thinking' ? (
                         <BrainIcon size={14} aria-hidden="true" />
                     ) : (
@@ -330,23 +375,46 @@ export function AgentTrace({
                     )}
                 </span>
                 <span className={styles.summaryCurrent} data-running={running}>
-                    {hasParallel
-                        ? `${attemptGroups.length} 个子智能体协作（含并行）`
-                        : latest?.title ?? '执行过程'}
+                    {latest?.title ?? '执行过程'}
                 </span>
-                <span className={styles.summaryMeta}>
-                    {running ? `${doneCount}/${activities.length} 步` : `已完成 ${activities.length} 步`}
-                </span>
+                {running ? null : (
+                    <span className={styles.summaryMeta}>已完成 {activities.length} 步</span>
+                )}
                 <ChevronDownIcon size={12} className={styles.summaryChevron} data-open={open} aria-hidden="true" />
             </button>
 
             {open ? (
                 hasParallel ? (
-                    reasoning.parallelLayout === 'split' ? (
-                        <ParallelSplitView groups={attemptGroups} running={running} onCite={onCite} />
-                    ) : (
-                        <ParallelStations groups={attemptGroups} running={running} onCite={onCite} />
-                    )
+                    <div className={styles.segmentedFlow}>
+                        {segments.map(segment =>
+                            segment.kind === 'steps' ? (
+                                <ol key={segment.key} className={styles.steps} aria-label="执行步骤">
+                                    {segment.activities.map((activity, index) => (
+                                        <ActivityStep
+                                            key={activity.id}
+                                            activity={activity}
+                                            last={index === segment.activities.length - 1}
+                                            onCite={onCite}
+                                        />
+                                    ))}
+                                </ol>
+                            ) : reasoning.parallelLayout === 'split' ? (
+                                <ParallelSplitView
+                                    key={segment.key}
+                                    groups={segment.groups}
+                                    running={running}
+                                    onCite={onCite}
+                                />
+                            ) : (
+                                <ParallelStations
+                                    key={segment.key}
+                                    groups={segment.groups}
+                                    running={running}
+                                    onCite={onCite}
+                                />
+                            )
+                        )}
+                    </div>
                 ) : (
                     <ol className={styles.steps} aria-label="执行步骤">
                         {activities.map((activity, index) => (

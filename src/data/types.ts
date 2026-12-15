@@ -42,7 +42,9 @@ export interface Activity {
     readonly seq?: number;
     /** 协议对齐字段：后端原始 5 态。 */
     readonly eventStatus?: AgentEventStatus;
-    /** 多智能体并行归属字段：单次执行 ID、角色与并行重叠说明。 */
+    /** 多智能体并行归属字段：所属并行阶段组、单次执行 ID、角色与并行重叠说明。 */
+    readonly parallelGroupId?: string;
+    readonly parallelGroupTitle?: string;
     readonly attemptId?: string;
     readonly actorRole?: ActorRole;
     readonly attemptLabel?: string;

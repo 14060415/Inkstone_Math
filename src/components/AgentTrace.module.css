@@ -45,6 +45,7 @@
 
 /* 摘要行展示最近一步的步骤名；流光状态统一由回复左下角的「生成中」承担，避免双流光。 */
 .summaryCurrent {
+    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -54,7 +55,6 @@
 
 .summaryMeta {
     flex: none;
-    margin-left: auto;
     font-size: var(--font-size-xs);
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
@@ -79,14 +79,39 @@
     list-style: none;
 }
 
-/* 多智能体并行过程：向普通 AgentTrace 克制单色风格靠拢，仅在顶部提供紧凑的弱化子 Agent 切换条。 */
+/* 混合分段流：普通步骤段与多组并行协作块垂直衔接。 */
+.segmentedFlow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+/* 多智能体并行过程：向普通 AgentTrace 克制单色风格靠拢，仅在顶部提供紧凑的弱化子 Agent 切换条；
+   整组设 240px 最大高度并内部滚动，避免多组并行模块同步更新时无限增高。 */
 .parallelBox {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-6);
-    margin: var(--spacing-2) var(--spacing-8) var(--spacing-4);
+    max-height: calc(var(--spacing-48) * 5);
+    overflow-y: auto;
+    margin: var(--spacing-2) var(--spacing-8) var(--spacing-6);
     padding-left: var(--spacing-12);
+    padding-right: var(--spacing-4);
     border-left: var(--dimension-border-width) solid var(--separator);
+}
+
+.parallelHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6);
+}
+
+.parallelIcon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--muted-foreground);
 }
 
 .stationBar {

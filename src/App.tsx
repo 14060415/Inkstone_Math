@@ -23,8 +23,8 @@ import { loadPlan, savePlan, type PlanId } from './data/plan';
 import { usePanelLayout, LAYOUT_BREAKPOINTS } from './lib/panel-layout';
 import styles from './App.module.css';
 
-/* v7：隐藏并行方案二会话入口（保留代码），切换存档 key 使全部对话页同步更新。 */
-const STORAGE_KEY = 'inkstone-math-prototype-v7';
+/* v10：两组完整 4 智能体并行协作示意，递增存档 key 刷新最近对话。 */
+const STORAGE_KEY = 'inkstone-math-prototype-v10';
 
 interface Persisted {
     readonly conversations: readonly Conversation[];
@@ -264,6 +264,19 @@ export default function App(): React.JSX.Element {
 
     useEffect(() => {
         document.documentElement.dataset.theme = 'light';
+    }, []);
+
+    /* 保持并行演示样本（最近对话与首页案例）与最新代码同步，避免旧存档或 HMR 缓存残留。 */
+    useEffect(() => {
+        const freshSeed = SEED_CONVERSATIONS.find(item => item.id === 'c-ricci-parallel');
+        const freshCase = CASE_CONVERSATIONS.find(item => item.id === 'case-ricci-parallel');
+        setConversations(current =>
+            current.map(item => {
+                if (item.id === 'c-ricci-parallel' && freshSeed) return freshSeed;
+                if (item.id === 'case-ricci-parallel' && freshCase) return freshCase;
+                return item;
+            })
+        );
     }, []);
 
     useEffect(() => {
@@ -660,52 +673,140 @@ export default function App(): React.JSX.Element {
             let delay = 350;
             const activities = reasoningMessage?.activities ?? [];
             if (reasoningMessage) {
-                const stepCount = Math.max(1, activities.length);
-                for (let step = 0; step < stepCount; step += 1) {
-                    const stepProgress = 16 + Math.round(((step + 1) / stepCount) * 34);
-                    const currentStep = step;
-                    schedule(() => {
-                        const visibleActivities = activities.length
-                            ? activities.slice(0, currentStep + 1).map((act, idx) => ({
-                                  ...act,
-                                  status: (idx === currentStep ? 'running' : 'done') as 'running' | 'done',
-                              }))
-                            : undefined;
-                        const visibleCount =
-                            template.agentId === 'co-forest' && template.graph.length > 0
-                                ? Math.max(
-                                      1,
-                                      Math.min(
-                                          template.graph.length,
-                                          Math.ceil(((currentStep + 1) / stepCount) * template.graph.length)
+                const hasTwoParallelGroups =
+                    activities.some(a => a.parallelGroupId === 'stage-1') &&
+                    activities.some(a => a.parallelGroupId === 'stage-2');
+
+                if (hasTwoParallelGroups) {
+                    /* 演示性并行重叠：两组 4 智能体几乎同时启动并交错推进，直观呈现上下两组同步输出与 240px 内部滚动。 */
+                    const pre = activities.filter(a => !a.parallelGroupId && a.id.includes('-pre-'));
+                    const g1 = activities.filter(a => a.parallelGroupId === 'stage-1');
+                    const mid = activities.filter(a => !a.parallelGroupId && a.id.includes('-mid-'));
+                    const g2 = activities.filter(a => a.parallelGroupId === 'stage-2');
+                    const post = activities.filter(a => !a.parallelGroupId && a.id.includes('-post-'));
+
+                    const frames: { readonly visible: readonly string[]; readonly running: readonly string[] }[] = [
+                        { visible: [pre[0]?.id].filter(Boolean), running: [pre[0]?.id].filter(Boolean) },
+                        {
+                            visible: pre.map(a => a.id),
+                            running: [pre[pre.length - 1]?.id].filter(Boolean),
+                        },
+                        {
+                            visible: [...pre, g1[0], g1[2]].filter(Boolean).map(a => a.id),
+                            running: [g1[0]?.id, g1[2]?.id].filter(Boolean),
+                        },
+                        /* 两组并行重叠开始：stage-1 仍在执行，stage-2 同步启动 */
+                        {
+                            visible: [...pre, ...g1.slice(0, 4), ...mid, g2[0], g2[2]]
+                                .filter(Boolean)
+                                .map(a => a.id),
+                            running: [g1[1]?.id, g1[3]?.id, g2[0]?.id, g2[2]?.id].filter(Boolean),
+                        },
+                        {
+                            visible: [...pre, ...g1.slice(0, 5), ...mid, ...g2.slice(0, 4)]
+                                .filter(Boolean)
+                                .map(a => a.id),
+                            running: [g1[4]?.id, g2[1]?.id, g2[3]?.id].filter(Boolean),
+                        },
+                        {
+                            visible: [...pre, ...g1, ...mid, ...g2.slice(0, 5)]
+                                .filter(Boolean)
+                                .map(a => a.id),
+                            running: [g1[5]?.id, g2[4]?.id].filter(Boolean),
+                        },
+                        {
+                            visible: [...pre, ...g1, ...mid, ...g2, post[0]]
+                                .filter(Boolean)
+                                .map(a => a.id),
+                            running: [g2[5]?.id, post[0]?.id].filter(Boolean),
+                        },
+                        {
+                            visible: activities.map(a => a.id),
+                            running: [post[post.length - 1]?.id].filter(Boolean),
+                        },
+                    ];
+
+                    frames.forEach((frame, index) => {
+                        const stepProgress = 16 + Math.round(((index + 1) / frames.length) * 34);
+                        const visibleSet = new Set(frame.visible);
+                        const runningSet = new Set(frame.running);
+                        schedule(() => {
+                            const visibleActivities = activities
+                                .filter(act => visibleSet.has(act.id))
+                                .map(act => ({
+                                    ...act,
+                                    status: (runningSet.has(act.id) ? 'running' : 'done') as 'running' | 'done',
+                                }));
+                            patch(caseId, current => {
+                                const nextReasoning: Message = {
+                                    ...reasoningMessage,
+                                    status: 'running',
+                                    createdAt: now(),
+                                    activities: visibleActivities,
+                                };
+                                const hasReasoning = current.messages.some(m => m.id === reasoningMessage.id);
+                                return {
+                                    ...current,
+                                    progress: stepProgress,
+                                    updatedAt: now(),
+                                    messages: hasReasoning
+                                        ? current.messages.map(m =>
+                                              m.id === reasoningMessage.id ? nextReasoning : m
+                                          )
+                                        : [...current.messages, nextReasoning],
+                                };
+                            });
+                        }, delay);
+                        delay += 680;
+                    });
+                } else {
+                    const stepCount = Math.max(1, activities.length);
+                    for (let step = 0; step < stepCount; step += 1) {
+                        const stepProgress = 16 + Math.round(((step + 1) / stepCount) * 34);
+                        const currentStep = step;
+                        schedule(() => {
+                            const visibleActivities = activities.length
+                                ? activities.slice(0, currentStep + 1).map((act, idx) => ({
+                                      ...act,
+                                      status: (idx === currentStep ? 'running' : 'done') as 'running' | 'done',
+                                  }))
+                                : undefined;
+                            const visibleCount =
+                                template.agentId === 'co-forest' && template.graph.length > 0
+                                    ? Math.max(
+                                          1,
+                                          Math.min(
+                                              template.graph.length,
+                                              Math.ceil(((currentStep + 1) / stepCount) * template.graph.length)
+                                          )
                                       )
-                                  )
-                                : 0;
-                        patch(caseId, current => {
-                            const nextReasoning: Message = {
-                                ...reasoningMessage,
-                                status: 'running',
-                                createdAt: now(),
-                                activities: visibleActivities,
-                            };
-                            const hasReasoning = current.messages.some(m => m.id === reasoningMessage.id);
-                            return {
-                                ...current,
-                                progress: stepProgress,
-                                updatedAt: now(),
-                                graph:
-                                    visibleCount > 0
-                                        ? template.graph.slice(0, visibleCount)
-                                        : current.graph,
-                                messages: hasReasoning
-                                    ? current.messages.map(m =>
-                                          m.id === reasoningMessage.id ? nextReasoning : m
-                                      )
-                                    : [...current.messages, nextReasoning],
-                            };
-                        });
-                    }, delay);
-                    delay += 550;
+                                    : 0;
+                            patch(caseId, current => {
+                                const nextReasoning: Message = {
+                                    ...reasoningMessage,
+                                    status: 'running',
+                                    createdAt: now(),
+                                    activities: visibleActivities,
+                                };
+                                const hasReasoning = current.messages.some(m => m.id === reasoningMessage.id);
+                                return {
+                                    ...current,
+                                    progress: stepProgress,
+                                    updatedAt: now(),
+                                    graph:
+                                        visibleCount > 0
+                                            ? template.graph.slice(0, visibleCount)
+                                            : current.graph,
+                                    messages: hasReasoning
+                                        ? current.messages.map(m =>
+                                              m.id === reasoningMessage.id ? nextReasoning : m
+                                          )
+                                        : [...current.messages, nextReasoning],
+                                };
+                            });
+                        }, delay);
+                        delay += 550;
+                    }
                 }
             }
 

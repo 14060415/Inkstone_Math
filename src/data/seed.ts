@@ -1,4 +1,5 @@
 import type {
+    Activity,
     AgentId,
     Conversation,
     ConversationStatus,
@@ -35,6 +36,24 @@ function node(
     extra: Partial<GraphNode> = {}
 ): GraphNode {
     return { id, parentId, type, summary, status, deps, ...extra };
+}
+
+function think(
+    id: string,
+    durationSeconds: number,
+    detail: string,
+    status: Activity['status'] = 'done'
+): Activity {
+    return { id, kind: 'thinking', title: '思考', status, durationSeconds, detail };
+}
+
+function tool(
+    id: string,
+    title: string,
+    detail: string,
+    status: Activity['status'] = 'done'
+): Activity {
+    return { id, kind: 'tool', title, status, detail };
 }
 
 /* ------------------------------------------------------------------ */
@@ -165,6 +184,33 @@ const cdMessages: Message[] = [
         attachments: [cdFiles[0]],
     },
     {
+        id: 'md-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'deepseek-v4',
+        createdAt: T('13:09'),
+        activities: [
+            think(
+                'cd-a-1',
+                2.8,
+                '按用户约束锁定范围为 Sylow 第一定理（存在性与指数公式），跳过共轭性；优先检索 Mathlib4 中 `GroupTheory.Sylow` 与素因子幂次分解引理，避免重复构造群作用框架。'
+            ),
+            tool(
+                'cd-a-2',
+                '检索 Mathlib 定义',
+                'lean.search() · 定位 `exists_isPGroup_of_dvd_card` 与 `card_pSubsets_mod_p`'
+            ),
+            tool(
+                'cd-a-3',
+                '拆解依赖引理',
+                'dag.build() · 将轨道-稳定子（d2）与 p-子集计数（d3）挂入证明 DAG'
+            ),
+        ],
+        content: '已定位 Mathlib4 既有定义并完成证明 DAG 拆解。',
+    },
+    {
         id: 'md-2',
         role: 'agent',
         type: 'text',
@@ -191,6 +237,38 @@ const cdMessages: Message[] = [
 2. \`card_pSubsets_mod_p\`：p-子集个数在对 p 取模下与 |G|/p^k 同余。
 
 两条引理在 \`GroupTheory.Sylow\` 与 \`Data.Nat.Factorization\` 下均可直接引用，依赖已入图。`,
+    },
+    {
+        id: 'md-2b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'deepseek-v4',
+        createdAt: T('13:26'),
+        activities: [
+            think(
+                'cd-a-4',
+                3.6,
+                '由 `exists_isPGroup_of_dvd_card` 取到极小/最大 p-子群后，用 `IsPGroup.card_eq_or_dvd` 与 `Nat.factorization` 闭合指数公式 `P.index = p ^ ...`，随后交由独立 Lean 内核终审。'
+            ),
+            tool(
+                'cd-a-5',
+                '生成 Lean 4 证明',
+                'prover.emit() · 补全 `Sylow.lean` 轨道-稳定子与指数分解证明体'
+            ),
+            tool(
+                'cd-a-6',
+                'Lean 内核终审',
+                'lean.check() · Mathlib4 @ v4.19 编译通过（0 error / 0 sorry / 无新增公理，41 s）'
+            ),
+            tool(
+                'cd-a-7',
+                '归档检查报告与 DAG',
+                'artifacts.save() · 输出 `sylow-check-report.md`、`sylow-dag.json`、`sylow-dependency.png`'
+            ),
+        ],
+        content: 'Lean 4 证明已通过内核终审并归档全部产物。',
     },
     {
         id: 'md-3',
@@ -284,6 +362,44 @@ const cpMessages: Message[] = [
         createdAt: T('14:20'),
         content: '按树宽分解把图同态计数拆开，主链要能落地到复杂度界；多重边和 k 随 n 变化的两处先给我判断。',
         attachments: [cpFiles[0]],
+    },
+    {
+        id: 'mp-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('14:46'),
+        activities: [
+            think(
+                'cp-a-1',
+                4.2,
+                '沿着树宽 k 分解树把全局同态计数拆为相邻 bag 交集上的条件乘积，优先打通主链 O(n^{k+1}) 复杂度界，再单独检验多重边修正与 k(n) 渐近两条分支。'
+            ),
+            tool(
+                'cp-a-2',
+                '组织研究方向',
+                '建立主命题 p1，确定「因子图乘积 → bag 归约 → 单 bag 上界」主链'
+            ),
+            tool(
+                'cp-a-3',
+                '分解待解决问题',
+                '拆出引理 P1/P2（已闭合）、多重边重数修正（P4）与变树宽渐近（P5）'
+            ),
+            tool(
+                'cp-a-4',
+                '校验中间结论',
+                '按度数直接修正多重边失败：缺少一般重数上界（写入节点 p4）',
+                'failed'
+            ),
+            tool(
+                'cp-a-5',
+                '审阅研究结果',
+                '第 6 轮资源耗尽，标为部分完成并保留 P4 / P5 待续推节点'
+            ),
+        ],
+        content: '第 6 轮协同展开完成：主链 P1–P3 闭合，P4 否决原因与 P5 待办已落图。',
     },
     {
         id: 'mp-2',
@@ -468,6 +584,33 @@ const c1Messages: Message[] = [
         attachments: [c1Files[0], c1Files[1]],
     },
     {
+        id: 'm1-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:05'),
+        activities: [
+            think(
+                'c1-a-0',
+                2.4,
+                '先读取上传的 3-SAT 相变笔记与阈值文献，按 Frame 阶段把不可满足侧（一阶矩上界）与可满足侧（二阶矩下界）拆成两条独立引理。'
+            ),
+            tool(
+                'c1-a-0b',
+                '检索相变阈值文献',
+                'paper.read() · 对齐 Monasson 1999 退火边界与 Achlioptas–Moore 二阶矩常数'
+            ),
+            tool(
+                'c1-a-0c',
+                '整理初始引理陈述',
+                'lemma.frame() · 生成引理 1（m/n ≥ 4.51）与引理 2（m/n ≤ 4.03）'
+            ),
+        ],
+        content: '已读取附件并完成 Frame 阶段的双向引理拆解。',
+    },
+    {
         id: 'm1-2',
         role: 'agent',
         type: 'text',
@@ -585,6 +728,35 @@ theorem sat_threshold_upper (ε : ℝ) (hε : 0 < ε) :
             '把引理 2 的常数再紧一些，参考 Friedgut 的 Fourier 分析方法；同时把失败的尝试也记录进图谱，别丢掉。',
     },
     {
+        id: 'm1-5b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'verymath',
+        modelId: 'deepseek-v4',
+        createdAt: T('10:39'),
+        activities: [
+            think(
+                'c1-a-6',
+                3.1,
+                '先检验 Friedgut 熵方法直接界定阈值是否能将下界推过 4.10；若常数差过大则留存失败节点 n4，立即改写为 Fourier 基底上的二阶矩估计。'
+            ),
+            tool(
+                'c1-a-7',
+                '尝试 Friedgut 熵方法',
+                '数值核对常数差 0.09，未满足 m/n ≤ 4.10 目标，记入节点 n4',
+                'failed'
+            ),
+            tool(
+                'c1-a-8',
+                '切换 Fourier 基底二阶矩估计',
+                '正在核对局部引理独立性条件并写入子问题节点 n5',
+                'running'
+            ),
+        ],
+        content: '已记录 Friedgut 熵方法失败尝试（n4），正在推进 Fourier 基底二阶矩收紧（n5）。',
+    },
+    {
         id: 'm1-6',
         role: 'agent',
         type: 'text',
@@ -674,6 +846,43 @@ const c2Messages: Message[] = [
         content:
             '请把 Erdős–Ko–Rado 定理形式化：$\\mathcal{A} \\subseteq \\binom{[n]}{k}$ 为相交族且 $n \\ge 2k$，则 $|\\mathcal{A}| \\le \\binom{n-1}{k-1}$。先给我 Lean 陈述，等我核对后再证明。',
         attachments: [c2Files[0]],
+    },
+    {
+        id: 'm2-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'sage-turing',
+        modelId: 'deepseek-v4',
+        createdAt: T('09:16'),
+        activities: [
+            think(
+                'c2-a-1',
+                3.4,
+                '需确保形式化陈述严格忠实于自然语言命题：用 `Finset (Fin n)` 表达 [n] 的子集，优先用含固定元素 0 的滤子基数替代直接写组合数，降低后续归纳与双射证明摩擦，并在检查点请求人工确认。'
+            ),
+            tool(
+                'c2-a-2',
+                '检索 Mathlib4 定义',
+                'lean.search() · 确认 `Finset.card` 与 `(s ∩ t).Nonempty` 在 Mathlib4 可直接复用'
+            ),
+            tool(
+                'c2-a-3',
+                '生成 Lean 4 陈述',
+                'formalize.statement() · 输出 `ekr_bound` 并写入 `EKR.lean`'
+            ),
+            tool(
+                'c2-a-4',
+                'Lean 类型检查',
+                'lean.typecheck() · 陈述签名编译通过，零隐式类型转换告警'
+            ),
+            tool(
+                'c2-a-5',
+                '生成语义审查清单',
+                'checkpoint.prepare() · 整理研究对象、假设、量词依赖与结论项核对表（待签字）'
+            ),
+        ],
+        content: '已完成陈述形式化与类型检查，生成语义审查检查点等待确认。',
     },
     {
         id: 'm2-2',
@@ -866,6 +1075,39 @@ const c3Messages: Message[] = [
             '用 CoForest 协同证明 Y 型河网单物种反应—扩散—平流模型正稳态的存在性与唯一性：证明正稳态存在当且仅当 $\\lambda_1 > 0$，且存在时必唯一。',
     },
     {
+        id: 'm3-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 's2',
+        createdAt: T('08:49'),
+        activities: [
+            think(
+                'c3-a-0',
+                4.1,
+                '先继承「Y 型河网特征函数分类」中的自伴变量代换 uᵢ = e^(βx)vᵢ（节点 rs2），将存在性拆为与主特征函数 Φ 作内积（必要性 rs3）和 εΦ / MΦ 上下解单调迭代（充分性 rs4），再推演唯一性商比估计。'
+            ),
+            tool(
+                'c3-a-0b',
+                '组织研究方向',
+                '复用继承记忆 rs2，拆出存在性双向引理（rs3 / rs4）与唯一性收口'
+            ),
+            tool(
+                'c3-a-0c',
+                '整理中间结论',
+                '完成存在性充要条件（正稳态 ⟺ λ₁ > 0）全部推导步骤'
+            ),
+            tool(
+                'c3-a-0d',
+                '审阅研究结果',
+                '第 1–2 轮审阅 verdict: partial · 指出末尾 z=v/w 唯一性论证截断（节点 rs5）',
+                'failed'
+            ),
+        ],
+        content: '前两轮已完成存在性双向论证，并锁定唯一性商比截断缺口（rs5）。',
+    },
+    {
         id: 'm3-2',
         role: 'agent',
         type: 'text',
@@ -965,6 +1207,34 @@ const conversation4: Conversation = {
             content: '找一条不依赖代数拓扑的初等证明路线，允许分多轮。',
         },
         {
+            id: 'm4-1b',
+            role: 'agent',
+            type: 'reasoning',
+            status: 'done',
+            agentId: 'verymath',
+            modelId: 's2',
+            createdAt: T('08:11'),
+            activities: [
+                think(
+                    'c4-a-1',
+                    3.9,
+                    '尝试避开度理论与同调群，将 Sⁿ → ℝⁿ 连续对径映射离散化为单纯剖分与 Tucker 引理等价组合覆盖问题，并测试关键维数依赖不等式能否自动闭合。'
+                ),
+                tool(
+                    'c4-a-2',
+                    '检索初等组合覆盖路线',
+                    'literature.search() · 匹配八面体剖分与 Ky Fan 组合引理替代路线'
+                ),
+                tool(
+                    'c4-a-3',
+                    '运行符号计算核验',
+                    'symbolic.solve() · 覆盖引理维数依赖不等式求解超时（600 s），保留 3 次尝试记录',
+                    'failed'
+                ),
+            ],
+            content: '初等组合覆盖路线在维数依赖不等式核验时内核超时（600 s）。',
+        },
+        {
             id: 'm4-2',
             role: 'agent',
             type: 'text',
@@ -1004,6 +1274,33 @@ const conversation5: Conversation = {
             content: '估计稀疏图上的 $R(3, k)$ 下界，先不要跑完整搜索，给方向即可。',
         },
         {
+            id: 'm5-1b',
+            role: 'agent',
+            type: 'reasoning',
+            status: 'done',
+            agentId: 'co-forest',
+            modelId: 's2',
+            createdAt: T('07:41'),
+            activities: [
+                think(
+                    'c5-a-1',
+                    2.1,
+                    '遵循用户指令只给求解方向不跑完整搜索：先用 G(n,p) 一阶矩删除法给出基准下界 (k / log k)^(3/2)，再标出随机过程（Kim / Bohman）局部修正方向。'
+                ),
+                tool(
+                    'c5-a-2',
+                    '组织研究方向',
+                    '建立主命题节点 r1：G(n,p) 一阶矩基准 + 局部修正支线'
+                ),
+                tool(
+                    'c5-a-3',
+                    '分解待解决问题',
+                    '产出方向摘要后按用户手动中止停止深层展开'
+                ),
+            ],
+            content: '已确立一阶矩与局部修正方向，任务随后手动中止。',
+        },
+        {
             id: 'm5-2',
             role: 'agent',
             type: 'text',
@@ -1039,6 +1336,8 @@ interface ArchiveSeed {
     readonly createdAt: string;
     readonly updatedAt: string;
     readonly prompt: string;
+    readonly reasoningSummary: string;
+    readonly activities: readonly Activity[];
     readonly summary: string;
 }
 
@@ -1052,6 +1351,17 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-12-04', '16:40'),
         updatedAt: day('2026-12-04', '17:12'),
         prompt: '梳理 Kakeya 猜想在三维的最新进展，重点看 Wang–Zahl 之后的改进方向。',
+        reasoningSummary: '已检索 5 篇三维 Kakeya 核心文献，对齐不同工作对 δ-管状集交叠估计的记号差异。',
+        activities: [
+            think(
+                'c6-a-1',
+                3.5,
+                '先按时间线锚定 Fefferman 反例、Wolff 刷子论证、Katz–Tao 多项式方法与 Wang–Zahl 三维突破，再重点对比后续把维数下界推过 2.5 的两条技术路径。'
+            ),
+            tool('c6-a-2', '检索文献', 'arxiv.search() · 筛出 5 篇三维 Kakeya 与管状集交叠估计关键论文'),
+            tool('c6-a-3', '交叉核对记号', 'notes.align() · 统一各篇关于 δ-管状集覆盖数与重数条件的写法'),
+            tool('c6-a-4', '整理研究报告', 'report.write() · 汇总路线脉络与当前瓶颈'),
+        ],
         summary:
             '已整理 5 篇关键工作的时间线：从 Fefferman 的管状集方法，到 Wang–Zahl 的三维反例，再到后续把维数下界推到 2.5 以上的两条技术路线。当前瓶颈集中在管状集的交叠估计，各篇对 δ 的依赖写法并不统一。',
     },
@@ -1064,6 +1374,16 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-12-04', '09:50'),
         updatedAt: day('2026-12-04', '10:35'),
         prompt: '不用筛法，只用初等计数给出相邻素数间隙的一个显式上界，允许常数很松。',
+        reasoningSummary: '绕开筛法主项估计，采用最小素因子分类计数推导显式常数 480。',
+        activities: [
+            think(
+                'c7-a-1',
+                2.9,
+                '不使用 Selberg/Brun 筛法时，可将区间 (x, x+y] 中的合数按最小素因子 p ≤ √(x+y) 划分，并结合 Chebyshev 阶估计控制余项得到显式常数。'
+            ),
+            tool('c7-a-2', '初等计数推导', 'work.derive() · 按最小素因子上界化简区间内合数覆盖密度'),
+            tool('c7-a-3', '常数复核计算', 'python.check() · 数值检验小素数区间阈值，确定显式系数 480'),
+        ],
         summary:
             '得到相邻素数间隙不超过 480 倍对数平方的显式估计。关键步骤是把区间内的合数按最小素因子分类计数，绕开筛法里的主项估计；常数还有很大压缩空间。',
     },
@@ -1076,6 +1396,16 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-12-03', '14:30'),
         updatedAt: day('2026-12-03', '15:20'),
         prompt: 'Ghys 猜想现在有哪些可验证的特殊情形？想把结论整理成一条清晰的推理链。',
+        reasoningSummary: '已拆出共轭性与临界点有限两类可验证特殊情形，因墨点不足在深度验证前暂停。',
+        activities: [
+            think(
+                'c8-a-1',
+                3.2,
+                '围绕圆周微分同胚的解析扰动与旋转数稳定性，把 Ghys 猜想拆成「解析共轭性」与「有限临界点刚性」两个可独立核查的分支。'
+            ),
+            tool('c8-a-2', '检索动力系统文献', 'arxiv.search() · 定位旋转数局部稳定性引理与已发表特殊情形'),
+            tool('c8-a-3', '梳理推理链', 'lemma.chain() · 整理初步推导链，等待补充算力后继续展开'),
+        ],
         summary:
             '把猜想拆成两个相对独立的命题：圆周映射在解析扰动下的共轭性，以及临界点有限时的刚性。已发表的特殊情形都依赖同一个引理——旋转数在解析扰动下局部稳定。',
     },
@@ -1088,6 +1418,17 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-12-02', '09:10'),
         updatedAt: day('2026-12-02', '09:48'),
         prompt: '用 CoForest 递归搜索 R(3,9) 的构造下界，每一轮保留失败分支的原因。',
+        reasoningSummary: '在 4 条构造分支上完成协同搜索，2 条命中 R(3,9) ≥ 36，2 条记为独立数超限失败。',
+        activities: [
+            think(
+                'c9-a-1',
+                4.0,
+                '在 35 阶循环/局部对称图族上构造无三角形图，并行检验最大独立集是否严格小于 9；不满足条件的分支保留反例独立集并写入节点原因。'
+            ),
+            tool('c9-a-2', '组织研究方向', '拆解为 4 条循环差集构造分支并挂入问题森林'),
+            tool('c9-a-3', '校验中间结论', '其中 2 条分支出现 9 元独立集，已记录反例并标记放弃', 'failed'),
+            tool('c9-a-4', '审阅研究结果', '其余 2 条分支验证无三角形且 α(G) < 9，确立 R(3,9) ≥ 36'),
+        ],
         summary:
             '递归搜索在 4 条构造分支上给出 R(3,9) ≥ 36 的显式图，其中 2 条分支因临界图不满足独立数条件判为失败。失败原因已写入节点，下一轮可换随机种子重试。',
     },
@@ -1100,6 +1441,16 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-11-28', '19:20'),
         updatedAt: day('2026-11-28', '20:06'),
         prompt: '把双计数恒等式形式化：先对 x 计数再对 y 计数，两种求和顺序结果相同。',
+        reasoningSummary: '已完成 `Finset.sum_comm` 与 `Finset.card_filter` 组合陈述并编译通过，进入证明前因墨点不足暂停。',
+        activities: [
+            think(
+                'c10-a-1',
+                2.5,
+                '将双计数谓词 `R : α → β → Prop` 直接落在 `Finset.product` 与 `Finset.sum_comm` 上，避免手写重集计数引理。'
+            ),
+            tool('c10-a-2', '检索 Mathlib4 定义', 'lean.search() · 匹配 `Finset.sum_comm` 与 `Finset.card_filter`'),
+            tool('c10-a-3', 'Lean 陈述编译检查', 'lean.typecheck() · 语义审查与量词顺序校验通过'),
+        ],
         summary:
             '陈述已通过编译：用 Finset.sum_comm 与 Finset.card_filter 组合，避免引入额外的多重集定义。语义审查确认量词顺序与原命题一致，可直接进入证明阶段。',
     },
@@ -1112,6 +1463,16 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-11-24', '13:30'),
         updatedAt: day('2026-11-24', '14:02'),
         prompt: '讨论有限单纯复形上同调群的可计算性，先不跑代码，只给判断。',
+        reasoningSummary: '已完成 Smith 标准形复杂度判断与边界矩阵规模分析，第 2 轮文献核对时手动中止。',
+        activities: [
+            think(
+                'c11-a-1',
+                2.2,
+                '按整数系数链复形边界矩阵 ∂_k 给出 Smith 标准形可计算性结论与 O(m^3) 量级代价，先不生成稀疏消元代码。'
+            ),
+            tool('c11-a-2', '分析算法复杂度', 'complexity.check() · 核对整数矩阵 Smith 标准形三次复杂度界'),
+            tool('c11-a-3', '第二轮文献核对', '已整理参考笔记，随后按用户操作手动中止任务'),
+        ],
         summary:
             '结论是整数系数下同调群可计算但代价高：Smith 标准形的时间复杂度对边界矩阵规模是三次量级。任务在第二轮文献核对时被手动中止，已产出的笔记保留在工作空间。',
     },
@@ -1124,12 +1485,27 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         createdAt: day('2026-11-18', '10:40'),
         updatedAt: day('2026-11-18', '11:30'),
         prompt: '把 Schur 定理现有的 Lean 证明重构成更短的版本，去掉临时引理。',
+        reasoningSummary: '重构在主证明模算术闭合步骤失败，`omega` 无法直接消去模幂中间引理。',
+        activities: [
+            think(
+                'c12-a-1',
+                3.0,
+                '尝试内联原证明中的 3 条辅助引理并改写为单定理结构，观察 `omega` 与 `simp` 能否自动闭合剩余目标。'
+            ),
+            tool('c12-a-2', '重构 Lean 证明脚本', 'prover.refactor() · 移除 3 条临时引理，合并主证明分支'),
+            tool(
+                'c12-a-3',
+                'Lean 内核编译检查',
+                'lean.check() · `omega` 在模幂步超时未闭合，需补手工模幂引理',
+                'failed'
+            ),
+        ],
         summary:
             '重构在中间引理处失败：删掉临时引理后，主证明里的模算术步骤无法由 omega 自动闭合，需要补一个关于模幂的手工引理。失败位置与依赖已记录，可从断点继续。',
     },
 ];
 
-/** 轻量会话只保留一轮问答：摘要就是列表页的预览文案来源。 */
+/** 轻量会话补齐模型思考与工具调用记录，保证列表打开每条历史对话都能展开执行过程。 */
 const archivedConversations: readonly Conversation[] = ARCHIVE_SEEDS.map(item => ({
     id: item.id,
     title: item.title,
@@ -1147,6 +1523,17 @@ const archivedConversations: readonly Conversation[] = ARCHIVE_SEEDS.map(item =>
             status: 'done' as const,
             createdAt: item.createdAt,
             content: item.prompt,
+        },
+        {
+            id: `${item.id}-m1b`,
+            role: 'agent' as const,
+            type: 'reasoning' as const,
+            status: 'done' as const,
+            agentId: item.agentId,
+            modelId: item.modelId,
+            createdAt: item.updatedAt,
+            activities: item.activities,
+            content: item.reasoningSummary,
         },
         {
             id: `${item.id}-m2`,
@@ -1219,70 +1606,185 @@ with equality at $x$ for all unit $X$ if and only if $M$ is totally geodesic at 
             content: '',
             activities: [
                 {
-                    id: 'rc-a-1',
+                    id: 'rc-pre-1',
+                    kind: 'thinking',
+                    title: '解析题面与几何假设',
+                    status: 'done',
+                    durationSeconds: 6,
+                    detail: '读取 `problem.md`：确认环境空间为常截面曲率 $-1$ 的双曲空间 $\\mathbb{H}^{n+p}$，子流形 $M^n$ 极小（平均曲率向量 $H=0$），且不限制余维数 $p \\ge 1$。',
+                },
+                {
+                    id: 'rc-pre-2',
+                    kind: 'tool',
+                    title: '冻结命题陈述与证明目标',
+                    status: 'done',
+                    detail: 'freeze_problem · 目标拆解为「阶段一：Gauss 方程与 Ricci 缩并」「阶段二：全测地刚性充要条件与终审」',
+                },
+                {
+                    id: 'rc-g1-1',
                     kind: 'thinking',
                     title: '拆解 Gauss 方程与极小性条件',
                     status: 'done',
                     durationSeconds: 14,
-                    attemptId: 'attempt-01-main',
+                    parallelGroupId: 'stage-1',
+                    attemptId: 'g1-attempt-01-main',
                     actorRole: 'main',
                     attemptLabel: '主控调度 · 证明蓝图拆解',
                     parallelNote: '与 Explorer 并行 131.2s',
                     detail: '将目标分解为两条可并行攻关的子链：(1) 由 Gauss 方程推导双曲空间中子流形的 Ricci 曲率恒等式；(2) 利用极小性 $H = \\operatorname{tr} B = 0$ 消去平均曲率项并验证等号刚性。',
                 },
                 {
-                    id: 'rc-a-2',
+                    id: 'rc-g1-2',
                     kind: 'tool',
                     title: '派发并行探索任务',
                     status: 'done',
-                    attemptId: 'attempt-01-main',
+                    parallelGroupId: 'stage-1',
+                    attemptId: 'g1-attempt-01-main',
                     actorRole: 'main',
                     attemptLabel: '主控调度 · 证明蓝图拆解',
                     detail: 'spawn_attempt(explorer) · 并行核验法丛正交标架下的二阶基本形式范数符号',
                 },
                 {
-                    id: 'rc-a-3',
+                    id: 'rc-g1-3',
                     kind: 'thinking',
                     title: '验证 Gauss 方程缩并项符号',
                     status: 'done',
                     durationSeconds: 11,
-                    attemptId: 'attempt-02-explorer',
+                    parallelGroupId: 'stage-1',
+                    attemptId: 'g1-attempt-02-explorer',
                     actorRole: 'explorer',
                     attemptLabel: '探索分支 · 曲率张量缩并',
                     parallelNote: '与 Main 并行 131.2s',
                     detail: '在切空间标准正交基 $\\{e_1=X, e_2, \\dots, e_n\\}$ 下对 Gauss 方程关于 $i=1\\dots n$ 求和，核对常曲率 $-1$ 项给出 $-(n-1)$，并检查第二基本形式缩并项 $\\langle B(X,X), H\\rangle - \\sum_i \\|B(X,e_i)\\|^2$ 的符号约定。',
                 },
                 {
-                    id: 'rc-a-4',
+                    id: 'rc-g1-4',
                     kind: 'tool',
                     title: '符号探针核验',
                     status: 'done',
-                    attemptId: 'attempt-02-explorer',
+                    parallelGroupId: 'stage-1',
+                    attemptId: 'g1-attempt-02-explorer',
                     actorRole: 'explorer',
                     attemptLabel: '探索分支 · 曲率张量缩并',
                     detail: '低维样本（n=2,3; p=1,2）张量缩并校验通过，确认负半定项无符号反转',
                 },
                 {
-                    id: 'rc-a-5',
+                    id: 'rc-g1-5',
                     kind: 'thinking',
                     title: '形式化全称等号刚性推演',
                     status: 'done',
                     durationSeconds: 9,
-                    attemptId: 'attempt-05-prover',
+                    parallelGroupId: 'stage-1',
+                    attemptId: 'g1-attempt-05-prover',
                     actorRole: 'prover',
                     attemptLabel: '证明执笔 · 刚性条件闭合',
                     detail: '若对所有单位 $X$ 等号成立，则 $\\sum_i \\|B(X,e_i)\\|^2 = 0 \\Rightarrow B(X, Y) = 0$ 对任意切向量 $X,Y$ 成立，即 $M$ 在 $x$ 点全测地。',
                 },
                 {
-                    id: 'rc-a-6',
+                    id: 'rc-g1-6',
                     kind: 'tool',
                     title: '独立全文审阅（PASS）',
                     status: 'done',
-                    attemptId: 'attempt-03-reviewer',
+                    parallelGroupId: 'stage-1',
+                    attemptId: 'g1-attempt-03-reviewer',
                     actorRole: 'reviewer',
                     attemptLabel: '独立审阅 · 终审校验',
                     parallelNote: '与 Prover 接力复核',
                     detail: 'review_verdict = PASS · 确认不依赖余维数 p=1 限制，极小性与全测地充要条件严密无缺口',
+                },
+                {
+                    id: 'rc-mid-1',
+                    kind: 'tool',
+                    title: '汇合首轮并行结果并启动二轮复核',
+                    status: 'done',
+                    detail: 'merge_stage(stage-1) · 首轮 4 智能体结果已汇合，触发第二组并行复核以展示多组并存场景',
+                },
+                {
+                    id: 'rc-g2-1',
+                    kind: 'thinking',
+                    title: '拆解 Gauss 方程与极小性条件（二轮复核）',
+                    status: 'done',
+                    durationSeconds: 12,
+                    parallelGroupId: 'stage-2',
+                    attemptId: 'g2-attempt-01-main',
+                    actorRole: 'main',
+                    attemptLabel: '主控调度 · 二轮一致性复核',
+                    parallelNote: '与 Explorer 并行 94.5s',
+                    detail: '复核余维数 $p>1$ 下的法丛联络与迹公式，确保两轮推导完全一致。',
+                },
+                {
+                    id: 'rc-g2-2',
+                    kind: 'tool',
+                    title: '派发二轮并行探索任务',
+                    status: 'done',
+                    parallelGroupId: 'stage-2',
+                    attemptId: 'g2-attempt-01-main',
+                    actorRole: 'main',
+                    attemptLabel: '主控调度 · 二轮一致性复核',
+                    detail: 'spawn_attempt(explorer) · 交叉核验极化恒等式边界',
+                },
+                {
+                    id: 'rc-g2-3',
+                    kind: 'thinking',
+                    title: '复核 Gauss 方程缩并项符号',
+                    status: 'done',
+                    durationSeconds: 9,
+                    parallelGroupId: 'stage-2',
+                    attemptId: 'g2-attempt-02-explorer',
+                    actorRole: 'explorer',
+                    attemptLabel: '探索分支 · 边界样本交叉验证',
+                    parallelNote: '与 Main 并行 94.5s',
+                    detail: '在高余维样本（n=4, p=3）上复核张量缩并符号与负半定性。',
+                },
+                {
+                    id: 'rc-g2-4',
+                    kind: 'tool',
+                    title: '高维符号探针核验',
+                    status: 'done',
+                    parallelGroupId: 'stage-2',
+                    attemptId: 'g2-attempt-02-explorer',
+                    actorRole: 'explorer',
+                    attemptLabel: '探索分支 · 边界样本交叉验证',
+                    detail: '高维样本（n=4; p=3）校验通过，无符号反转',
+                },
+                {
+                    id: 'rc-g2-5',
+                    kind: 'thinking',
+                    title: '复核全称等号刚性推演',
+                    status: 'done',
+                    durationSeconds: 8,
+                    parallelGroupId: 'stage-2',
+                    attemptId: 'g2-attempt-05-prover',
+                    actorRole: 'prover',
+                    attemptLabel: '证明执笔 · 刚性证明定稿',
+                    detail: '补齐极化恒等式细节并写入最终证明稿 `proof/proof.md`。',
+                },
+                {
+                    id: 'rc-g2-6',
+                    kind: 'tool',
+                    title: '二轮独立终审（PASS）',
+                    status: 'done',
+                    parallelGroupId: 'stage-2',
+                    attemptId: 'g2-attempt-03-reviewer',
+                    actorRole: 'reviewer',
+                    attemptLabel: '独立审阅 · 最终签核',
+                    parallelNote: '与 Prover 接力复核',
+                    detail: 'review_verdict = PASS · 两轮独立复核均通过，允许交付',
+                },
+                {
+                    id: 'rc-post-1',
+                    kind: 'thinking',
+                    title: '总装主定理证明与结论核对',
+                    status: 'done',
+                    durationSeconds: 5,
+                    detail: '全部 4 个蓝图节点（N1–N4）已闭合且独立审阅通过，整理最终面向研究者的自然语言证明稿。',
+                },
+                {
+                    id: 'rc-post-2',
+                    kind: 'tool',
+                    title: '归档证明稿与并行日志',
+                    status: 'done',
+                    detail: 'deliver_artifacts · 已写入 proof/proof.md 与 logs/parallel-summary.json',
                 },
             ],
         },
