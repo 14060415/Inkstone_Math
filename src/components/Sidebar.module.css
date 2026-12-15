@@ -320,8 +320,9 @@
     }
 }
 
-/* 部分完成：与等待确认同色（都需要留意），形状差异交给方案二的行首图标。 */
-.statusDot[data-status='partial'] {
+/* 部分完成 / 任务超时：与等待确认同色（都需要留意），形状差异交给方案二的行首图标。 */
+.statusDot[data-status='partial'],
+.statusDot[data-status='timeout'] {
     background: var(--status-warning-foreground);
 }
 

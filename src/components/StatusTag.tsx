@@ -18,6 +18,7 @@ const CONVERSATION_META: Record<ConversationStatus, { label: string; tone: Tone 
     waiting: { label: '等待确认', tone: 'warning' },
     done: { label: '已完成', tone: 'success' },
     partial: { label: '部分完成', tone: 'warning' },
+    timeout: { label: '任务超时', tone: 'warning' },
     failed: { label: '失败', tone: 'error' },
     stopped: { label: '已中止', tone: 'neutral' },
 };
@@ -44,6 +45,7 @@ const CONVERSATION_GLYPH: Record<ConversationStatus, React.ReactNode> = {
     waiting: <Clock3Icon size={16} aria-hidden="true" />,
     done: <CircleCheckIcon size={16} aria-hidden="true" />,
     partial: <CircleDotDashedIcon size={16} aria-hidden="true" />,
+    timeout: <Clock3Icon size={16} aria-hidden="true" />,
     failed: <CircleXIcon size={16} aria-hidden="true" />,
     stopped: <CircleSlashIcon size={16} aria-hidden="true" />,
 };

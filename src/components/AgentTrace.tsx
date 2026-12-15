@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
-import { LoadingIcon } from '@inkstone/ui';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, LoadingIcon, ScrollArea } from '@inkstone/ui';
 import {
     BrainIcon,
     ChevronDownIcon,
+    ChevronLeftIcon,
+    ChevronRightIcon,
     CircleXIcon,
     ListTreeIcon,
     WrenchIcon,
@@ -21,6 +23,7 @@ const ROLE_LABEL: Record<ActorRole, string> = {
 interface AttemptGroup {
     readonly attemptId: string;
     readonly role: ActorRole;
+    readonly tabName: string;
     readonly label: string;
     readonly parallelNote?: string;
     readonly activities: Activity[];
@@ -37,6 +40,7 @@ function groupByAttempt(activities: readonly Activity[]): AttemptGroup[] {
             group = {
                 attemptId: key,
                 role,
+                tabName: activity.attemptTabName ?? ROLE_LABEL[role],
                 label: activity.attemptLabel ?? ROLE_LABEL[role],
                 parallelNote: activity.parallelNote,
                 activities: [],
@@ -109,32 +113,102 @@ function ParallelStations({
     );
     const selected = groups.find(g => g.attemptId === selectedId) ?? groups[0];
 
+    /* 横向滚动条溢出检测与翻页箭头：对齐 Workspace 页签条（ScrollArea fade + 两侧翻页按钮）。 */
+    const tabsViewportRef = useRef<HTMLDivElement>(null);
+    const [overflowEnds, setOverflowEnds] = useState({ start: false, end: false });
+
+    const syncOverflowEnds = useCallback((): void => {
+        const viewport = tabsViewportRef.current;
+        if (!viewport) return;
+        const start = viewport.scrollLeft > 1;
+        const end = viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1;
+        setOverflowEnds(current => (current.start === start && current.end === end ? current : { start, end }));
+    }, []);
+
+    useEffect(() => {
+        const viewport = tabsViewportRef.current;
+        if (!viewport) return undefined;
+        syncOverflowEnds();
+        viewport.addEventListener('scroll', syncOverflowEnds, { passive: true });
+        const observer = new ResizeObserver(syncOverflowEnds);
+        observer.observe(viewport);
+        if (viewport.firstElementChild) observer.observe(viewport.firstElementChild);
+        return () => {
+            viewport.removeEventListener('scroll', syncOverflowEnds);
+            observer.disconnect();
+        };
+    }, [syncOverflowEnds, groups.length]);
+
+    const scrollTabsBy = (direction: -1 | 1): void => {
+        const viewport = tabsViewportRef.current;
+        if (!viewport) return;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        viewport.scrollBy({
+            left: direction * viewport.clientWidth * 0.8,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+    };
+
     return (
         <div className={styles.parallelBox}>
             <div className={styles.parallelHeader}>
                 <span className={styles.parallelIcon} title="多智能体并行" aria-hidden="true">
                     <ListTreeIcon size={14} />
                 </span>
-                <div className={styles.stationBar} role="tablist" aria-label="并行子智能体切换">
-                    {groups.map(group => {
-                        const isRunning = group.activities.some(a => a.status === 'running');
-                        const isSelected = group.attemptId === selected?.attemptId;
-                        return (
-                            <button
-                                key={group.attemptId}
-                                type="button"
-                                role="tab"
-                                aria-selected={isSelected}
-                                className={styles.stationTab}
-                                data-selected={isSelected ? 'true' : undefined}
-                                title={`${ROLE_LABEL[group.role]} · ${group.label}`}
-                                onClick={() => setSelectedId(group.attemptId)}
-                            >
-                                {isRunning ? <LoadingIcon size={12} /> : null}
-                                <span className={styles.stationTabName}>{ROLE_LABEL[group.role]}</span>
-                            </button>
-                        );
-                    })}
+                <div className={styles.stationScroller}>
+                    <ScrollArea
+                        ref={tabsViewportRef}
+                        orientation="horizontal"
+                        fade
+                        tabIndex={-1}
+                        aria-label="并行子智能体切换"
+                        className={styles.stationScroll}
+                        classNames={{ content: styles.stationBar }}
+                    >
+                        <div className={styles.stationBarInner} role="tablist" aria-label="并行子智能体切换">
+                            {groups.map(group => {
+                                const isRunning = group.activities.some(a => a.status === 'running');
+                                const isSelected = group.attemptId === selected?.attemptId;
+                                return (
+                                    <button
+                                        key={group.attemptId}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isSelected}
+                                        className={styles.stationTab}
+                                        data-selected={isSelected ? 'true' : undefined}
+                                        title={`${group.tabName} · ${group.label}`}
+                                        onClick={() => setSelectedId(group.attemptId)}
+                                    >
+                                        {isRunning ? <LoadingIcon size={12} /> : null}
+                                        <span className={styles.stationTabName}>{group.tabName}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </ScrollArea>
+                    {overflowEnds.start ? (
+                        <Button
+                            variant="secondary"
+                            size="xs"
+                            shape="circle"
+                            className={`${styles.stationArrow} ${styles.stationArrowStart}`}
+                            aria-label="向左查看更多子智能体"
+                            icon={<ChevronLeftIcon size={12} aria-hidden="true" />}
+                            onClick={() => scrollTabsBy(-1)}
+                        />
+                    ) : null}
+                    {overflowEnds.end ? (
+                        <Button
+                            variant="secondary"
+                            size="xs"
+                            shape="circle"
+                            className={`${styles.stationArrow} ${styles.stationArrowEnd}`}
+                            aria-label="向右查看更多子智能体"
+                            icon={<ChevronRightIcon size={12} aria-hidden="true" />}
+                            onClick={() => scrollTabsBy(1)}
+                        />
+                    ) : null}
                 </div>
             </div>
 

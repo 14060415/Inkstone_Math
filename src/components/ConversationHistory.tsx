@@ -55,6 +55,7 @@ const STATUS_SHOWCASE_ORDER: readonly ConversationStatus[] = [
     'waiting',
     'queued',
     'insufficient_credits',
+    'timeout',
     'partial',
     'failed',
     'done',
@@ -64,12 +65,18 @@ const STATUS_SHOWCASE_ORDER: readonly ConversationStatus[] = [
 function prioritizeAllStatuses(sorted: readonly Conversation[]): Conversation[] {
     const picked: Conversation[] = [];
     const pickedIds = new Set<string>();
+    const pick = (item: Conversation | undefined): void => {
+        if (!item || pickedIds.has(item.id)) return;
+        picked.push(item);
+        pickedIds.add(item.id);
+    };
     for (const status of STATUS_SHOWCASE_ORDER) {
-        const match = sorted.find(item => item.status === status && !pickedIds.has(item.id));
-        if (match) {
-            picked.push(match);
-            pickedIds.add(match.id);
+        if (status === 'insufficient_credits') {
+            pick(sorted.find(item => item.status === status && item.creditsVariant !== 'limit'));
+            pick(sorted.find(item => item.status === status && item.creditsVariant === 'limit'));
+            continue;
         }
+        pick(sorted.find(item => item.status === status && !pickedIds.has(item.id)));
     }
     return [...picked, ...sorted.filter(item => !pickedIds.has(item.id))];
 }

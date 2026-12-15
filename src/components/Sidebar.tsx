@@ -50,6 +50,7 @@ const HAS_STATUS_DOT: Record<ConversationStatus, boolean> = {
     active: true,
     waiting: true,
     partial: true,
+    timeout: true,
     failed: true,
     done: false,
     stopped: false,

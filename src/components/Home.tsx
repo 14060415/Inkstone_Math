@@ -288,7 +288,7 @@ export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Ele
                                     )
                                 }
                             >
-                                申请 Lean 形式化验证
+                                联系团队，体验完整版形式化验证
                                 <ArrowUpRightIcon size={14} aria-hidden="true" />
                             </Button>
                         ) : null}

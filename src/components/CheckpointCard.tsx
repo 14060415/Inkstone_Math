@@ -62,7 +62,6 @@ export interface CheckpointCardProps {
 /** 会话内的人工确认检查点卡片：陈述冻结 / 语义审查。 */
 export function CheckpointCard({
     checkpoint,
-    agentName,
     onSign,
     onReject,
 }: CheckpointCardProps): React.JSX.Element {
@@ -72,9 +71,6 @@ export function CheckpointCard({
             <header className={styles.head}>
                 <div className={styles.headText}>
                     <span className={styles.title}>陈述冻结 · 语义审查</span>
-                    <span className={styles.subtitle}>
-                        {agentName} 已挂起，签字后进入证明阶段
-                    </span>
                 </div>
             </header>
 

@@ -1,11 +1,11 @@
 import { Button, FileKindIcon } from '@inkstone/ui';
 import {
     ArrowRightIcon,
-    ArrowUpRightIcon,
     CircleCheckIcon,
     CircleDotDashedIcon,
     CircleSlashIcon,
     CircleXIcon,
+    Clock3Icon,
     HourglassIcon,
     RotateCcwIcon,
 } from '@inkstone/icons';
@@ -111,6 +111,7 @@ export function RunStatusCard({
     }
 
     if (status === 'insufficient_credits') {
+        const isLimit = conversation.creditsVariant === 'limit';
         return (
             <section className={styles.card} data-status="queued" aria-label="墨点不足">
                 <header className={styles.head}>
@@ -120,23 +121,28 @@ export function RunStatusCard({
                     <span className={styles.headline}>墨点不足，暂无法继续</span>
                 </header>
 
-                <p className={styles.body}>
-                    当前账号墨点余额不足，本轮任务暂未启动。请先申请提额，你的输入与附件已完整保留。
-                </p>
+                {isLimit ? (
+                    <p className={styles.body}>
+                        当前账号墨点到达使用限额，请稍后重试，对话信息已完整保留。
+                    </p>
+                ) : (
+                    <p className={styles.body}>
+                        当前账号墨点余额不足，请先{' '}
+                        <a
+                            className={styles.inlineLink}
+                            href="https://discovery.intern-ai.org.cn/token-plan/points"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            申请提额
+                        </a>
+                        ，对话信息已完整保留。
+                    </p>
+                )}
                 <footer className={styles.actions}>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() =>
-                            window.open(
-                                'https://discovery.intern-ai.org.cn/token-plan/points',
-                                '_blank',
-                                'noopener,noreferrer'
-                            )
-                        }
-                    >
-                        申请提额
-                        <ArrowUpRightIcon size={14} aria-hidden="true" />
+                    <Button variant="primary" size="sm" onClick={onRetry}>
+                        从断点重试
+                        <RotateCcwIcon size={14} aria-hidden="true" />
                     </Button>
                 </footer>
             </section>
@@ -183,7 +189,6 @@ export function RunStatusCard({
                         {finished ? `完成于 ${finished}` : ''}
                     </span>
                 </header>
-                <p className={styles.body}>产物已归档，可直接预览或下载。</p>
                 <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
             </section>
         );
@@ -203,7 +208,6 @@ export function RunStatusCard({
                     </span>
                     <span className={styles.stamp}>{duration ? `用时 ${duration}` : ''}</span>
                 </header>
-                {outcome?.note ? <p className={styles.body}>{outcome.note}</p> : null}
                 {outcome ? (
                     <div className={styles.split}>
                         <div>
@@ -236,6 +240,27 @@ export function RunStatusCard({
         );
     }
 
+    if (status === 'timeout') {
+        return (
+            <section className={styles.card} data-status="timeout" aria-label="任务超时">
+                <header className={styles.head}>
+                    <span className={styles.glyph}>
+                        <Clock3Icon size={16} aria-hidden="true" />
+                    </span>
+                    <span className={styles.headline}>任务超时</span>
+                    <span className={styles.stamp}>{finished ? `超时于 ${finished}` : ''}</span>
+                </header>
+                <p className={styles.body}>达到单轮时限，已自动挂起。</p>
+                <footer className={styles.actions}>
+                    <Button variant="primary" size="sm" onClick={onRetry}>
+                        从断点重试
+                        <RotateCcwIcon size={14} aria-hidden="true" />
+                    </Button>
+                </footer>
+            </section>
+        );
+    }
+
     if (status === 'failed') {
         const failure = conversation.failure;
         return (
@@ -247,28 +272,18 @@ export function RunStatusCard({
                     <span className={styles.headline}>执行失败{failure ? ` · ${failure.reason}` : ''}</span>
                     <span className={styles.stamp}>{finished ? `失败于 ${finished}` : ''}</span>
                 </header>
-                {failure ? (
-                    <>
-                        <p className={styles.body}>{failure.detail}</p>
-                        {failure.recovery ? <p className={styles.hint}>{failure.recovery}</p> : null}
-                    </>
-                ) : (
-                    <p className={styles.body}>本轮未能给出可用结论，失败位置已记录。</p>
-                )}
+                <p className={styles.body}>
+                    {failure ? failure.detail : '本轮未能给出可用结论，失败位置已记录。'}
+                </p>
                 <ArtifactList files={outputs} access={access} onPreview={onPreviewFile} />
-                <footer className={styles.actions}>
-                    <span className={styles.hint}>
-                        {failure?.retryable
-                            ? '将从断点继续，复用已有中间结果。'
-                            : '建议调整思路后重新发起。'}
-                    </span>
-                    {failure?.retryable ? (
+                {failure?.retryable ? (
+                    <footer className={styles.actions}>
                         <Button variant="secondary" size="sm" onClick={onRetry}>
                             从断点重试
                             <RotateCcwIcon size={14} aria-hidden="true" />
                         </Button>
-                    ) : null}
-                </footer>
+                    </footer>
+                ) : null}
             </section>
         );
     }

@@ -19,7 +19,8 @@
     color: var(--status-success-foreground);
 }
 
-.icon[data-status='partial'] {
+.icon[data-status='partial'],
+.icon[data-status='timeout'] {
     color: var(--status-warning-foreground);
 }
 

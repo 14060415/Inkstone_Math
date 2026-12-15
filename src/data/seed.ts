@@ -1333,6 +1333,7 @@ interface ArchiveSeed {
     readonly agentId: AgentId;
     readonly modelId: string;
     readonly status: ConversationStatus;
+    readonly creditsVariant?: 'balance' | 'limit';
     readonly createdAt: string;
     readonly updatedAt: string;
     readonly prompt: string;
@@ -1393,6 +1394,7 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         agentId: 'verymath',
         modelId: 's2',
         status: 'insufficient_credits',
+        creditsVariant: 'balance',
         createdAt: day('2026-12-03', '14:30'),
         updatedAt: day('2026-12-03', '15:20'),
         prompt: 'Ghys 猜想现在有哪些可验证的特殊情形？想把结论整理成一条清晰的推理链。',
@@ -1438,6 +1440,7 @@ const ARCHIVE_SEEDS: readonly ArchiveSeed[] = [
         agentId: 'sage-turing',
         modelId: 'deepseek-v4',
         status: 'insufficient_credits',
+        creditsVariant: 'limit',
         createdAt: day('2026-11-28', '19:20'),
         updatedAt: day('2026-11-28', '20:06'),
         prompt: '把双计数恒等式形式化：先对 x 计数再对 y 计数，两种求和顺序结果相同。',
@@ -1513,6 +1516,7 @@ const archivedConversations: readonly Conversation[] = ARCHIVE_SEEDS.map(item =>
     modelId: item.modelId,
     mode: 'deep' as const,
     status: item.status,
+    creditsVariant: item.creditsVariant,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
     messages: [
@@ -1607,42 +1611,41 @@ with equality at $x$ for all unit $X$ if and only if $M$ is totally geodesic at 
             activities: [
                 {
                     id: 'rc-pre-1',
-                    kind: 'thinking',
-                    title: '解析题面与几何假设',
+                    kind: 'tool',
+                    title: '任务初始化与 Sandbox 环境准备',
                     status: 'done',
-                    durationSeconds: 6,
-                    detail: '读取 `problem.md`：确认环境空间为常截面曲率 $-1$ 的双曲空间 $\\mathbb{H}^{n+p}$，子流形 $M^n$ 极小（平均曲率向量 $H=0$），且不限制余维数 $p \\ge 1$。',
+                    detail: 'init_sandbox · 校验任务配置，创建隔离 Sandbox 并准备符号计算与联网环境',
                 },
                 {
                     id: 'rc-pre-2',
                     kind: 'tool',
-                    title: '冻结命题陈述与证明目标',
+                    title: '模型可用性检查与账本初始化',
                     status: 'done',
-                    detail: 'freeze_problem · 目标拆解为「阶段一：Gauss 方程与 Ricci 缩并」「阶段二：全测地刚性充要条件与终审」',
+                    detail: 'init_ledger · 检查 GLM-5.3 可用性，初始化任务账本（ledger）与共享经验库',
                 },
                 {
                     id: 'rc-g1-1',
                     kind: 'thinking',
-                    title: '拆解 Gauss 方程与极小性条件',
+                    title: '分析问题、制定策略与拆解子任务',
                     status: 'done',
                     durationSeconds: 14,
                     parallelGroupId: 'stage-1',
                     attemptId: 'g1-attempt-01-main',
                     actorRole: 'main',
-                    attemptLabel: '主控调度 · 证明蓝图拆解',
+                    attemptLabel: '主控调度 · 策略制定与整合',
                     parallelNote: '与 Explorer 并行 131.2s',
                     detail: '将目标分解为两条可并行攻关的子链：(1) 由 Gauss 方程推导双曲空间中子流形的 Ricci 曲率恒等式；(2) 利用极小性 $H = \\operatorname{tr} B = 0$ 消去平均曲率项并验证等号刚性。',
                 },
                 {
                     id: 'rc-g1-2',
                     kind: 'tool',
-                    title: '派发并行探索任务',
+                    title: '动态创建子 Agent 并整合提交答案',
                     status: 'done',
                     parallelGroupId: 'stage-1',
                     attemptId: 'g1-attempt-01-main',
                     actorRole: 'main',
-                    attemptLabel: '主控调度 · 证明蓝图拆解',
-                    detail: 'spawn_attempt(explorer) · 并行核验法丛正交标架下的二阶基本形式范数符号',
+                    attemptLabel: '主控调度 · 策略制定与整合',
+                    detail: 'spawn(explorer, prover, reviewer) · 汇合各分支结论并提交最终证明稿',
                 },
                 {
                     id: 'rc-g1-3',
@@ -1693,98 +1696,18 @@ with equality at $x$ for all unit $X$ if and only if $M$ is totally geodesic at 
                     detail: 'review_verdict = PASS · 确认不依赖余维数 p=1 限制，极小性与全测地充要条件严密无缺口',
                 },
                 {
-                    id: 'rc-mid-1',
-                    kind: 'tool',
-                    title: '汇合首轮并行结果并启动二轮复核',
-                    status: 'done',
-                    detail: 'merge_stage(stage-1) · 首轮 4 智能体结果已汇合，触发第二组并行复核以展示多组并存场景',
-                },
-                {
-                    id: 'rc-g2-1',
-                    kind: 'thinking',
-                    title: '拆解 Gauss 方程与极小性条件（二轮复核）',
-                    status: 'done',
-                    durationSeconds: 12,
-                    parallelGroupId: 'stage-2',
-                    attemptId: 'g2-attempt-01-main',
-                    actorRole: 'main',
-                    attemptLabel: '主控调度 · 二轮一致性复核',
-                    parallelNote: '与 Explorer 并行 94.5s',
-                    detail: '复核余维数 $p>1$ 下的法丛联络与迹公式，确保两轮推导完全一致。',
-                },
-                {
-                    id: 'rc-g2-2',
-                    kind: 'tool',
-                    title: '派发二轮并行探索任务',
-                    status: 'done',
-                    parallelGroupId: 'stage-2',
-                    attemptId: 'g2-attempt-01-main',
-                    actorRole: 'main',
-                    attemptLabel: '主控调度 · 二轮一致性复核',
-                    detail: 'spawn_attempt(explorer) · 交叉核验极化恒等式边界',
-                },
-                {
-                    id: 'rc-g2-3',
-                    kind: 'thinking',
-                    title: '复核 Gauss 方程缩并项符号',
-                    status: 'done',
-                    durationSeconds: 9,
-                    parallelGroupId: 'stage-2',
-                    attemptId: 'g2-attempt-02-explorer',
-                    actorRole: 'explorer',
-                    attemptLabel: '探索分支 · 边界样本交叉验证',
-                    parallelNote: '与 Main 并行 94.5s',
-                    detail: '在高余维样本（n=4, p=3）上复核张量缩并符号与负半定性。',
-                },
-                {
-                    id: 'rc-g2-4',
-                    kind: 'tool',
-                    title: '高维符号探针核验',
-                    status: 'done',
-                    parallelGroupId: 'stage-2',
-                    attemptId: 'g2-attempt-02-explorer',
-                    actorRole: 'explorer',
-                    attemptLabel: '探索分支 · 边界样本交叉验证',
-                    detail: '高维样本（n=4; p=3）校验通过，无符号反转',
-                },
-                {
-                    id: 'rc-g2-5',
-                    kind: 'thinking',
-                    title: '复核全称等号刚性推演',
-                    status: 'done',
-                    durationSeconds: 8,
-                    parallelGroupId: 'stage-2',
-                    attemptId: 'g2-attempt-05-prover',
-                    actorRole: 'prover',
-                    attemptLabel: '证明执笔 · 刚性证明定稿',
-                    detail: '补齐极化恒等式细节并写入最终证明稿 `proof/proof.md`。',
-                },
-                {
-                    id: 'rc-g2-6',
-                    kind: 'tool',
-                    title: '二轮独立终审（PASS）',
-                    status: 'done',
-                    parallelGroupId: 'stage-2',
-                    attemptId: 'g2-attempt-03-reviewer',
-                    actorRole: 'reviewer',
-                    attemptLabel: '独立审阅 · 最终签核',
-                    parallelNote: '与 Prover 接力复核',
-                    detail: 'review_verdict = PASS · 两轮独立复核均通过，允许交付',
-                },
-                {
                     id: 'rc-post-1',
-                    kind: 'thinking',
-                    title: '总装主定理证明与结论核对',
+                    kind: 'tool',
+                    title: '整理并导出证明文稿与求解进展',
                     status: 'done',
-                    durationSeconds: 5,
-                    detail: '全部 4 个蓝图节点（N1–N4）已闭合且独立审阅通过，整理最终面向研究者的自然语言证明稿。',
+                    detail: 'export_delivery · 导出 proof/proof.md 与 4 节点证明蓝图进展',
                 },
                 {
                     id: 'rc-post-2',
                     kind: 'tool',
-                    title: '归档证明稿与并行日志',
+                    title: '保存求解轨迹并回收 Sandbox 资源',
                     status: 'done',
-                    detail: 'deliver_artifacts · 已写入 proof/proof.md 与 logs/parallel-summary.json',
+                    detail: 'archive_and_cleanup · 保存 logs/parallel-summary.json、经验记录与资源统计，释放容器',
                 },
             ],
         },
@@ -1935,6 +1858,119 @@ $$\\operatorname{Ric}_M(X, X) = -(n-1) - \\sum_{i=1}^n \\|B(X, e_i)\\|^2 \\le -(
     ],
 };
 
+const conversationTimeout: Conversation = {
+    id: 'ct',
+    title: '高维球面装球密度的线性规划上界搜索',
+    agentId: 'verymath',
+    modelId: 's2',
+    mode: 'deep',
+    status: 'timeout',
+    createdAt: day('2026-12-04', '09:40'),
+    updatedAt: day('2026-12-04', '14:40'),
+    finishedAt: day('2026-12-04', '14:40'),
+    failure: {
+        reason: '单轮执行超时（5 小时）',
+        detail: '在构造 24 维 Cohn–Elkies 辅助函数的半定规划高精度求解阶段达到单轮时限，已自动挂起。',
+        retryable: true,
+        recovery: '前 2 轮已完成的特征根定位与低阶多项式基已写入断点快照，可从断点继续，不必重算。',
+    },
+    files: [
+        file('ft-1', 'upload', 'cohn-elkies-setup.md', 'Markdown', '6.4 KB', 'user', {
+            createdAt: day('2026-12-04', '09:40'),
+            previewKind: 'markdown',
+            excerpt: `# 24 维球面装球线性规划上界配置
+
+- 目标：在 $d = 24$ 下构造径向 Schwartz 函数 $f$，满足 $f(0) = \\hat{f}(0) > 0$、$f(x) \\le 0$（$|x| \\ge r$）且 $\\hat{f}(t) \\ge 0$。
+- 数值要求：双精度以上求解器精度 $\\ge 10^{-12}$，保留中间系数断点快照。`,
+        }),
+        file('ft-2', 'output', 'experiments/cohn-elkies-checkpoint.json', 'JSON', '18.2 KB', 'agent', {
+            agentId: 'verymath',
+            nodeId: 'to2',
+            createdAt: day('2026-12-04', '14:38'),
+            previewKind: 'json',
+            excerpt: `{
+  "dimension": 24,
+  "status": "timeout_checkpoint",
+  "completedDegree": 28,
+  "targetDegree": 42,
+  "forcedRoots": [1.41421356, 2.0, 2.44948974],
+  "bestUpperBound": 1.0000184,
+  "resumable": true
+}`,
+        }),
+    ],
+    messages: [
+        {
+            id: 'mt-1',
+            role: 'user',
+            type: 'text',
+            status: 'done',
+            createdAt: day('2026-12-04', '09:40'),
+            content:
+                '在 $d = 24$ 维下用 Cohn–Elkies 线性规划法构造辅助径向 Schwartz 函数并收敛到精确装球上界；如果高精度求解耗时长，请保留中间断点。',
+        },
+        {
+            id: 'mt-1b',
+            role: 'agent',
+            type: 'reasoning',
+            status: 'done',
+            agentId: 'verymath',
+            modelId: 's2',
+            createdAt: day('2026-12-04', '14:39'),
+            activities: [
+                think(
+                    'ct-a-1',
+                    3.8,
+                    '将辅助函数按 Laguerre 正交多项式基截断至 42 阶并转化为半定规划约束，先在 28 阶固定 Leech 格特征根位置，再升级高精度求解器收紧上界。'
+                ),
+                tool(
+                    'ct-a-2',
+                    '构造正交多项式基',
+                    'basis.build() · 生成 24 维径向 Laguerre 截断基（1–28 阶）并锚定强制双根'
+                ),
+                tool(
+                    'ct-a-3',
+                    '保存阶段断点快照',
+                    'checkpoint.save() · 已归档 28 阶上界 1.0000184 至 experiments/cohn-elkies-checkpoint.json'
+                ),
+                tool(
+                    'ct-a-4',
+                    '高精度半定规划求解',
+                    'sdp.solve(deg=42, prec=1e-12) · 单轮执行超时（5 小时），已保存断点快照',
+                    'failed'
+                ),
+            ],
+            content: '已完成前 28 阶基函数与特征根断点保存，42 阶高精度求解达到单轮时限后自动挂起。',
+        },
+        {
+            id: 'mt-2',
+            role: 'agent',
+            type: 'text',
+            status: 'done',
+            agentId: 'verymath',
+            modelId: 's2',
+            createdAt: day('2026-12-04', '14:40'),
+            graphNodeIds: ['to1', 'to2', 'to3'],
+            content: `### 单轮执行超时 · 已保留断点快照
+
+前两阶段已完成：24 维 Laguerre 多项式基（截断至 28 阶）与 Leech 格特征根分布已定位，当前得到过渡上界 $\\Delta_{24} \\le 1.0000184 \\cdot \\Delta_{\\mathrm{Leech}}$。
+
+在将截断阶数提升至 $42$ 阶并启用 $10^{-12}$ 高精度半定规划求解时触发了 **5 小时单轮时限**。中间多项式系数与强制根断点已保存至 \`experiments/cohn-elkies-checkpoint.json\`，可直接从断点重试继续收敛。`,
+        },
+    ],
+    graph: [
+        node('to1', null, 'main_theorem', '主命题：d=24 球面装球 Cohn–Elkies 上界', 'pending', ['to2'], {
+            messageId: 'mt-2',
+        }),
+        node('to2', 'to1', 'lemma', '引理：28 阶多项式基与强制双根定位（已保存断点）', 'verified', [], {
+            messageId: 'mt-2',
+        }),
+        node('to3', 'to1', 'sub_problem', '子问题：42 阶高精度 SDP 求解（单轮超时挂起）', 'failed', ['to2'], {
+            messageId: 'mt-2',
+        }),
+    ],
+};
+
 export const SEED_CONVERSATIONS: readonly Conversation[] = [
     /* 状态样本排在前面：最近对话首屏就能看到并行多智能体 / 资源繁忙 / 完成 / 部分完成 / 失败。 */
     conversationRicciParallel,
@@ -1946,6 +1982,7 @@ export const SEED_CONVERSATIONS: readonly Conversation[] = [
     conversation3,
     conversation4,
     conversation5,
+    conversationTimeout,
     /* 九个产物类型的样例（同一道 Mantel 定理的完整研究线）：时间落在 12-04，
        不抢「今天」的最近对话，从「查看全部」或深链 ?c=case-reading 进入。 */
     ...CASE_CONVERSATIONS,

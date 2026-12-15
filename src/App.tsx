@@ -23,8 +23,8 @@ import { loadPlan, savePlan, type PlanId } from './data/plan';
 import { usePanelLayout, LAYOUT_BREAKPOINTS } from './lib/panel-layout';
 import styles from './App.module.css';
 
-/* v10：两组完整 4 智能体并行协作示意，递增存档 key 刷新最近对话。 */
-const STORAGE_KEY = 'inkstone-math-prototype-v10';
+/* v13：墨点不足卡片拆分版本 A（余额不足）与版本 B（使用限额），递增存档 key 刷新示例对话。 */
+const STORAGE_KEY = 'inkstone-math-prototype-v13';
 
 interface Persisted {
     readonly conversations: readonly Conversation[];

@@ -18,7 +18,8 @@
     border-color: var(--status-success-border);
 }
 
-.card[data-status='partial'] {
+.card[data-status='partial'],
+.card[data-status='timeout'] {
     border-color: var(--status-warning-border);
 }
 
@@ -48,7 +49,8 @@
     color: var(--status-success-foreground);
 }
 
-.card[data-status='partial'] .glyph {
+.card[data-status='partial'] .glyph,
+.card[data-status='timeout'] .glyph {
     color: var(--status-warning-foreground);
 }
 
@@ -78,6 +80,15 @@
     font-size: var(--font-size-sm);
     line-height: var(--line-height-reading);
     color: var(--foreground);
+}
+
+.inlineLink {
+    color: var(--link);
+    text-decoration: none;
+}
+
+.inlineLink:hover {
+    color: var(--link-hover);
 }
 
 .hint {
@@ -170,6 +181,11 @@
     gap: var(--spacing-4);
     padding-top: var(--spacing-8);
     border-top: var(--dimension-border-width) solid var(--separator);
+}
+
+.card[data-status='done'] .artifacts {
+    padding-top: 0;
+    border-top: none;
 }
 
 .artifactsLabel {

@@ -12,6 +12,8 @@ export type ConversationStatus =
     | 'done'
     /** 主链完成但有环节未闭合：已完成项与未完成项都要能说清楚。 */
     | 'partial'
+    /** 单轮执行超过时限自动挂起：已产出中间结果保留，可从断点重试。 */
+    | 'timeout'
     | 'failed'
     | 'stopped';
 
@@ -42,11 +44,12 @@ export interface Activity {
     readonly seq?: number;
     /** 协议对齐字段：后端原始 5 态。 */
     readonly eventStatus?: AgentEventStatus;
-    /** 多智能体并行归属字段：所属并行阶段组、单次执行 ID、角色与并行重叠说明。 */
+    /** 多智能体并行归属字段：所属并行阶段组、单次执行 ID、角色、标签名与并行重叠说明。 */
     readonly parallelGroupId?: string;
     readonly parallelGroupTitle?: string;
     readonly attemptId?: string;
     readonly actorRole?: ActorRole;
+    readonly attemptTabName?: string;
     readonly attemptLabel?: string;
     readonly parallelNote?: string;
 }
@@ -194,6 +197,8 @@ export interface Conversation {
     readonly modelId: string;
     readonly mode: 'quick' | 'deep';
     readonly status: ConversationStatus;
+    /** 墨点不足卡片版本：balance（版本 A：余额不足，附申请提额链接）| limit（版本 B：到达使用限额，请稍后重试）。 */
+    readonly creditsVariant?: 'balance' | 'limit';
     readonly createdAt: string;
     readonly updatedAt: string;
     readonly messages: readonly Message[];

@@ -223,7 +223,13 @@ export function ChatView({
                     {conversation.status === 'queued' ? (
                         <span className={styles.elapsed}>当前算力紧张，请稍后重试</span>
                     ) : conversation.status === 'insufficient_credits' ? (
-                        <span className={styles.elapsed}>当前墨点余额不足，请先申请提额</span>
+                        <span className={styles.elapsed}>
+                            {conversation.creditsVariant === 'limit'
+                                ? '当前墨点已达使用限额，请稍后重试'
+                                : '当前墨点余额不足，请先申请提额'}
+                        </span>
+                    ) : conversation.status === 'timeout' ? (
+                        <span className={styles.elapsed}>已达单轮 5 小时限时</span>
                     ) : null}
                 </div>
                 {/* 右栏开关浮在页面右上角（App 层），这里不再放按钮，只保证标题不顶到那里。 */}
