@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Popover, Select } from '@inkstone/ui';
 import { DeepSeek } from '@lobehub/icons';
 import { ModelIcon } from '@inkstone/icons';
-import { AGENTS, MODELS } from '../data/catalog';
+import { AGENTS, MODELS, modelsForAgent } from '../data/catalog';
 import type { AgentId } from '../data/types';
 import defaultModelIcon from '../assets/models/default.svg';
 import internModelIcon from '../assets/models/intern.svg';
@@ -161,13 +161,17 @@ export function AgentPicker({
 /** 模型选择器：对齐 Figma「模型选择（2793:26352）」：左侧 16px 厂商图标 + 模型名，右侧对齐标签 + 16px 勾选槽。 */
 export function ModelPicker({
     value,
+    agentId,
     onChange,
     disabled,
 }: {
     readonly value: string;
+    readonly agentId?: AgentId;
     readonly onChange: (next: string) => void;
     readonly disabled?: boolean;
 }): React.JSX.Element {
+    const allowedIds = new Set(modelsForAgent(agentId).map(model => model.id));
+    const options = MODEL_OPTIONS.filter(option => allowedIds.has(option.value));
     return (
         <Select
             value={value}
@@ -181,7 +185,7 @@ export function ModelPicker({
             aria-label="选择底座模型"
             className={styles.modelSelect}
             classNames={{ popup: { root: styles.modelPopup, listItem: styles.modelItem } }}
-            options={MODEL_OPTIONS}
+            options={options}
             optionRender={option => {
                 const modelId = String(option.value ?? '');
                 const selected = modelId === value;

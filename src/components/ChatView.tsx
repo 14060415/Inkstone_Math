@@ -325,6 +325,7 @@ export function ChatView({
 
             <div className={styles.dock}>
                 <Composer
+                    agentId={conversation.agentId}
                     modelId={conversation.modelId}
                     running={running}
                     placeholder={

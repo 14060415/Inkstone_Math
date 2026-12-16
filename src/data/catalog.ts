@@ -130,6 +130,17 @@ export const DEFAULT_MODEL_BY_AGENT: Readonly<Record<AgentId, string>> = {
     'sage-turing': 'glm-5.3',
 };
 
+/** 各 Agent 限定可选模型；未配置表示不限制，可选全部模型。 */
+export const ALLOWED_MODELS_BY_AGENT: Partial<Record<AgentId, readonly string[]>> = {
+    'sage-turing': ['glm-5.3', 'deepseek-v4', 's2-1-flash'],
+};
+
+export function modelsForAgent(agentId?: AgentId): readonly ModelOption[] {
+    const allowed = agentId ? ALLOWED_MODELS_BY_AGENT[agentId] : undefined;
+    if (!allowed) return MODELS;
+    return MODELS.filter(model => allowed.includes(model.id));
+}
+
 export const MODEL_GROUPS = [
     { id: 'system' as const, label: '系统 / Agent 模型' },
     { id: 'base' as const, label: '底座模型' },

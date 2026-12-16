@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, FileKindIcon, Input, Tag, Tooltip, Upload } from '@inkstone/ui';
 import { ArrowUpIcon, PaperclipIcon, SquareIcon } from '@inkstone/icons';
-import { MATERIAL_ACCEPT, formatOf, isSupportedMaterial, materialOf } from '../data/materials';
+import { formatOf, materialOf } from '../data/materials';
 import type { AgentId, WorkspaceFile } from '../data/types';
 import { isReadableTextFile, resolvePreviewKind } from '../lib/preview';
 import { AgentPicker, ModelPicker } from './Picker';
@@ -35,7 +35,7 @@ export interface ComposerProps {
 }
 
 const MAX_TEXT_PREVIEW_BYTES = 512 * 1024;
-const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 
 function formatSize(bytes?: number): string {
     if (!bytes) return '—';
@@ -68,9 +68,7 @@ export function Composer({
 }: ComposerProps): React.JSX.Element {
     const [innerText, setInnerText] = useState('');
     const [attachments, setAttachments] = useState<readonly WorkspaceFile[]>([]);
-    /** 被拦下的文件：扩展名不在材料规范里，只提示、不挂载。 */
-    const [rejected, setRejected] = useState<readonly string[]>([]);
-    /** 被拦下的超限文件：超过 200MB 限制，只提示、不挂载。 */
+    /** 被拦下的超限文件：超过 100MB 限制，只提示、不挂载。 */
     const [oversized, setOversized] = useState<readonly string[]>([]);
     /** 非空表示正在申请额外资源；原输入继续留在 Composer，取消申请不会丢稿。 */
     const [resourcePrompt, setResourcePrompt] = useState<string | null>(null);
@@ -95,7 +93,6 @@ export function Composer({
     useEffect(() => {
         if (!seedToken) return;
         setAttachments(seedAttachments ?? []);
-        setRejected([]);
         setOversized([]);
         // 只认 seedToken：父组件每次点选案例都自增，避免受控值抖动时反复覆盖用户的手动增删。
     }, [seedToken]);
@@ -105,7 +102,6 @@ export function Composer({
     const clearDraft = (): void => {
         setText('');
         setAttachments([]);
-        setRejected([]);
         setOversized([]);
     };
 
@@ -123,10 +119,6 @@ export function Composer({
 
     const addAttachment = (rawFile: File): void => {
         const fileName = baseName(rawFile.name);
-        if (!isSupportedMaterial(fileName)) {
-            setRejected(current => (current.includes(fileName) ? current : [...current, fileName]));
-            return;
-        }
         if (rawFile.size > MAX_ATTACHMENT_BYTES) {
             setOversized(current => (current.includes(fileName) ? current : [...current, fileName]));
             return;
@@ -207,15 +199,9 @@ export function Composer({
                 </div>
             ) : null}
 
-            {rejected.length ? (
-                <p className={styles.rejected} role="status">
-                    已忽略 {rejected.length} 个不支持的材料：{rejected.join('、')}
-                </p>
-            ) : null}
-
             {oversized.length ? (
                 <p className={styles.rejected} role="status">
-                    已忽略 {oversized.length} 个超过 200MB 的文件：{oversized.join('、')}
+                    已忽略 {oversized.length} 个超过 100MB 的文件：{oversized.join('、')}
                 </p>
             ) : null}
 
@@ -238,15 +224,13 @@ export function Composer({
 
             <div className={styles.toolbar}>
                 <div className={styles.tools}>
-                    <Tooltip title="添加 200MB 以内的文件" placement="top">
+                    <Tooltip title="添加 100MB 以内的文件" placement="top">
                         <span className={styles.attachSlot}>
                             <Upload
                                 multiple
                                 showUploadList={false}
-                                accept={MATERIAL_ACCEPT}
                                 beforeUpload={(file, fileList) => {
                                     if (file === fileList[0]) {
-                                        setRejected([]);
                                         setOversized([]);
                                     }
                                     addAttachment(file);
@@ -257,7 +241,7 @@ export function Composer({
                                     variant="ghost"
                                     size="sm"
                                     shape="circle"
-                                    aria-label="添加 200MB 以内的文件"
+                                    aria-label="添加 100MB 以内的文件"
                                     icon={<PaperclipIcon size={16} aria-hidden="true" />}
                                 />
                             </Upload>
@@ -270,7 +254,7 @@ export function Composer({
                     {showAgentPicker && agentId && onAgentChange ? (
                         <AgentPicker value={agentId} onChange={onAgentChange} disabled={running} />
                     ) : null}
-                    <ModelPicker value={modelId} onChange={onModelChange} disabled={running} />
+                    <ModelPicker value={modelId} agentId={agentId} onChange={onModelChange} disabled={running} />
                     {running ? (
                         <Button
                             variant="secondary"
