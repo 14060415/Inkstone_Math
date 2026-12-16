@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 718 >>
+stream
+BT
+/F1 15 Tf
+56 756 Td
+(Boole Inequality - Combinatorial Proof Notes) Tj
+/F1 11 Tf
+0 -28 Td
+(1. Setup: Let A_1, A_2, ..., A_n be events in a finite probability space \\(Omega, P\\).) Tj
+0 -18 Td
+(2. Union Bound: P\\(U_{i=1}^n A_i\\) <= sum_{i=1}^n P\\(A_i\\).) Tj
+0 -18 Td
+(3. Inclusion-Exclusion Truncation \\(Bonferroni k=1\\):) Tj
+0 -18 Td
+(   1_{U A_i}\\(w\\) <= sum_{i=1}^n 1_{A_i}\\(w\\) for every w in Omega.) Tj
+0 -18 Td
+(4. Independent Events Specialization:) Tj
+0 -18 Td
+(   P\\(U A_i\\) = 1 - prod_{i=1}^n \\(1 - P\\(A_i\\)\\) <= sum P\\(A_i\\),) Tj
+0 -18 Td
+(   verified term-by-term via elementary binomial expansion.) Tj
+0 -18 Td
+(5. Workspace Preview: Inkstone Math Prototype Sample PDF.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001010 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1080
+%%EOF

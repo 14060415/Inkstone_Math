@@ -65,7 +65,11 @@ function tool(
 /* ------------------------------------------------------------------ */
 
 const cqFiles: WorkspaceFile[] = [
-    file('fq-1', 'upload', 'boole-inequality.pdf', 'PDF', '860 KB', 'user', { createdAt: T('15:52') }),
+    file('fq-1', 'upload', 'boole-inequality.pdf', 'PDF', '860 KB', 'user', {
+        createdAt: T('15:52'),
+        previewKind: 'pdf',
+        previewUrl: '/samples/boole-inequality.pdf',
+    }),
 ];
 
 const cqMessages: Message[] = [
@@ -156,6 +160,7 @@ const cdFiles: WorkspaceFile[] = [
         nodeId: 'd2',
         createdAt: T('13:35'),
         previewKind: 'image',
+        previewUrl: '/samples/sylow-dependency.svg',
         excerpt: '证明 DAG 示意图：主定理 ← 轨道-稳定子引理 ← p-子集计数引理',
     }),
 ];
@@ -481,7 +486,11 @@ const C1_CITATION_4 = {
 };
 
 const c1Files: WorkspaceFile[] = [
-    file('f1-1', 'upload', 'random-ksat-thresholds.pdf', 'PDF', '2.4 MB', 'user', { createdAt: T('10:02') }),
+    file('f1-1', 'upload', 'random-ksat-thresholds.pdf', 'PDF', '2.4 MB', 'user', {
+        createdAt: T('10:02'),
+        previewKind: 'pdf',
+        previewUrl: '/samples/random-ksat-thresholds.pdf',
+    }),
     file('f1-2', 'upload', 'phase-transition-notes.md', 'Markdown', '18 KB', 'user', {
         createdAt: T('10:03'),
         previewKind: 'markdown',
@@ -549,6 +558,7 @@ $$4.03 \\;\\le\\; r_3 \\;\\le\\; 4.51$$
         nodeId: 'n3',
         createdAt: T('10:35'),
         previewKind: 'image',
+        previewUrl: '/samples/moment-bounds.svg',
         excerpt: '二阶矩估计的常数曲线：4.03 → 4.10 的收紧区间示意',
     }),
 ];
@@ -796,7 +806,11 @@ const conversation1: Conversation = {
 /* ------------------------------------------------------------------ */
 
 const c2Files: WorkspaceFile[] = [
-    file('f2-1', 'upload', 'ekr-survey.pdf', 'PDF', '1.1 MB', 'user', { createdAt: T('09:12') }),
+    file('f2-1', 'upload', 'ekr-survey.pdf', 'PDF', '1.1 MB', 'user', {
+        createdAt: T('09:12'),
+        previewKind: 'pdf',
+        previewUrl: '/samples/ekr-survey.pdf',
+    }),
     file('f2-2', 'output', 'EKR.lean', 'Lean 4', '4.8 KB', 'agent', {
         agentId: 'sage-turing',
         nodeId: 'q1',

@@ -29,7 +29,7 @@ export const AGENTS: readonly AgentOption[] = [
         note: '模型无关，可接任意大模型 API / coding agent；29 个科研 Skill 组成 Frame → Work → Verify 闭环。',
         introTitle: 'VeryMath',
         introDescription:
-            '与AI一起推进数学研究，连接论文阅读、数学计算与形式化验证。联合华东师范大学数学科学学院和数学与工程应用教育部重点实验室打造，支持论文阅读、数学计算、建模、形式化验证与自动化研究。',
+            '联合华东师范大学数学科学学院和数学与工程应用教育部重点实验室打造，与 AI 一起推进数学研究，覆盖论文阅读、数学计算、建模、形式化验证与自动化研究。',
     },
     {
         id: 'co-forest',

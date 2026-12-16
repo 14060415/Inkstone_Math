@@ -3,6 +3,7 @@ import { Button, FileKindIcon, Input, Tag, Tooltip, Upload } from '@inkstone/ui'
 import { ArrowUpIcon, PaperclipIcon, SquareIcon } from '@inkstone/icons';
 import { MATERIAL_ACCEPT, formatOf, isSupportedMaterial, materialOf } from '../data/materials';
 import type { AgentId, WorkspaceFile } from '../data/types';
+import { isReadableTextFile, resolvePreviewKind } from '../lib/preview';
 import { AgentPicker, ModelPicker } from './Picker';
 import { RESOURCE_PROMPT_THRESHOLD, ResourceRequestDialog } from './ResourceRequestDialog';
 import styles from './Composer.module.css';
@@ -32,6 +33,9 @@ export interface ComposerProps {
     readonly onSend: (text: string, attachments: readonly WorkspaceFile[]) => void;
     readonly onStop: () => void;
 }
+
+const MAX_TEXT_PREVIEW_BYTES = 512 * 1024;
+const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
 
 function formatSize(bytes?: number): string {
     if (!bytes) return '—';
@@ -66,6 +70,8 @@ export function Composer({
     const [attachments, setAttachments] = useState<readonly WorkspaceFile[]>([]);
     /** 被拦下的文件：扩展名不在材料规范里，只提示、不挂载。 */
     const [rejected, setRejected] = useState<readonly string[]>([]);
+    /** 被拦下的超限文件：超过 200MB 限制，只提示、不挂载。 */
+    const [oversized, setOversized] = useState<readonly string[]>([]);
     /** 非空表示正在申请额外资源；原输入继续留在 Composer，取消申请不会丢稿。 */
     const [resourcePrompt, setResourcePrompt] = useState<string | null>(null);
     const seed = useRef(0);
@@ -90,6 +96,7 @@ export function Composer({
         if (!seedToken) return;
         setAttachments(seedAttachments ?? []);
         setRejected([]);
+        setOversized([]);
         // 只认 seedToken：父组件每次点选案例都自增，避免受控值抖动时反复覆盖用户的手动增删。
     }, [seedToken]);
 
@@ -99,6 +106,7 @@ export function Composer({
         setText('');
         setAttachments([]);
         setRejected([]);
+        setOversized([]);
     };
 
     const submit = (): void => {
@@ -113,25 +121,58 @@ export function Composer({
         clearDraft();
     };
 
-    const addAttachment = (name: string, size: number): void => {
-        const fileName = baseName(name);
+    const addAttachment = (rawFile: File): void => {
+        const fileName = baseName(rawFile.name);
         if (!isSupportedMaterial(fileName)) {
             setRejected(current => (current.includes(fileName) ? current : [...current, fileName]));
             return;
         }
+        if (rawFile.size > MAX_ATTACHMENT_BYTES) {
+            setOversized(current => (current.includes(fileName) ? current : [...current, fileName]));
+            return;
+        }
 
         seed.current += 1;
-        const next: WorkspaceFile = {
-            id: `draft-${seed.current}`,
+        const draftId = `draft-${seed.current}`;
+        const draftBase: WorkspaceFile = {
+            id: draftId,
             category: 'upload',
             name: fileName,
             format: formatOf(fileName),
-            size: formatSize(size),
+            size: formatSize(rawFile.size),
             source: 'user',
             createdAt: new Date().toISOString(),
         };
+        const kind = resolvePreviewKind(draftBase);
+        const previewUrl =
+            kind === 'image' || kind === 'pdf' ? URL.createObjectURL(rawFile) : undefined;
+
+        const next: WorkspaceFile = {
+            ...draftBase,
+            previewKind: kind,
+            previewUrl,
+        };
         setAttachments(current => [...current, next]);
-        setRejected([]);
+
+        if (isReadableTextFile(fileName)) {
+            void rawFile
+                .slice(0, MAX_TEXT_PREVIEW_BYTES)
+                .text()
+                .then(text => {
+                    const excerpt =
+                        rawFile.size > MAX_TEXT_PREVIEW_BYTES
+                            ? `${text}\n\n...(内容过长，仅展示前 512 KB)`
+                            : text;
+                    setAttachments(current =>
+                        current.map(item =>
+                            item.id === draftId ? { ...item, excerpt } : item
+                        )
+                    );
+                })
+                .catch(() => {
+                    /* 无法按 UTF-8 文本解码的二进制附件保留默认下载提示。 */
+                });
+        }
     };
 
     return (
@@ -145,9 +186,12 @@ export function Composer({
                             tone="neutral"
                             closable
                             title={`${materialOf(item.name)?.label ?? '材料'} · ${item.format} · ${item.size}`}
-                            onClose={() =>
-                                setAttachments(current => current.filter(file => file.id !== item.id))
-                            }
+                            onClose={() => {
+                                if (item.previewUrl?.startsWith('blob:')) {
+                                    URL.revokeObjectURL(item.previewUrl);
+                                }
+                                setAttachments(current => current.filter(file => file.id !== item.id));
+                            }}
                         >
                             <span className={styles.attachmentChip}>
                                 <FileKindIcon
@@ -166,6 +210,12 @@ export function Composer({
             {rejected.length ? (
                 <p className={styles.rejected} role="status">
                     已忽略 {rejected.length} 个不支持的材料：{rejected.join('、')}
+                </p>
+            ) : null}
+
+            {oversized.length ? (
+                <p className={styles.rejected} role="status">
+                    已忽略 {oversized.length} 个超过 200MB 的文件：{oversized.join('、')}
                 </p>
             ) : null}
 
@@ -194,8 +244,12 @@ export function Composer({
                                 multiple
                                 showUploadList={false}
                                 accept={MATERIAL_ACCEPT}
-                                beforeUpload={file => {
-                                    addAttachment(file.name, file.size);
+                                beforeUpload={(file, fileList) => {
+                                    if (file === fileList[0]) {
+                                        setRejected([]);
+                                        setOversized([]);
+                                    }
+                                    addAttachment(file);
                                     return false;
                                 }}
                             >

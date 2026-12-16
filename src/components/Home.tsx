@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Popover, Segmented } from '@inkstone/ui';
 import { ArrowUpRightIcon } from '@inkstone/icons';
 import { CASE_CONVERSATIONS } from '../data/cases';
@@ -125,7 +125,64 @@ export type HomeProps = Omit<
     ) => void;
 };
 
+const HERO_SLOGANS: readonly string[] = [
+    '从猜想到定理',
+    '与端砚共探数学边界',
+    '让每一次数学推导都有迹可循',
+    '探索、推演与证明',
+    '研思有据，证明可核',
+    '沉思于此，求证于斯',
+    '今天想攻克哪个数学问题？',
+    '从一个问题开始今天的推演',
+];
+
+const LAST_SLOGAN_KEY = 'inkstone-math-last-slogan-v1';
+
+/** 每次刷新页面随机抽取一条 slogan，并尽量避免与上一次刷新重复。 */
+function pickInitialSlogan(): string {
+    let last: string | null = null;
+    try {
+        last = sessionStorage.getItem(LAST_SLOGAN_KEY);
+    } catch {
+        /* 隐私模式下忽略 */
+    }
+    const candidates = HERO_SLOGANS.filter(item => item !== last);
+    const pool = candidates.length ? candidates : HERO_SLOGANS;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    try {
+        sessionStorage.setItem(LAST_SLOGAN_KEY, picked);
+    } catch {
+        /* 隐私模式下忽略 */
+    }
+    return picked;
+}
+
+const INITIAL_HERO_SLOGAN = pickInitialSlogan();
+
+function useTypewriterSlogan(target: string): { readonly count: number; readonly done: boolean } {
+    const [count, setCount] = useState<number>(() => {
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return target.length;
+        }
+        return 0;
+    });
+
+    useEffect(() => {
+        if (count >= target.length) return undefined;
+        /* 柔和缓动节奏：首字轻启、中段流畅、末两字自然放缓落笔。 */
+        const remaining = target.length - count;
+        const stepMs = count === 0 ? 140 : remaining <= 2 ? 105 : 74;
+        const timer = window.setTimeout(() => {
+            setCount(current => Math.min(target.length, current + 1));
+        }, stepMs);
+        return () => window.clearTimeout(timer);
+    }, [count, target]);
+
+    return { count, done: count >= target.length };
+}
+
 export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Element {
+    const slogan = useTypewriterSlogan(INITIAL_HERO_SLOGAN);
     const [draft, setDraft] = useState('');
     const [focusToken, setFocusToken] = useState(0);
     const [seedAttachments, setSeedAttachments] = useState<readonly WorkspaceFile[]>([]);
@@ -143,20 +200,41 @@ export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Ele
     const cases = PLAN_TWO_CASES[agentId];
 
     /* 方案二 Agent 介绍卡：首次切换到对应模式自动浮现（6s 或点击空白处关闭），
-       后续鼠标悬停在副标题里的 Agent 名称上即浮现，移出热区消失。 */
+       后续鼠标在说明行停留 300ms 后浮现，路过扫过不误触，移出热区即消失。 */
     const { autoIntroAgent, notifyAgentSwitch } = useFirstSwitchAgentIntro();
     const [hintHovered, setHintHovered] = useState(false);
+    const hintHoverTimerRef = useRef<number | null>(null);
+
+    const cancelHintHover = useCallback(() => {
+        if (hintHoverTimerRef.current !== null) {
+            window.clearTimeout(hintHoverTimerRef.current);
+            hintHoverTimerRef.current = null;
+        }
+        setHintHovered(false);
+    }, []);
+
+    const scheduleHintHover = useCallback(() => {
+        if (hintHoverTimerRef.current !== null) {
+            window.clearTimeout(hintHoverTimerRef.current);
+        }
+        hintHoverTimerRef.current = window.setTimeout(() => {
+            hintHoverTimerRef.current = null;
+            setHintHovered(true);
+        }, 300);
+    }, []);
+
+    useEffect(() => cancelHintHover, [cancelHintHover]);
 
     const handleModeChange = useCallback(
         (next: AgentId) => {
-            setHintHovered(false);
+            cancelHintHover();
             setPendingCaseId(null);
             if (next !== agentId) {
                 notifyAgentSwitch(next);
             }
             composerProps.onAgentChange(next);
         },
-        [agentId, composerProps, notifyAgentSwitch]
+        [agentId, cancelHintHover, composerProps, notifyAgentSwitch]
     );
 
     const fillCase = useCallback((conversationId: string) => {
@@ -200,7 +278,19 @@ export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Ele
             <div className={styles.content} ref={contentRef}>
                 <header className={styles.hero} data-plan="two">
                     <ModeAsciiArt agentId={agentId} />
-                    <h1 className={styles.title}>从猜想到定理</h1>
+                    <h1 className={styles.title} aria-label={INITIAL_HERO_SLOGAN}>
+                        <span className={styles.titleTyped} aria-hidden="true">
+                            {Array.from(INITIAL_HERO_SLOGAN).map((char, index) => (
+                                <span
+                                    key={index}
+                                    className={styles.titleChar}
+                                    data-visible={index < slogan.count ? 'true' : 'false'}
+                                >
+                                    {char}
+                                </span>
+                            ))}
+                        </span>
+                    </h1>
 
                     <div className={styles.modes}>
                         {/* 外壳：白底 + 描边 + 轻投影，包住暖灰轨道。 */}
@@ -224,12 +314,12 @@ export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Ele
                             open={autoIntroAgent === agentId || hintHovered}
                             content={<AgentIntroCard agentId={agentId} />}
                         >
-                            <p className={styles.modeHint}>
-                                <span
-                                    className={styles.modeHintAgent}
-                                    onMouseEnter={() => setHintHovered(true)}
-                                    onMouseLeave={() => setHintHovered(false)}
-                                >
+                            <p
+                                className={styles.modeHint}
+                                onMouseEnter={scheduleHintHover}
+                                onMouseLeave={cancelHintHover}
+                            >
+                                <span className={styles.modeHintAgent}>
                                     <AgentIcon agentId={agentId} size={16} variant="logo" />
                                     {mode.agentName}
                                 </span>
@@ -247,7 +337,10 @@ export function Home({ onOpenCase, ...composerProps }: HomeProps): React.JSX.Ele
                         variant="hero"
                         placeholder="描述一个数学问题、猜想，或者直接粘贴一段论文片段……"
                         value={draft}
-                        onValueChange={setDraft}
+                        onValueChange={next => {
+                            setDraft(next);
+                            setPendingCaseId(null);
+                        }}
                         focusToken={focusToken}
                         seedAttachments={seedAttachments}
                         seedToken={seedToken}

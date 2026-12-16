@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Button, FileKindIcon } from '@inkstone/ui';
-import { CircleAlertIcon } from '@inkstone/icons';
+import { ArrowUpRightIcon, CircleAlertIcon } from '@inkstone/icons';
 import type { WorkspaceFile } from '../data/types';
 import { renderMarkdown } from '../lib/markdown';
 import { CODE_LABEL, highlightCode, parseCsv, resolvePreviewKind } from '../lib/preview';
@@ -14,11 +15,11 @@ function isCodeKind(kind: string): kind is CodeKind {
 }
 
 /**
- * CSV 预览：产物里的证据表、汇总表都是这种形态，直接摊成表格比给一段逗号文本有用得多。
+ * CSV / TSV 预览：产物里的证据表、汇总表都是这种形态，直接摊成表格比给一段文本有用得多。
  * 数字列右对齐——表格的第一眼价值就是「量级对不对」，右对齐才比得出来。
  */
-function CsvTable({ text }: { readonly text: string }): React.JSX.Element {
-    const { header, rows } = parseCsv(text);
+function CsvTable({ text, delimiter }: { readonly text: string; readonly delimiter: string }): React.JSX.Element {
+    const { header, rows } = parseCsv(text, delimiter);
     const numeric = header.map((_, column) =>
         rows.length > 0 &&
         rows.every(row => /^-?\d+(?:\.\d+)?$/u.test((row[column] ?? '').trim()))
@@ -60,9 +61,18 @@ function CsvTable({ text }: { readonly text: string }): React.JSX.Element {
     );
 }
 
+function NoInlineNotice(): React.JSX.Element {
+    return (
+        <p className={styles.notice}>
+            <CircleAlertIcon size={14} aria-hidden="true" />
+            这个文件没有可内嵌的正文，下载后用本地工具打开。
+        </p>
+    );
+}
+
 /**
- * 文件正文预览：按预览形态换渲染方式——Markdown 走正文排版，CSV 走表格，
- * Lean / JSON / LP / Python / LaTeX 走等宽块（带行号），图像给一段可读的占位说明。
+ * 文件正文预览：按预览形态换渲染方式——Markdown 走正文排版，CSV/TSV 走表格，
+ * Lean / JSON / LP / Python / LaTeX 走浅米色等宽块（带行号），图片渲染真图，PDF 内嵌预览。
  *
  * 只渲染「正文」，页头（文件名、格式、下载）由调用方决定：
  * 对话里的结果卡用抽屉，工作空间用面板内的预览标签，两处共用这同一个正文渲染。
@@ -70,29 +80,68 @@ function CsvTable({ text }: { readonly text: string }): React.JSX.Element {
 export function FilePreviewBody({ file }: { readonly file: WorkspaceFile }): React.JSX.Element {
     const content = file.excerpt ?? '';
     const kind = resolvePreviewKind(file);
+    const [imgBroken, setImgBroken] = useState(false);
 
-    if (!content) {
-        /* 上传的 PDF、Word 这类不在原型里内嵌正文：明确告诉用户「去哪儿看」，不假装加载成功。 */
-        return (
-            <p className={styles.notice}>
-                <CircleAlertIcon size={14} aria-hidden="true" />
-                这个文件没有可内嵌的正文，下载后用本地工具打开。
-            </p>
-        );
-    }
+    useEffect(() => {
+        setImgBroken(false);
+    }, [file.id, file.previewUrl]);
 
     if (kind === 'image') {
+        if (file.previewUrl && !imgBroken) {
+            return (
+                <figure className={styles.imageFigure}>
+                    <div className={styles.imageStage}>
+                        <img
+                            className={styles.image}
+                            src={file.previewUrl}
+                            alt={file.name}
+                            onError={() => setImgBroken(true)}
+                        />
+                    </div>
+                    {content ? <figcaption className={styles.imageCaption}>{content}</figcaption> : null}
+                </figure>
+            );
+        }
+        if (content) {
+            return (
+                <div className={styles.imageBox}>
+                    <FileKindIcon kind="file" fileName={file.name} size={28} />
+                    <span>{content}</span>
+                    <small>原型示意：真实产物在对象存储里，网页端按需拉取缩略图。</small>
+                </div>
+            );
+        }
+        return <NoInlineNotice />;
+    }
+
+    if (kind === 'pdf') {
+        if (!file.previewUrl) return <NoInlineNotice />;
         return (
-            <div className={styles.imageBox}>
-                <FileKindIcon kind="file" fileName={file.name} size={28} />
-                <span>{content}</span>
-                <small>原型示意：真实产物在对象存储里，网页端按需拉取缩略图。</small>
+            <div className={styles.pdfBox}>
+                <div className={styles.pdfHead}>
+                    <span>PDF 预览</span>
+                    <a
+                        className={styles.pdfOpenLink}
+                        href={file.previewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        新窗口打开
+                        <ArrowUpRightIcon size={12} aria-hidden="true" />
+                    </a>
+                </div>
+                <iframe className={styles.pdfFrame} src={file.previewUrl} title={file.name} />
             </div>
         );
     }
 
+    if (!content) {
+        return <NoInlineNotice />;
+    }
+
     if (kind === 'csv') {
-        return <CsvTable text={content} />;
+        const delimiter = file.name.toLowerCase().endsWith('.tsv') ? '\t' : ',';
+        return <CsvTable text={content} delimiter={delimiter} />;
     }
 
     if (isCodeKind(kind)) {
@@ -101,7 +150,7 @@ export function FilePreviewBody({ file }: { readonly file: WorkspaceFile }): Rea
             <div className={styles.codeBox} data-lang={kind}>
                 <div className={styles.codeHead}>
                     <span>
-                        {CODE_LABEL[kind]} · {lineCount} 行
+                        {file.format || CODE_LABEL[kind]} · {lineCount} 行
                     </span>
                     <Button
                         variant="ghost"

@@ -3,7 +3,7 @@ import { Button, Input, ScrollArea } from '@inkstone/ui';
 import { ArrowDownIcon, PencilIcon } from '@inkstone/icons';
 import type { Conversation, Message, WorkspaceFile } from '../data/types';
 import { Composer } from './Composer';
-import { MessageCard, PendingAgentCard } from './MessageCard';
+import { EMPTY_OUTPUT_FALLBACK, MessageCard, PendingAgentCard } from './MessageCard';
 import { RunStatusCard } from './RunStatusCard';
 import { ConversationStatusTag } from './StatusTag';
 import { STREAM_TICK_EVENT } from './StreamingMarkdown';
@@ -118,13 +118,24 @@ export function ChatView({
     const running = conversation.status === 'active';
     const elapsed = useRunElapsed(conversation.runStartedAt, running);
     const items = useMemo(() => groupMessages(conversation.messages), [conversation.messages]);
-    const lastAgentTextIndex = useMemo(() => {
+    const statusCardTargetIndex = useMemo(() => {
         for (let i = items.length - 1; i >= 0; i -= 1) {
             const { message } = items[i];
             if (message.role === 'agent' && message.type === 'text') return i;
         }
+        const lastItem = items[items.length - 1];
+        if (lastItem?.message.role === 'agent' && lastItem.message.type === 'reasoning') {
+            return items.length - 1;
+        }
         return -1;
     }, [items]);
+    const lastMessage = conversation.messages[conversation.messages.length - 1];
+    const needsEmptyFallback =
+        !running &&
+        conversation.status !== 'queued' &&
+        conversation.status !== 'waiting' &&
+        conversation.status !== 'insufficient_credits' &&
+        lastMessage?.role === 'user';
     const hasRunningAgentMessage = useMemo(
         () =>
             items.some(
@@ -219,16 +230,7 @@ export function ChatView({
                     {running ? (
                         <span className={styles.elapsed}>已运行 {formatDuration(elapsed)}</span>
                     ) : null}
-                    {/* 资源繁忙 / 墨点不足态不展示预计耗时，顶栏直接给出对应提示。 */}
-                    {conversation.status === 'queued' ? (
-                        <span className={styles.elapsed}>当前算力紧张，请稍后重试</span>
-                    ) : conversation.status === 'insufficient_credits' ? (
-                        <span className={styles.elapsed}>
-                            {conversation.creditsVariant === 'limit'
-                                ? '当前墨点已达使用限额，请稍后重试'
-                                : '当前墨点余额不足，请先申请提额'}
-                        </span>
-                    ) : conversation.status === 'timeout' ? (
+                    {conversation.status === 'timeout' ? (
                         <span className={styles.elapsed}>已达单轮 5 小时限时</span>
                     ) : null}
                 </div>
@@ -248,44 +250,58 @@ export function ChatView({
                 >
                     <div className={styles.messages}>
                         <p className={styles.dayLabel}>今天</p>
-                        {items.map(({ message, reasoning }, index) => (
-                            <MessageCard
-                                key={message.id}
-                                message={message}
-                                reasoning={reasoning}
-                                highlighted={highlightedMessageId === message.id}
-                                onCite={onCite}
-                                onJumpNode={onJumpNode}
-                                onSignCheckpoint={() => onSignCheckpoint(message.id)}
-                                onRejectCheckpoint={() => onRejectCheckpoint(message.id)}
-                                onRegenerate={
-                                    message.role === 'agent' && message.type === 'text' ? onRegenerate : undefined
-                                }
-                                onPreviewFile={onPreviewFile}
-                                statusCard={
-                                    index === lastAgentTextIndex ? (
-                                        <RunStatusCard
-                                            conversation={conversation}
-                                            onCancelQueue={onStop}
-                                            onRetry={onRetry}
-                                            onContinue={onContinue}
-                                            onPreviewFile={onPreviewFile}
-                                        />
-                                    ) : undefined
-                                }
-                            />
-                        ))}
+                        {items.map(({ message, reasoning }, index) => {
+                            const nextItem = items[index + 1];
+                            const showEmptyFallback =
+                                message.role === 'agent' &&
+                                message.type === 'reasoning' &&
+                                message.status !== 'running' &&
+                                nextItem?.message.type !== 'checkpoint';
+                            return (
+                                <MessageCard
+                                    key={message.id}
+                                    message={message}
+                                    reasoning={reasoning}
+                                    highlighted={highlightedMessageId === message.id}
+                                    onCite={onCite}
+                                    onJumpNode={onJumpNode}
+                                    onSignCheckpoint={() => onSignCheckpoint(message.id)}
+                                    onRejectCheckpoint={() => onRejectCheckpoint(message.id)}
+                                    onRegenerate={
+                                        message.role === 'agent' && message.type === 'text' ? onRegenerate : undefined
+                                    }
+                                    onPreviewFile={onPreviewFile}
+                                    showEmptyFallback={showEmptyFallback}
+                                    statusCard={
+                                        index === statusCardTargetIndex ? (
+                                            <RunStatusCard
+                                                conversation={conversation}
+                                                onCancelQueue={onStop}
+                                                onRetry={onRetry}
+                                                onContinue={onContinue}
+                                                onPreviewFile={onPreviewFile}
+                                            />
+                                        ) : undefined
+                                    }
+                                />
+                            );
+                        })}
                         {running && !hasRunningAgentMessage ? (
                             <PendingAgentCard agentId={conversation.agentId} modelId={conversation.modelId} />
                         ) : null}
-                        {lastAgentTextIndex === -1 ? (
-                            <RunStatusCard
-                                conversation={conversation}
-                                onCancelQueue={onStop}
-                                onRetry={onRetry}
-                                onContinue={onContinue}
-                                onPreviewFile={onPreviewFile}
-                            />
+                        {statusCardTargetIndex === -1 ? (
+                            <>
+                                {needsEmptyFallback ? (
+                                    <p className={`md ${styles.emptyFallback}`}>{EMPTY_OUTPUT_FALLBACK}</p>
+                                ) : null}
+                                <RunStatusCard
+                                    conversation={conversation}
+                                    onCancelQueue={onStop}
+                                    onRetry={onRetry}
+                                    onContinue={onContinue}
+                                    onPreviewFile={onPreviewFile}
+                                />
+                            </>
                         ) : null}
                         <div ref={endRef} />
                     </div>

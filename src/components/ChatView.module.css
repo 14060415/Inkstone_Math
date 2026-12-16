@@ -172,6 +172,10 @@
     font-size: var(--font-size-xs);
 }
 
+.emptyFallback {
+    padding-inline: var(--spacing-12);
+}
+
 .toBottom {
     position: absolute;
     left: 50%;

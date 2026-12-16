@@ -100,7 +100,8 @@ export type PreviewKind =
     | 'lp'
     | 'python'
     | 'latex'
-    | 'image';
+    | 'image'
+    | 'pdf';
 
 export interface WorkspaceFile {
     readonly id: string;
@@ -122,6 +123,8 @@ export interface WorkspaceFile {
     readonly previewKind?: PreviewKind;
     /** 原型用一段文本代表真实产物内容，预览面板直接读它。 */
     readonly excerpt?: string;
+    /** 本地上传的 Blob URL 或静态示意资产路径，用于图片与 PDF 真实内嵌预览。 */
+    readonly previewUrl?: string;
 }
 
 /** 用户在某个节点上提的疑问与补充条件：续推分支的输入，也留在节点详情里可回溯。 */

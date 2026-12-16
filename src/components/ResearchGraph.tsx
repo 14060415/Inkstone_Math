@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Empty, Input } from '@inkstone/ui';
+import { Button, Empty, Input, Tooltip } from '@inkstone/ui';
 import {
     Maximize2Icon,
     Minimize2Icon,
@@ -353,6 +353,7 @@ function NodeDetail({
     dependencies,
     isCoForest,
     readOnly = false,
+    running = false,
     onSelect,
     onJumpToMessage,
     onQuoteNode,
@@ -363,6 +364,7 @@ function NodeDetail({
     readonly dependencies: readonly GraphNode[];
     readonly isCoForest: boolean;
     readonly readOnly?: boolean;
+    readonly running?: boolean;
     readonly onSelect: (node: GraphNode) => void;
     readonly onJumpToMessage: (messageId: string) => void;
     readonly onQuoteNode?: (node: GraphNode) => void;
@@ -509,9 +511,19 @@ function NodeDetail({
                 ) : null
             ) : isCoForest ? (
                 <div className={styles.detailActions}>
-                    <Button variant="secondary" size="sm" onClick={() => onQuoteNode?.(node)}>
-                        引用此节点发起反馈
-                    </Button>
+                    {running ? (
+                        <Tooltip title="当前任务执行中，请待本轮结束后发起反馈" placement="top">
+                            <span>
+                                <Button variant="secondary" size="sm" disabled>
+                                    引用此节点发起反馈
+                                </Button>
+                            </span>
+                        </Tooltip>
+                    ) : (
+                        <Button variant="secondary" size="sm" onClick={() => onQuoteNode?.(node)}>
+                            引用此节点发起反馈
+                        </Button>
+                    )}
                     {node.messageId ? (
                         <Button variant="link" size="sm" onClick={() => onJumpToMessage(node.messageId ?? '')}>
                             定位到对话
@@ -734,6 +746,7 @@ export function ResearchGraph({
                 dependencies={dependencies}
                 isCoForest={isCoForest}
                 readOnly={readOnlyDetail}
+                running={conversation.status === 'active'}
                 onSelect={select}
                 onJumpToMessage={handleJump}
                 onQuoteNode={handleQuote}

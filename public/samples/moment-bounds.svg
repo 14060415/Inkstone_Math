@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" rx="12" fill="#FEFEFB"/>
+  <rect x="0.5" y="0.5" width="639" height="359" rx="11.5" stroke="#EEEEEB"/>
+  <text x="28" y="36" fill="#1A2332" font-family="'PingFang SC', 'Noto Sans SC', system-ui, sans-serif" font-size="14" font-weight="600">随机 3-SAT 相变阈值 r₃ 双侧矩估计区间</text>
+  <text x="28" y="56" fill="#7A8394" font-family="'PingFang SC', 'Noto Sans SC', system-ui, sans-serif" font-size="11">一阶矩上界 vs 二阶矩收紧方向（m/n 比值）</text>
+
+  <!-- Grid -->
+  <line x1="64" y1="264" x2="584" y2="264" stroke="#D0D0CD" stroke-width="1.2"/>
+  <line x1="64" y1="92" x2="64" y2="264" stroke="#D0D0CD" stroke-width="1.2"/>
+  <line x1="64" y1="150" x2="584" y2="150" stroke="#EEEEEB" stroke-dasharray="4 4"/>
+  <line x1="64" y1="208" x2="584" y2="208" stroke="#EEEEEB" stroke-dasharray="4 4"/>
+
+  <!-- Feasible interval band [4.03, 4.51] mapped across x=180..480 -->
+  <rect x="200" y="96" width="260" height="168" fill="#FAF5EC"/>
+  <rect x="200" y="96" width="84" height="168" fill="#F3F5E9"/>
+
+  <!-- Curves -->
+  <path d="M 88 112 C 150 114, 195 130, 260 205 C 310 250, 380 260, 540 262" stroke="#467D5F" stroke-width="2.2" fill="none"/>
+  <path d="M 100 108 C 210 110, 310 120, 460 242 C 495 258, 530 262, 560 263" stroke="#1554A8" stroke-width="2.2" fill="none"/>
+
+  <!-- Markers -->
+  <line x1="200" y1="96" x2="200" y2="264" stroke="#467D5F" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="284" y1="96" x2="284" y2="264" stroke="#865B2B" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="460" y1="96" x2="460" y2="264" stroke="#1554A8" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+  <!-- Labels -->
+  <text x="200" y="284" text-anchor="middle" fill="#467D5F" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600">4.03</text>
+  <text x="284" y="284" text-anchor="middle" fill="#865B2B" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600">4.10 (target)</text>
+  <text x="460" y="284" text-anchor="middle" fill="#1554A8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600">4.51</text>
+
+  <text x="348" y="120" fill="#1554A8" font-family="'PingFang SC', 'Noto Sans SC', system-ui, sans-serif" font-size="11">一阶矩上界曲线 E[Z]</text>
+  <text x="110" y="176" fill="#467D5F" font-family="'PingFang SC', 'Noto Sans SC', system-ui, sans-serif" font-size="11">二阶矩下界</text>
+  <text x="242" y="138" text-anchor="middle" fill="#495812" font-family="'PingFang SC', 'Noto Sans SC', system-ui, sans-serif" font-size="11">收紧区间</text>
+
+  <text x="324" y="324" text-anchor="middle" fill="#7A8394" font-family="'PingFang SC', 'Noto Sans SC', system-ui, sans-serif" font-size="11">横轴：约束密度 α = m/n · 4.03 ≤ r₃ ≤ 4.51</text>
+</svg>

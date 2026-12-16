@@ -1,0 +1,56 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 739 >>
+stream
+BT
+/F1 15 Tf
+56 756 Td
+(Erdos-Ko-Rado Theorem & Lean 4 Formalization Notes) Tj
+/F1 11 Tf
+0 -28 Td
+(1. Classical Statement \\(1961\\):) Tj
+0 -18 Td
+(   Let F be a k-uniform intersecting family on [n] with n >= 2k.) Tj
+0 -18 Td
+(   Then |F| <= C\\(n - 1, k - 1\\), achieved by a centered star.) Tj
+0 -18 Td
+(2. Katona Cyclic Permutation Proof:) Tj
+0 -18 Td
+(   Along any cyclic ordering of [n], at most k contiguous arcs of length k) Tj
+0 -18 Td
+(   can pairwise intersect; double counting yields |F| <= \\(k/n\\) * C\\(n, k\\).) Tj
+0 -18 Td
+(3. Mathlib4 Alignment Targets:) Tj
+0 -18 Td
+(   Finset \\(Fin n\\), Finset.card = k, \\(s inter t\\).Nonempty.) Tj
+0 -18 Td
+(4. Workspace Preview: Inkstone Math Prototype Sample PDF.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001031 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1101
+%%EOF

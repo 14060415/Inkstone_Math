@@ -27,6 +27,14 @@ export function useFileAccess(): FileAccess {
 
     const download = useCallback(
         (file: WorkspaceFile) => {
+            if (file.previewUrl) {
+                const link = document.createElement('a');
+                link.href = file.previewUrl;
+                link.download = file.name;
+                link.click();
+                message.success(`已开始下载 ${file.name}`);
+                return;
+            }
             const body = file.excerpt ?? `${file.name}\n\n原型占位文件：真实内容由后端对象存储提供。`;
             const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);

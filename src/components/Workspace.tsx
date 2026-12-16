@@ -395,9 +395,6 @@ export function Workspace({
                                         <span>
                                             {outputs.length} 个产物 · 共 {totalSize(outputs)}
                                         </span>
-                                        <span className={styles.fileSummaryHint}>
-                                            可展开目录预览或下载
-                                        </span>
                                     </div>
                                 ) : null}
                                 {activeTab === 'output' ? (

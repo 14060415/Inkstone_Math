@@ -9,7 +9,7 @@
     "tokens:app": "node scripts/build-app-tokens.mjs",
     "typecheck": "tsc --noEmit",
     "build": "pnpm tokens:app && pnpm typecheck && vite build",
-    "check:design": "python \"C:/Users/zhangyuning/Desktop/Sage-design/sage-design-system/scripts/check_project_compliance.py\" . --exclude packages --exclude .shots"
+    "check:design": "python \"C:/Users/zhangyuning/Desktop/Sage-design/sage-design-system/scripts/check_project_compliance.py\" . --exclude packages --exclude .shots --exclude node_modules --exclude dist"
   },
   "dependencies": {
     "@inkstone/icons": "workspace:*",

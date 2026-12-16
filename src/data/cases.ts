@@ -1515,7 +1515,7 @@ $$\\operatorname{eKL}(s) = \\sum_{i=1}^n |Z(i) - \\widehat{Z}_s(i)|.$$
 1. 由题设定义，对任意有效 $k$ 步调度 $s$ 恒有 $\\operatorname{eKL}(s) = L(s)$。
 2. 由 $s^*$ 的 $L_1$ 极小性假设，对任意有效 $k$ 步调度 $s$ 有 $L(s^*) \\le L(s)$。
 3. 联立 (1) 与 (2)，立即得到
-$$\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s).\\qquad \\square$$`,
+$$\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s).∎$$`,
     }),
     out('ds-f-2', 'verification/check_small_n.py', 'Python', '2.1 KB', T('15:04'), {
         agentId: 'sage-turing',
@@ -1702,7 +1702,7 @@ $$
 2. **极小性约束传递（N3）**：因 $s^*$ 是 $L_1$ 误差的极小调度，故对任意有效 $k$ 步调度 $s$ 都有 $L(s^*) \\le L(s)$。
 3. **主定理闭合（N4）**：将上述两式直接衔接，即得
 $$
-\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s). \\qquad \\square
+\\operatorname{eKL}(s^*) = L(s^*) \\le L(s) = \\operatorname{eKL}(s). ∎
 $$
 
 完整证明稿、$n=1\\dots 6$ 穷举验证脚本与独立审查报告已写入右侧工作空间。` +
@@ -1765,7 +1765,7 @@ const scFiles: WorkspaceFile[] = [
 1. 由 $L_z \\not\\subseteq L_i$，存在见证元 $x \\in L_z \\setminus L_i$。
 2. 因流 $s$ 呈现 $L_z$，必存在索引 $n_0 \\in \\mathbb{N}$ 使得 $s(n_0) = x$。
 3. 取 $T := n_0 + 1 \\in \\mathbb{N}$。对任意 $t \\ge T$，均有 $n_0 < T \\le t$，故 $x = s(n_0) \\in S_t$。
-4. 若某 $t \\ge T$ 满足 $S_t \\subseteq L_i$，则导出 $x \\in L_i$，与 $x \\notin L_i$ 矛盾。因此 $\\forall t \\ge T,\\; S_t \\not\\subseteq L_i$。$\\qquad \\square$`,
+4. 若某 $t \\ge T$ 满足 $S_t \\subseteq L_i$，则导出 $x \\in L_i$，与 $x \\notin L_i$ 矛盾。因此 $\\forall t \\ge T,\\; S_t \\not\\subseteq L_i$。$∎$`,
     }),
     out('sc-f-2', 'verification/stream_probe.py', 'Python', '1.8 KB', T('15:13'), {
         agentId: 'sage-turing',
@@ -1936,7 +1936,7 @@ const scMessages: Message[] = [
 $$
 x = s(n_0) \\in \\{s(n) : n < t\\} = S_t.
 $$
-3. **一致性反证排除（N3 → N4）**：若存在某 $t \\ge T$ 满足 $S_t \\subseteq L_i$，则由 $x \\in S_t$ 推出 $x \\in L_i$，与 $x \\notin L_i$ 矛盾。因此对一切 $t \\ge T$ 均有 $S_t \\not\\subseteq L_i$。$\\qquad \\square$
+3. **一致性反证排除（N3 → N4）**：若存在某 $t \\ge T$ 满足 $S_t \\subseteq L_i$，则由 $x \\in S_t$ 推出 $x \\in L_i$，与 $x \\notin L_i$ 矛盾。因此对一切 $t \\ge T$ 均有 $S_t \\not\\subseteq L_i$。$∎$
 
 完整证明稿、流仿真验证脚本与审查报告已写入右侧工作空间。` +
             assess('已验证（PASS）', '显式给出有限淘汰阈值 T = n₀ + 1，独立审查通过', [
@@ -2004,7 +2004,7 @@ $$\\langle a^r \\rangle = \\langle a^d \\rangle.$$
    $$a^d = a^{nx + ry} = (a^n)^x (a^r)^y = e^x (a^r)^y = (a^r)^y \\in \\langle a^r \\rangle.$$
    故 $\\langle a^d \\rangle \\subseteq \\langle a^r \\rangle$。
 
-综合双向包含，得 $\\langle a^r \\rangle = \\langle a^d \\rangle$。$\\qquad \\square$`,
+综合双向包含，得 $\\langle a^r \\rangle = \\langle a^d \\rangle$。$∎$`,
     }),
     out('cg-f-2', 'verification/group_probe.py', 'Python', '2.0 KB', T('15:24'), {
         agentId: 'sage-turing',
@@ -2185,7 +2185,7 @@ a^d = a^{nx + ry} = (a^n)^x (a^r)^y = e^x (a^r)^y = (a^r)^y \\in \\langle a^r \\
 $$
    故 $\\langle a^d \\rangle \\subseteq \\langle a^r \\rangle$。
 
-联立两式即证 $\\langle a^r \\rangle = \\langle a^d \\rangle$。$\\qquad \\square$` +
+联立两式即证 $\\langle a^r \\rangle = \\langle a^d \\rangle$。$∎$` +
             assess('已验证（PASS）', '双向包含严格闭合，无交换群假设依赖', [
                 ['成立', '完整覆盖 $r=0$（此时 $d=n$）、负整数 $r<0$ 及一般非交换群 $G$。'],
                 ['复核', 'Python 探针在 $\\mathbb{Z}/n\\mathbb{Z}$ 与非交换群 $S_7$ 上全部通过边界检验。'],

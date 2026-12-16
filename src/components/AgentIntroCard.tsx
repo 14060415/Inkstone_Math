@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { agentOf } from '../data/catalog';
 import type { AgentId } from '../data/types';
-import verymathCoverUrl from '../assets/agents/verymath-cover.png';
-import coforestCoverUrl from '../assets/agents/coforest-cover.png';
-import sageturingCoverUrl from '../assets/agents/sageturing-cover.png';
+import verymathCoverUrl from '../assets/agents/verymath-cover.webp';
+import coforestCoverUrl from '../assets/agents/coforest-cover.webp';
+import sageturingCoverUrl from '../assets/agents/sageturing-cover.webp';
 import styles from './AgentIntroCard.module.css';
 
 const AGENT_COVERS: Readonly<Record<AgentId, string>> = {

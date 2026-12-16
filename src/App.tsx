@@ -23,13 +23,16 @@ import { loadPlan, savePlan, type PlanId } from './data/plan';
 import { usePanelLayout, LAYOUT_BREAKPOINTS } from './lib/panel-layout';
 import styles from './App.module.css';
 
-/* v13：墨点不足卡片拆分版本 A（余额不足）与版本 B（使用限额），递增存档 key 刷新示例对话。 */
-const STORAGE_KEY = 'inkstone-math-prototype-v13';
+/* v14：补齐工作空间 PDF/图片/本地上传文件预览并采用浅米色代码块，递增存档 key 刷新示意资源。 */
+const STORAGE_KEY = 'inkstone-math-prototype-v14';
 
 interface Persisted {
     readonly conversations: readonly Conversation[];
     readonly activeId: string | null;
 }
+
+const sanitizeRestoredFile = (file: WorkspaceFile): WorkspaceFile =>
+    file.previewUrl?.startsWith('blob:') ? { ...file, previewUrl: undefined } : file;
 
 function loadPersisted(): Persisted {
     let conversations: readonly Conversation[] = SEED_CONVERSATIONS;
@@ -39,12 +42,15 @@ function loadPersisted(): Persisted {
         if (raw) {
             const parsed = JSON.parse(raw) as Persisted;
             if (Array.isArray(parsed.conversations) && parsed.conversations.length) {
-                conversations = parsed.conversations.map(item => {
-                    const nextTitle = item.title
-                        .replace(/的\s*Lean 形式化/gu, '的形式化验证')
-                        .replace(/Lean 形式化/gu, '形式化验证');
-                    return nextTitle === item.title ? item : { ...item, title: nextTitle };
-                });
+                conversations = parsed.conversations.map((conversation: Conversation) => ({
+                    ...conversation,
+                    files: conversation.files.map(sanitizeRestoredFile),
+                    messages: conversation.messages.map((message: Message) =>
+                        message.attachments?.length
+                            ? { ...message, attachments: message.attachments.map(sanitizeRestoredFile) }
+                            : message
+                    ),
+                }));
                 activeId = parsed.activeId;
             }
         }
@@ -257,7 +263,15 @@ export default function App(): React.JSX.Element {
     );
     const [chatDraft, setChatDraft] = useState('');
     const [chatFocusToken, setChatFocusToken] = useState(0);
-    const timers = useRef<number[]>([]);
+    /** 按会话 ID 分桶管理定时器，切走或新建对话不打断其他会话的后台执行。 */
+    const timers = useRef<Map<string, number[]>>(new Map());
+    const activeIdRef = useRef<string | null>(activeId);
+    const historyOpenRef = useRef<boolean>(historyOpen);
+
+    useEffect(() => {
+        activeIdRef.current = activeId;
+        historyOpenRef.current = historyOpen;
+    }, [activeId, historyOpen]);
 
     // 两侧面板宽度：拖拽手柄 + 视口夹紧 + localStorage 记忆宽度。
     const panelLayout = usePanelLayout({ sidebarCollapsed, workspaceOpen });
@@ -309,7 +323,13 @@ export default function App(): React.JSX.Element {
         return () => window.removeEventListener('resize', onResize);
     }, []);
 
-    useEffect(() => () => timers.current.forEach(id => window.clearTimeout(id)), []);
+    useEffect(
+        () => () => {
+            timers.current.forEach(bucket => bucket.forEach(id => window.clearTimeout(id)));
+            timers.current.clear();
+        },
+        []
+    );
 
     const active = conversations.find(item => item.id === activeId) ?? null;
 
@@ -317,14 +337,35 @@ export default function App(): React.JSX.Element {
         setConversations(list => list.map(item => (item.id === id ? updater(item) : item)));
     }, []);
 
-    const schedule = useCallback((fn: () => void, delay: number) => {
-        const id = window.setTimeout(fn, delay);
-        timers.current.push(id);
+    const schedule = useCallback((key: string, fn: () => void, delay: number) => {
+        const id = window.setTimeout(() => {
+            const bucket = timers.current.get(key);
+            if (bucket) {
+                const remaining = bucket.filter(item => item !== id);
+                if (remaining.length) timers.current.set(key, remaining);
+                else timers.current.delete(key);
+            }
+            fn();
+        }, delay);
+        const bucket = timers.current.get(key) ?? [];
+        timers.current.set(key, [...bucket, id]);
     }, []);
 
-    const stopTimers = useCallback(() => {
-        timers.current.forEach(id => window.clearTimeout(id));
-        timers.current = [];
+    const stopTimers = useCallback((key: string) => {
+        const bucket = timers.current.get(key);
+        if (!bucket) return;
+        bucket.forEach(id => window.clearTimeout(id));
+        timers.current.delete(key);
+    }, []);
+
+    const markDoneIfBackground = useCallback((conversationId: string) => {
+        if (activeIdRef.current === conversationId && !historyOpenRef.current) return;
+        setUnreadDoneIds(current => {
+            if (current.has(conversationId)) return current;
+            const next = new Set(current);
+            next.add(conversationId);
+            return next;
+        });
     }, []);
 
     /* -------------------------- 运行模拟 -------------------------- */
@@ -383,7 +424,7 @@ export default function App(): React.JSX.Element {
                       ]
                     : undefined;
 
-            schedule(() => {
+            schedule(conversationId, () => {
                 patch(conversationId, current => ({
                     ...current,
                     status: 'active',
@@ -423,7 +464,7 @@ export default function App(): React.JSX.Element {
                 }));
             }, 420);
 
-            schedule(() => {
+            schedule(conversationId, () => {
                 patch(conversationId, current => ({
                     ...current,
                     progress: 46,
@@ -448,7 +489,7 @@ export default function App(): React.JSX.Element {
                 }));
             }, 1600);
 
-            schedule(() => {
+            schedule(conversationId, () => {
                 patch(conversationId, current => ({
                     ...current,
                     status: script.checkpoint ? 'waiting' : 'done',
@@ -484,16 +525,16 @@ export default function App(): React.JSX.Element {
                             : []),
                     ],
                 }));
+                if (!script.checkpoint) markDoneIfBackground(conversationId);
             }, 3400);
         },
-        [patch, schedule]
+        [markDoneIfBackground, patch, schedule]
     );
 
     /* -------------------------- 交互入口 -------------------------- */
 
     const handleSend = useCallback(
         (text: string, attachments: readonly WorkspaceFile[]) => {
-            stopTimers();
             const userMessage: Message = {
                 id: uid('m'),
                 role: 'user',
@@ -505,6 +546,7 @@ export default function App(): React.JSX.Element {
             };
 
             if (active) {
+                stopTimers(active.id);
                 patch(active.id, conversation => ({
                     ...conversation,
                     messages: [...conversation.messages, userMessage],
@@ -522,35 +564,27 @@ export default function App(): React.JSX.Element {
                 agentId: homeSetup.agentId,
                 modelId: homeSetup.modelId,
                 mode: homeSetup.mode,
-                status: 'queued',
+                status: 'active',
+                progress: 8,
+                runStartedAt: now(),
                 createdAt: now(),
                 updatedAt: now(),
                 messages: [userMessage],
                 files: attachments.map(file => ({ ...file, id: uid('f') })),
                 graph: [],
-                /* 新任务先排队：并发满了就是满了，别让「提交」直接变成「运行」。 */
-                queue: {
-                    position: 1,
-                    running: 3,
-                    limit: 3,
-                    reason: '并发已满：3 个任务正在运行，等待算力资源释放',
-                    etaSeconds: 45,
-                    cancellable: true,
-                },
             };
             setConversations(list => [created, ...list]);
             setActiveId(conversationId);
             setWorkspaceTab('graph');
             setSelectedNodeId(null);
-            /* 排队 1.8 s 后开始执行：够看清排队卡，也不会让评审干等。 */
-            schedule(() => runAgent(conversationId, created.agentId, created.modelId), 1800);
+            runAgent(conversationId, created.agentId, created.modelId);
         },
-        [active, homeSetup, patch, runAgent, schedule, stopTimers]
+        [active, homeSetup, patch, runAgent, stopTimers]
     );
 
     const handleStop = useCallback(() => {
         if (!active) return;
-        stopTimers();
+        stopTimers(active.id);
         patch(active.id, conversation => ({
             ...conversation,
             status: 'stopped',
@@ -570,14 +604,13 @@ export default function App(): React.JSX.Element {
     }, [active, patch, stopTimers]);
 
     const handleNewChat = useCallback(() => {
-        stopTimers();
         setHistoryOpen(false);
         setActiveId(null);
         setWorkspaceTab('graph');
         setSelectedNodeId(null);
         setHighlightedMessageId(null);
         setChatDraft('');
-    }, [stopTimers]);
+    }, []);
 
     const handlePlanChange = useCallback((next: PlanId) => {
         setPlan(next);
@@ -586,7 +619,6 @@ export default function App(): React.JSX.Element {
 
     const handleSelect = useCallback(
         (id: string) => {
-            stopTimers();
             setHistoryOpen(false);
             setActiveId(id);
             setUnreadDoneIds(current => {
@@ -601,7 +633,7 @@ export default function App(): React.JSX.Element {
             setHighlightedMessageId(null);
             setChatDraft('');
         },
-        [conversations, stopTimers]
+        [conversations]
     );
 
     /**
@@ -616,7 +648,7 @@ export default function App(): React.JSX.Element {
                 return;
             }
 
-            stopTimers();
+            stopTimers(caseId);
             setHistoryOpen(false);
             setActiveId(caseId);
             setWorkspaceTab(template.agentId === 'verymath' ? 'output' : 'graph');
@@ -730,7 +762,7 @@ export default function App(): React.JSX.Element {
                         const stepProgress = 16 + Math.round(((index + 1) / frames.length) * 34);
                         const visibleSet = new Set(frame.visible);
                         const runningSet = new Set(frame.running);
-                        schedule(() => {
+                        schedule(caseId, () => {
                             const visibleActivities = activities
                                 .filter(act => visibleSet.has(act.id))
                                 .map(act => ({
@@ -764,7 +796,7 @@ export default function App(): React.JSX.Element {
                     for (let step = 0; step < stepCount; step += 1) {
                         const stepProgress = 16 + Math.round(((step + 1) / stepCount) * 34);
                         const currentStep = step;
-                        schedule(() => {
+                        schedule(caseId, () => {
                             const visibleActivities = activities.length
                                 ? activities.slice(0, currentStep + 1).map((act, idx) => ({
                                       ...act,
@@ -811,7 +843,7 @@ export default function App(): React.JSX.Element {
             }
 
             // 3. 思考完成，写入图谱节点并启动正文流式输出（StreamingMarkdown）。
-            schedule(() => {
+            schedule(caseId, () => {
                 patch(caseId, current => ({
                     ...current,
                     progress: 72,
@@ -844,7 +876,7 @@ export default function App(): React.JSX.Element {
             }, delay);
 
             // 4. 流式输出结束后（StreamingMarkdown 约 3.6s 播完），归档产出文件并标为完成。
-            schedule(() => {
+            schedule(caseId, () => {
                 const doneAt = now();
                 patch(caseId, current => ({
                     ...current,
@@ -859,20 +891,38 @@ export default function App(): React.JSX.Element {
                             : m
                     ),
                 }));
+                markDoneIfBackground(caseId);
             }, delay + 3800);
         },
-        [handleSelect, patch, schedule, stopTimers]
+        [handleSelect, markDoneIfBackground, patch, schedule, stopTimers]
     );
 
     /* 返回：全部对话页不接管 activeId，退回去就是原来那条会话（或首页）。 */
-    const handleCloseHistory = useCallback(() => setHistoryOpen(false), []);
+    const handleCloseHistory = useCallback(() => {
+        setHistoryOpen(false);
+        if (activeId) {
+            setUnreadDoneIds(current => {
+                if (!current.has(activeId)) return current;
+                const next = new Set(current);
+                next.delete(activeId);
+                return next;
+            });
+        }
+    }, [activeId]);
 
     const handleDelete = useCallback(
         (id: string) => {
+            stopTimers(id);
             setConversations(list => list.filter(item => item.id !== id));
+            setUnreadDoneIds(current => {
+                if (!current.has(id)) return current;
+                const next = new Set(current);
+                next.delete(id);
+                return next;
+            });
             if (activeId === id) setActiveId(null);
         },
-        [activeId]
+        [activeId, stopTimers]
     );
 
     const handleRename = useCallback(
@@ -887,7 +937,7 @@ export default function App(): React.JSX.Element {
             setWorkspaceOpen(true);
             setWorkspaceTab('citation');
             setHighlightedCitationId(citationId);
-            schedule(() => setHighlightedCitationId(null), 2400);
+            schedule('__ui__', () => setHighlightedCitationId(null), 2400);
         },
         [schedule]
     );
@@ -970,7 +1020,7 @@ export default function App(): React.JSX.Element {
                     : conversation.graph,
             }));
 
-            schedule(() => {
+            schedule(conversationId, () => {
                 patch(conversationId, conversation => ({
                     ...conversation,
                     messages: [
@@ -990,7 +1040,7 @@ export default function App(): React.JSX.Element {
                 }));
             }, 500);
 
-            schedule(() => {
+            schedule(conversationId, () => {
                 patch(conversationId, conversation => ({
                     ...conversation,
                     status: 'done',
@@ -1003,9 +1053,10 @@ export default function App(): React.JSX.Element {
                         ),
                     ],
                 }));
+                markDoneIfBackground(conversationId);
             }, 2800);
         },
-        [active, patch, schedule]
+        [active, markDoneIfBackground, patch, schedule]
     );
 
     const handleRejectCheckpoint = useCallback(
@@ -1039,8 +1090,8 @@ export default function App(): React.JSX.Element {
 
     const handleRegenerate = useCallback(() => {
         if (!active) return;
-        stopTimers();
         const conversationId = active.id;
+        stopTimers(conversationId);
         const agentId = active.agentId;
         const modelId = active.modelId;
         let lastUserIndex = -1;
@@ -1059,8 +1110,8 @@ export default function App(): React.JSX.Element {
     /* 失败重试：保留已有消息与产物，只把状态推回运行态。 */
     const handleRetry = useCallback(() => {
         if (!active) return;
-        stopTimers();
         const conversationId = active.id;
+        stopTimers(conversationId);
         const { agentId, modelId } = active;
         patch(conversationId, conversation => ({
             ...conversation,
@@ -1077,8 +1128,8 @@ export default function App(): React.JSX.Element {
     /* 部分完成：把未闭合项显式交回给 Agent，已闭合的节点不重跑。 */
     const handleContinue = useCallback(() => {
         if (!active) return;
-        stopTimers();
         const conversationId = active.id;
+        stopTimers(conversationId);
         const pending = active.outcome?.pending ?? [];
         const userMessage: Message = {
             id: uid('m'),

@@ -60,6 +60,8 @@ export interface MessageCardProps {
     readonly onRegenerate?: () => void;
     /** 点击用户消息里的附件芯片：直接在右侧工作空间打开预览页。 */
     readonly onPreviewFile?: (file: WorkspaceFile) => void;
+    /** 仅思考无正文且本轮无后续输出时，在思考下方展示空输出兜底文案。 */
+    readonly showEmptyFallback?: boolean;
     /** 本轮结果状态卡片（已完成 / 部分完成等）：紧跟在模型回复文案下方、操作按钮上方。 */
     readonly statusCard?: React.ReactNode;
 }
@@ -89,6 +91,8 @@ function GeneratingStatus(): React.JSX.Element {
         </div>
     );
 }
+
+export const EMPTY_OUTPUT_FALLBACK = '本轮暂无输出，可继续追问或重试。';
 
 /** 首字/思考尚未到达前的空窗占位卡片，保持与正式回复一致的头部与左下角流光状态。 */
 export function PendingAgentCard({
@@ -124,6 +128,7 @@ export function MessageCard({
     onRejectCheckpoint,
     onRegenerate,
     onPreviewFile,
+    showEmptyFallback,
     statusCard,
 }: MessageCardProps): React.JSX.Element {
     const html = useMemo(() => renderMarkdown(message.content), [message.content]);
@@ -183,10 +188,18 @@ export function MessageCard({
             <article className={styles.agentRow} data-highlight={highlighted} id={`msg-${message.id}`}>
                 <AgentHead message={message} />
                 <AgentTrace reasoning={message} onCite={onCite} />
-                {message.status === 'running' ? <GeneratingStatus /> : null}
+                {message.status === 'running' ? (
+                    <GeneratingStatus />
+                ) : showEmptyFallback ? (
+                    <p className={`md ${styles.body}`}>{EMPTY_OUTPUT_FALLBACK}</p>
+                ) : null}
+                {statusCard ?? null}
             </article>
         );
     }
+
+    const hasContent = message.content.trim().length > 0;
+    const isEmptyOutput = message.status !== 'running' && !hasContent;
 
     return (
         <article className={styles.agentRow} data-highlight={highlighted} id={`msg-${message.id}`}>
@@ -194,12 +207,16 @@ export function MessageCard({
 
             {reasoning ? <AgentTrace reasoning={reasoning} onCite={onCite} /> : null}
 
-            <StreamingMarkdown
-                className={`md ${styles.body}`}
-                content={message.content}
-                streaming={message.status === 'running'}
-                {...handlers}
-            />
+            {isEmptyOutput ? (
+                <p className={`md ${styles.body}`}>{EMPTY_OUTPUT_FALLBACK}</p>
+            ) : (
+                <StreamingMarkdown
+                    className={`md ${styles.body}`}
+                    content={message.content}
+                    streaming={message.status === 'running'}
+                    {...handlers}
+                />
+            )}
 
             {message.agentId !== 'verymath' && message.graphNodeIds?.length ? (
                 <div className={styles.nodeLinks}>
@@ -214,7 +231,9 @@ export function MessageCard({
 
             {statusCard ?? null}
 
-            {message.status !== 'running' ? (
+            {message.status === 'running' ? (
+                <GeneratingStatus />
+            ) : hasContent ? (
                 <footer className={styles.actions}>
                     {/* 四个动作按钮同规格：ghost + xs + 14px 图标，视觉重量一致，默认图标色浅一档。 */}
                     <CopyButton
@@ -269,9 +288,7 @@ export function MessageCard({
                         }
                     />
                 </footer>
-            ) : (
-                <GeneratingStatus />
-            )}
+            ) : null}
         </article>
     );
 }

@@ -205,12 +205,6 @@
     border-color: var(--border-strong);
 }
 
-/* 选中：描边换设计系统蓝色（--ring）+ 轻投影，清晰区分当前选中节点。 */
-.canvas .card[data-selected='true'] {
-    border-color: var(--ring);
-    box-shadow: var(--shadow-popover);
-}
-
 /* 否决分支：虚线描边 + 警示底色，形状与颜色双通道。 */
 .canvas .card[data-state='rejected'] {
     border-style: dashed;
@@ -218,9 +212,16 @@
     background: var(--status-warning-surface);
 }
 
-/* 续推分支：左侧一条主色条，表达「这条是用户挂上来的，不是模型自己展开的」。 */
+/* 续推分支：轻蓝选区底色与四边描边，表达「这条是用户挂上来的，不是模型自己展开的」。 */
 .canvas .card[data-state='continuation'] {
-    border-inline-start: calc(var(--dimension-border-width) * 3) solid var(--primary);
+    border-color: var(--selection-border);
+    background: var(--selection);
+}
+
+/* 选中：描边换设计系统蓝色（--ring）+ 轻投影，清晰区分当前选中节点。 */
+.canvas .card[data-selected='true'] {
+    border-color: var(--ring);
+    box-shadow: var(--shadow-popover);
 }
 
 .canvas .cardHead {
@@ -449,19 +450,18 @@
     margin: 0;
 }
 
-/* 审查说明：artifact 里的 callout，用状态色的浅底 + 左条，和正文段落区分开。 */
+/* 审查说明：与结论公式块保持一致的圆角浅底容器，不再使用左侧加粗描边。 */
 .callout {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
     padding: var(--spacing-8) var(--spacing-10);
-    border-inline-start: calc(var(--dimension-border-width) * 2) solid var(--border-strong);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--muted);
 }
 
 .callout[data-tone='warning'] {
-    border-inline-start-color: var(--status-warning-border);
+    border: var(--dimension-border-width) solid var(--status-warning-border);
     background: var(--status-warning-surface);
 }
 

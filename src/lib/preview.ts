@@ -7,23 +7,42 @@
 
 import type { PreviewKind, WorkspaceFile } from '../data/types';
 
-/** 扩展名 → 预览形态。没登记的（pdf / docx / zip）不内嵌，交给下载。 */
+/** 扩展名 → 预览形态。没登记的（docx / xlsx / zip 等二进制格式）不内嵌，交给下载。 */
 const EXTENSION_KIND: Record<string, PreviewKind> = {
     md: 'markdown',
     markdown: 'markdown',
     txt: 'markdown',
     lean: 'lean',
     json: 'json',
+    ipynb: 'json',
     csv: 'csv',
+    tsv: 'csv',
     lp: 'lp',
     py: 'python',
+    m: 'python',
+    jl: 'python',
     tex: 'latex',
+    bib: 'latex',
     png: 'image',
     jpg: 'image',
     jpeg: 'image',
     svg: 'image',
     webp: 'image',
+    gif: 'image',
+    pdf: 'pdf',
 };
+
+/** 判定该预览形态是否按纯文本读取正文内容。 */
+export function isTextPreviewKind(kind: PreviewKind): boolean {
+    return kind !== 'image' && kind !== 'pdf';
+}
+
+/** 仅对已知纯文本/代码/表格扩展名读取文本，避免把 docx / xlsx 等二进制包当成文本预览。 */
+export function isReadableTextFile(fileName: string): boolean {
+    const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+    const kind = EXTENSION_KIND[ext];
+    return kind !== undefined && isTextPreviewKind(kind);
+}
 
 /** 数据里显式写了 previewKind 就用它；否则按扩展名推断，最后退回 Markdown。 */
 export function resolvePreviewKind(file: WorkspaceFile): PreviewKind {
@@ -153,10 +172,9 @@ export interface CsvTable {
 }
 
 /**
- * CSV 解析：只支持逗号分隔与双引号转义（含 `""`），足够读产物里的证据表。
- * 不做 TSV / 分号分隔——真需要时再按分隔符参数化，先不为想象中的格式付复杂度。
+ * CSV / TSV 解析：支持指定分隔符（默认逗号）与双引号转义（含 `""`），足够读产物里的证据表。
  */
-export function parseCsv(text: string): CsvTable {
+export function parseCsv(text: string, delimiter = ','): CsvTable {
     const lines = text.replace(/\r\n/gu, '\n').split('\n').filter(line => line.trim().length > 0);
     const split = (line: string): string[] => {
         const cells: string[] = [];
@@ -176,7 +194,7 @@ export function parseCsv(text: string): CsvTable {
                 continue;
             }
             if (char === '"') quoted = true;
-            else if (char === ',') {
+            else if (char === delimiter) {
                 cells.push(cell.trim());
                 cell = '';
             } else cell += char;
