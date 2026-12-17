@@ -23,8 +23,8 @@ import { loadPlan, savePlan, type PlanId } from './data/plan';
 import { usePanelLayout, LAYOUT_BREAKPOINTS } from './lib/panel-layout';
 import styles from './App.module.css';
 
-/* v14：补齐工作空间 PDF/图片/本地上传文件预览并采用浅米色代码块，递增存档 key 刷新示意资源。 */
-const STORAGE_KEY = 'inkstone-math-prototype-v14';
+/* v15：替换首页 CoForest 3 个精选案例为 new_cases 中文版并补充 CSV/PDF 附件与过程步骤。 */
+const STORAGE_KEY = 'inkstone-math-prototype-v15';
 
 interface Persisted {
     readonly conversations: readonly Conversation[];

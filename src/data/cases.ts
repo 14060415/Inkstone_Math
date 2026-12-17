@@ -3739,9 +3739,416 @@ const caseHyperbolicChoquard: Conversation = {
     progress: 100,
 };
 
+/* ------------------------------------------------------------------ */
+/* CoForest 新版在线试跑精选案例（有限盒投影 / 八点数组 / 符号矩阵）   */
+/* ------------------------------------------------------------------ */
+
+const bpFiles: WorkspaceFile[] = [
+    {
+        id: 'fbp-1',
+        category: 'output',
+        name: 'box-projection-proof.md',
+        format: 'Markdown',
+        size: '3.4 KB',
+        source: 'agent',
+        agentId: 'co-forest',
+        nodeId: 'bp1',
+        createdAt: T('14:02'),
+        previewKind: 'markdown',
+        excerpt: `# 有限盒中的投影：不存在性证明
+
+- **结论**：命题成立，不存在满足条件的子集 $F \\subseteq [a_1]\\times\\cdots\\times[a_d]$。
+- **核心矛盾**：由 $F \\subseteq [a_1]\\times\\cdots\\times[a_d]$ 必有 $F_{[d-1]} \\subseteq [a_1]\\times\\cdots\\times[a_{d-1}]$，故 $|F_{[d-1]}| \\le a_1\\cdots a_{d-1}$，与 $|F_{[d-1]}| = a_1\\cdots a_{d-1} + a$（$a \\ge 2$）矛盾。`,
+    },
+];
+
+const bpGraph: GraphNode[] = [
+    node('bp1', null, 'main_theorem', '主命题：有限盒内满足超额投影基数的集合 F 不存在', 'resolved', ['bp2', 'bp3'], {
+        messageId: 'mbp-2',
+        body: '设 $d\\ge 3$，$a_1,\\ldots,a_d\\ge 2$ 为正整数。假设存在 $F\\subseteq[a_1]\\times\\cdots\\times[a_d]$ 满足 $|F_{[d-1]}|=a_1\\cdots a_{d-1}+a$（$a=\\max_i a_i\\ge 2$），则由包含关系直接导出矛盾，因此不存在这样的集合 $F$。',
+        formula: '|F_{[d-1]}| \\le a_1\\cdots a_{d-1} < a_1\\cdots a_{d-1} + a',
+        why: 'CoForest 终端审阅判定为 correct（耗时 83.5s），证明严格自洽且不依赖外部结论。',
+    }),
+    node('bp2', 'bp1', 'lemma', '引理 1：有限盒包含关系给出前 d-1 维投影基数上界', 'resolved', [], {
+        messageId: 'mbp-2',
+        body: '对任意 $(x_1,\\ldots,x_d)\\in F\\subseteq[a_1]\\times\\cdots\\times[a_d]$，其前 $d-1$ 个坐标必落在 $[a_1]\\times\\cdots\\times[a_{d-1}]$ 内，因此 $F_{[d-1]}\\subseteq[a_1]\\times\\cdots\\times[a_{d-1}]$，从而 $|F_{[d-1]}|\\le a_1\\cdots a_{d-1}$。',
+        formula: 'F_{[d-1]} \\subseteq [a_1]\\times\\cdots\\times[a_{d-1}]',
+        why: '直接由笛卡尔积与投影定义推出，无需额外假设。',
+    }),
+    node('bp3', 'bp1', 'lemma', '引理 2：由 a ≥ 2 导出与给定投影基数的严格矛盾', 'resolved', ['bp2'], {
+        messageId: 'mbp-2',
+        body: '由于每个 $a_i\\ge 2$，故 $a=\\max\\{a_1,\\ldots,a_d\\}\\ge 2>0$，于是题设要求的 $a_1\\cdots a_{d-1}+a$ 严格大于上界 $a_1\\cdots a_{d-1}$，矛盾。',
+        why: '无需使用其余坐标投影条件即可直接闭合反证。',
+    }),
+];
+
+const bpMessages: Message[] = [
+    {
+        id: 'mbp-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('14:00'),
+        content:
+            '设 $d \\ge 3$，$a_1, \\ldots, a_d \\ge 2$ 为正整数。判断是否一定**不存在**子集 $F \\subseteq [a_1] \\times \\cdots \\times [a_d]$，使得 $|F| = a_1 \\cdots a_d$，对每个 $i \\neq d$ 均有 $|F_{[d]\\setminus\\{i\\}}| = \\prod_{j\\in[d]\\setminus\\{i\\}} a_j$，且 $|F_{[d-1]}| = a_1 \\cdots a_{d-1} + a$（其中 $a = \\max\\{a_1, \\ldots, a_d\\}$，$F_I$ 表示 $F$ 在坐标集 $I$ 上的投影，$[m] = \\{1, \\ldots, m\\}$）。请给出严格、自洽的证明，不要预先假定命题成立。',
+    },
+    {
+        id: 'mbp-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:01'),
+        activities: [
+            think(
+                'bp-a-1',
+                2.4,
+                '先核对集合 $F$ 的外围空间约束：题目明确给定 $F \\subseteq [a_1]\\times\\cdots\\times[a_d]$（有限盒版本），这直接限制了任意坐标子集 $I$ 上投影 $F_I$ 的最大可能基数。'
+            ),
+            tool('bp-a-2', '组织研究方向', '拆解为「投影空间上界估计」与「题设基数矛盾检验」两个子步骤'),
+            tool('bp-a-3', '校验中间结论', '确认 $F_{[d-1]} \\subseteq [a_1]\\times\\cdots\\times[a_{d-1}]$ 且 $a = \\max a_i \\ge 2 > 0$'),
+            tool('bp-a-4', '审阅研究结果', '反证链完整闭合，判定为 correct，归档证明至工作空间'),
+        ],
+        content: '已通过有限盒投影上界与题设超额基数的直接矛盾完成反证。',
+    },
+    {
+        id: 'mbp-2',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:02'),
+        graphNodeIds: ['bp1', 'bp2', 'bp3'],
+        content: `### 结论：命题成立，不存在满足条件的集合 $F$
+
+#### 思路概述
+由于 $F$ 被明确限定在有限盒 $[a_1]\\times\\cdots\\times[a_d]$ 内，它在前 $d-1$ 个坐标上的投影 $F_{[d-1]}$ 必然是 $[a_1]\\times\\cdots\\times[a_{d-1}]$ 的子集，因此基数不可能超过 $a_1\\cdots a_{d-1}$。而题设要求 $|F_{[d-1]}| = a_1\\cdots a_{d-1} + a$ 且 $a \\ge 2$，直接产生矛盾。
+
+#### 完整证明
+采用反证法，假设存在满足题设条件的集合 $F \\subseteq [a_1]\\times\\cdots\\times[a_d]$。
+
+1. **投影基数上界**：由投影定义，
+   $$F_{[d-1]} = \\{(x_1,\\ldots,x_{d-1}) : \\exists\\, x_d \\text{ 使 } (x_1,\\ldots,x_d)\\in F\\}.$$
+   因为 $F$ 中每个元素都属于 $[a_1]\\times\\cdots\\times[a_d]$，其前 $d-1$ 个坐标必属于 $[a_1]\\times\\cdots\\times[a_{d-1}]$，即 $F_{[d-1]} \\subseteq [a_1]\\times\\cdots\\times[a_{d-1}]$。于是
+   $$|F_{[d-1]}| \\le \\left|[a_1]\\times\\cdots\\times[a_{d-1}]\\right| = a_1\\cdots a_{d-1}.$$
+
+2. **导出矛盾**：另一方面，题设要求 $|F_{[d-1]}| = a_1\\cdots a_{d-1} + a$，其中 $a = \\max\\{a_1,\\ldots,a_d\\}$。因为每个 $a_i \\ge 2$，所以 $a \\ge 2 > 0$，从而
+   $$a_1\\cdots a_{d-1} + a > a_1\\cdots a_{d-1},$$
+   与上述上界矛盾。
+
+因此不存在这样的集合 $F$，原不存在性命题成立。`,
+    },
+];
+
+const caseBoxProjection: Conversation = {
+    id: 'case-box-projection',
+    title: '有限盒中的投影：判定可行性',
+    agentId: 'co-forest',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('14:00'),
+    updatedAt: T('14:02'),
+    finishedAt: T('14:02'),
+    messages: bpMessages,
+    files: bpFiles,
+    graph: bpGraph,
+    progress: 100,
+};
+
+const arFiles: WorkspaceFile[] = [
+    {
+        id: 'far-1',
+        category: 'upload',
+        name: 'cube-array.csv',
+        format: 'CSV',
+        size: '76 B',
+        source: 'user',
+        createdAt: T('14:10'),
+        previewKind: 'csv',
+        excerpt: `x,y,z,value
+1,1,1,1
+1,1,2,1
+1,2,1,1
+1,2,2,1
+2,1,1,1
+2,1,2,1
+2,2,1,1
+2,2,2,2`,
+    },
+    {
+        id: 'far-2',
+        category: 'output',
+        name: 'array-rigidity-proof.md',
+        format: 'Markdown',
+        size: '4.1 KB',
+        source: 'agent',
+        agentId: 'co-forest',
+        nodeId: 'ar1',
+        createdAt: T('14:12'),
+        previewKind: 'markdown',
+        excerpt: `# 八点数组：计算与等号结构
+
+- **实例计算**：$\\|A\\| = 9$，$S_1(A) = S_2(A) = S_3(A) = 5 > 9/2$，三条严格不等式同时成立。
+- **刚性结论**：对 $\\Omega=\\{1,2\\}^3$ 上任意非零非负数组 $B$，总有 $S_k(B) \\ge \\|B\\|/2$，且三方向同时取等当且仅当 $B$ 在全部 8 个点上为正常数。`,
+    },
+];
+
+const arGraph: GraphNode[] = [
+    node('ar1', null, 'main_theorem', '主命题：八点数组计算、纤维下界与常数刚性二分结论', 'resolved', ['ar2', 'ar3', 'ar4'], {
+        messageId: 'mar-2',
+        body: '完成给定数组 $A$ 的精确计算（$\\|A\\|=9$，$S_k(A)=5>9/2$），并证明对 $\\Omega=\\{1,2\\}^3$ 上任意非零非负数组 $B$：要么至少一个方向满足 $S_k(B)>\\|B\\|/2$，要么 $B$ 具有满支集且为正常数。',
+        formula: 'S_k(B) \\ge \\frac{\\|B\\|}{2} \\quad (k=1,2,3)',
+        why: 'CoForest 终端审阅判定为 correct（耗时 125.6s），计算与刚性证明完整闭合。',
+    }),
+    node('ar2', 'ar1', 'sub_problem', '任务 1：读取 cube-array.csv 并计算 ||A|| 与 S_k(A)', 'resolved', [], {
+        messageId: 'mar-2',
+        body: '总质量 $\\|A\\|=7\\times 1 + 2 = 9$；沿每个坐标方向共有 4 条纤维，其中 3 条为 $(1,1)$（最大值 1），1 条含 $(2,2,2)$ 为 $(1,2)$（最大值 2），故 $S_1(A)=S_2(A)=S_3(A)=3\\times 1 + 2 = 5 > 9/2$。',
+        formula: '\\|A\\|=9,\\quad S_1(A)=S_2(A)=S_3(A)=5 > \\frac{9}{2}',
+        why: '三方向纤维对称性一致，三条严格不等式均成立。',
+    }),
+    node('ar3', 'ar1', 'lemma', '任务 2：单纤维最大值不等式与立方体连通性刚性', 'resolved', [], {
+        messageId: 'mar-2',
+        body: '对每条纤维 $(b_1,b_2)$ 有 $\\max(b_1,b_2)\\ge (b_1+b_2)/2$，等号成立当且仅当 $b_1=b_2$。沿 $k$ 方向对 4 条纤维求和即得 $S_k(B)\\ge\\|B\\|/2$；三方向同时取等意味着沿任意坐标边值不变，由超立方体图连通性得 $B$ 为正常数。',
+        formula: '\\max(b_1,b_2) \\ge \\frac{b_1+b_2}{2}',
+        why: '非负亏量之和为零推出逐纤维相等，充分性直接验证 $\\|B\\|=8t, S_k(B)=4t$。',
+    }),
+    node('ar4', 'ar1', 'lemma', '任务 3：严格不等式与满支集常数的二分结论', 'resolved', ['ar3'], {
+        messageId: 'mar-2',
+        body: '若 $B$ 不是正常数，则三方向不可能同时取等，必有至少一个 $k$ 满足 $S_k(B)>\\|B\\|/2$；否则 $B\\equiv t>0$ 在全部 8 个顶点上取正值，支集为整个 $\\Omega$。',
+        why: '由任务 2 的充要条件直接导出。',
+    }),
+];
+
+const arMessages: Message[] = [
+    {
+        id: 'mar-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('14:10'),
+        attachments: [arFiles[0]],
+        content:
+            '设 $\\Omega = \\{1, 2\\}^3$。定义非负数组 $A$ 为：$A(2,2,2) = 2$，其余 7 个点上均取 $A(x) = 1$（8 个取值见附件 `cube-array.csv`）。对任意非负数组 $B : \\Omega \\to \\mathbb{R}_{\\ge 0}$，记 $\\|B\\| = \\sum_{x\\in\\Omega} B(x)$，并定义沿第 $k$ 个坐标方向的纤维最大值之和\n$$S_k(B) = \\sum_{y\\in\\{1,2\\}^{\\{1,2,3\\}\\setminus\\{k\\}}} \\max\\{B(x) : x\\in\\Omega,\\; x_i = y_i \\;(\\forall i\\neq k)\\}, \\quad k=1,2,3.$$\n请完成：\n1. 计算 $\\|A\\|$ 以及 $S_1(A), S_2(A), S_3(A)$，并判定哪些严格不等式 $S_k(A) > \\|A\\|/2$ 成立；\n2. 证明对 $\\Omega$ 上任意非零非负数组 $B$，均有 $S_k(B) \\ge \\|B\\|/2$（$k=1,2,3$），且三式同时取等当且仅当 $B$ 在全部 8 个点上为同一正常数；\n3. 给出由此导出的二分结论：要么至少一条不等式严格成立，要么 $B$ 具有满支集且为常数。',
+    },
+    {
+        id: 'mar-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:11'),
+        activities: [
+            think(
+                'ar-a-1',
+                3.1,
+                '先读取 `cube-array.csv` 核对 8 个顶点取值，再将问题拆成实例计算、单纤维均值下界、以及三方向同时取等时的立方体连通性刚性三个子问题。'
+            ),
+            tool('ar-a-2', '组织研究方向', '拆解为「实例计算」「纤维下界与取等充要条件」「二分结论」3 条分支'),
+            tool('ar-a-3', '校验中间结论', '核验 $\\|A\\|=9, S_k(A)=5>9/2$ 及单纤维亏量 $\\max(b_1,b_2)-(b_1+b_2)/2 \\ge 0$'),
+            tool('ar-a-4', '审阅研究结果', '立方体 3 步坐标翻转连通性论证闭合，终端审阅判定为 correct'),
+        ],
+        content: '已完成 `cube-array.csv` 实例计算、纤维下界证明与正常数刚性二分结论。',
+    },
+    {
+        id: 'mar-2',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:12'),
+        graphNodeIds: ['ar1', 'ar2', 'ar3', 'ar4'],
+        content: `### 1. 实例数组 $A$ 的计算
+由附件 \`cube-array.csv\`，$A$ 的总质量为
+$$\\|A\\| = 7 \\times 1 + 2 = 9.$$
+沿任意一个坐标方向 $k \\in \\{1,2,3\\}$，共有 4 条纤维：其中 3 条纤维的两个分量均为 $(1,1)$（最大值为 $1$），包含 $(2,2,2)$ 的那条纤维分量为 $(1,2)$（最大值为 $2$）。因此
+$$S_1(A) = S_2(A) = S_3(A) = 3 \\times 1 + 2 = 5 > \\frac{9}{2} = \\frac{\\|A\\|}{2}.$$
+三条严格不等式 $S_k(A) > \\|A\\|/2$（$k=1,2,3$）**全部成立**。
+
+### 2. 一般不等式与取等刚性证明
+对任意一条坐标纤维上的两个非负数 $b_1, b_2 \\ge 0$，均有
+$$\\max(b_1, b_2) \\ge \\frac{b_1 + b_2}{2},$$
+且等号成立当且仅当 $b_1 = b_2$。沿方向 $k$ 的 4 条纤维构成 $\\Omega$ 的一个划分，逐纤维求和即得 $S_k(B) \\ge \\|B\\|/2$。
+
+若在方向 $k$ 上取等，则 4 条纤维的非负亏量 $\\max(b_1,b_2) - (b_1+b_2)/2$ 之和为零，故每条亏量均为零，即 $B$ 在每条 $k$-纤维上为常数。若 $k=1,2,3$ 同时取等，由于 $\\Omega=\\{1,2\\}^3$ 中任意两个顶点均可通过依次改变第 1、第 2、第 3 个坐标相连，每一步取值不变，故 $B$ 在整个 $\\Omega$ 上为常数；又 $B$ 非零非负，该常数必严格为正。反之若 $B \\equiv t > 0$，则 $\\|B\\| = 8t$ 且 $S_k(B) = 4t = \\|B\\|/2$ 对所有 $k$ 成立。
+
+### 3. 二分结论
+综上，对 $\\Omega$ 上任意非零非负数组 $B$：
+- 要么 $B$ 不是正常数，从而三式不可能同时取等，**至少存在一个 $k \\in \\{1,2,3\\}$ 使 $S_k(B) > \\|B\\|/2$ 严格成立**；
+- 要么 $B$ 在全部 8 个顶点上取同一正常数，从而**具有满支集且为常数**。`,
+    },
+];
+
+const caseArrayRigidity: Conversation = {
+    id: 'case-array-rigidity',
+    title: '八点数组：计算与等号结构',
+    agentId: 'co-forest',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('14:10'),
+    updatedAt: T('14:12'),
+    finishedAt: T('14:12'),
+    messages: arMessages,
+    files: arFiles,
+    graph: arGraph,
+    progress: 100,
+};
+
+const smFiles: WorkspaceFile[] = [
+    {
+        id: 'fsm-1',
+        category: 'upload',
+        name: 'sign-matrix.csv',
+        format: 'CSV',
+        size: '60 B',
+        source: 'user',
+        createdAt: T('14:20'),
+        previewKind: 'csv',
+        excerpt: `row,c1,c2,c3,c4
+1,-1,1,1,1
+2,1,-1,1,1
+3,1,1,-1,1
+4,1,1,1,-1`,
+    },
+    {
+        id: 'fsm-2',
+        category: 'upload',
+        name: 'matrix-discrepancy-log-rank.pdf',
+        format: 'PDF',
+        size: '281 KB',
+        source: 'user',
+        createdAt: T('14:20'),
+        previewKind: 'pdf',
+        previewUrl: '/samples/matrix-discrepancy-log-rank.pdf',
+    },
+    {
+        id: 'fsm-3',
+        category: 'output',
+        name: 'sign-matrix-counterexample.md',
+        format: 'Markdown',
+        size: '3.9 KB',
+        source: 'agent',
+        agentId: 'co-forest',
+        nodeId: 'sm1',
+        createdAt: T('14:23'),
+        previewKind: 'markdown',
+        excerpt: `# 符号矩阵：数值实例反例核验
+
+- **矩阵秩与误差容限**：$r = \\operatorname{rank}_{\\mathbb R}(M) = 4$，允许误差数 $\\varepsilon n^2 = 1/2$，故必须零误差（严格单色）。
+- **边长下界与上界矛盾**：题设要求 $|X|=|Y| \\ge 4\\cdot 2^{-1/\\sqrt{8}} > 2$，即至少为 $3$；但 $v=1$ 时最大边长为 $2$，$v=-1$ 时最大边长为 $1$，该 $c=1$ 数值实例不成立。`,
+    },
+];
+
+const smGraph: GraphNode[] = [
+    node('sm1', null, 'main_theorem', '主命题：n=4, ε=1/32, c=1 数值实例不成立（最大单色方阵边长为 2）', 'resolved', ['sm2', 'sm3', 'sm4'], {
+        messageId: 'msm-2',
+        body: '对 $M=J_4-2I_4$，$r=4$ 且允许误差为 $1/2$（必须严格单色），题设边长下界要求 $|X|=|Y|\\ge 3$；分别检验 $v=1$（最大边长 2）与 $v=-1$（最大边长 1）均无法达到 3，构成该具体数值实例的反例。',
+        formula: '\\max |X| = 2 < 3 \\le \\lceil 4\\cdot 2^{-1/\\sqrt{8}} \\rceil',
+        why: 'CoForest 终端审阅判定为 correct（耗时 150.9s）；仅否定该 c=1 数值实例，不外推为原论文一般常数猜想的反例。',
+    }),
+    node('sm2', 'sm1', 'sub_problem', '步骤 1：计算 M = J₄ − 2I₄ 的实秩与误差/边长阈值', 'resolved', [], {
+        messageId: 'msm-2',
+        body: '全 1 向量对应特征值 $4-2=2$，其 3 维正交补上特征值均为 $-2$，全部非零故 $r=4$。允许误差 $\\varepsilon n^2 = 16/32 = 1/2$（须为 0 误差）；边长下界 $4\\cdot 2^{-\\sqrt{4/32}} = 4\\cdot 2^{-1/\\sqrt{8}} > 2$，故整数边长至少为 3。',
+        formula: 'r = 4,\\quad \\varepsilon n^2 = \\frac{1}{2},\\quad 4\\cdot 2^{-1/\\sqrt{8}} > 2',
+        why: '谱分解直接确认满秩，误差容限小于 1 迫使矩形严格单色。',
+    }),
+    node('sm3', 'sm1', 'lemma', '步骤 2：v = 1 情形的最大单色方阵边长为 2', 'resolved', ['sm2'], {
+        messageId: 'msm-2',
+        body: '$v=1$ 时严格单色等价于避开全部对角元，即 $X\\cap Y=\\varnothing$。于是 $2|X|=|X|+|Y|\\le 4$ 得 $|X|\\le 2$；取 $X=\\{1,2\\}, Y=\\{3,4\\}$ 达到等号。',
+        formula: 'X \\cap Y = \\varnothing \\implies |X| = |Y| \\le 2',
+        why: '由鸽巢原理 / 不交子集基数上界直接闭合。',
+    }),
+    node('sm4', 'sm1', 'lemma', '步骤 3：v = −1 情形的最大单色方阵边长为 1', 'resolved', ['sm2'], {
+        messageId: 'msm-2',
+        body: '$v=-1$ 时矩形内每个元素都必须在对角线上。若 $|X|=|Y|\\ge 2$，任取 $i\\in X$ 与两个不同元素 $j_1,j_2\\in Y$，必有 $i=j_1=j_2$，矛盾。故最大边长为 1（如 $X=Y=\\{1\\}$）。',
+        why: '两种符号下最大共同边长为 $\\max(2,1)=2 < 3$，反例核验完毕。',
+    }),
+];
+
+const smMessages: Message[] = [
+    {
+        id: 'msm-1',
+        role: 'user',
+        type: 'text',
+        status: 'done',
+        createdAt: T('14:20'),
+        attachments: [smFiles[0], smFiles[1]],
+        content:
+            '设 $[4] = \\{1,2,3,4\\}$，给定实符号矩阵（亦见附件 `sign-matrix.csv`）\n$$M = \\begin{pmatrix}-1 & 1 & 1 & 1 \\\\ 1 & -1 & 1 & 1 \\\\ 1 & 1 & -1 & 1 \\\\ 1 & 1 & 1 & -1\\end{pmatrix}.$$\n取 $n = 4$，$\\varepsilon = 1/32$，$c = 1$，记 $r = \\operatorname{rank}_{\\mathbb R}(M)$。请判断是否存在子集 $X, Y \\subseteq [4]$ 及符号 $v \\in \\{-1, 1\\}$，同时满足：\n1. $|X| = |Y| \\ge n\\,2^{-c\\sqrt{\\varepsilon r}}$；\n2. $\\#\\{(i,j)\\in X\\times Y : M_{ij} \\neq v\\} \\le \\varepsilon n^2$。\n\n请计算 $r$ 与允许误差数，对 $v = 1$ 与 $v = -1$ 两种情形分别给出完整证明，并求出该矩阵中严格单色正方形子矩阵的最大可能边长（本题仅检验这一具体数值实例，不涉及一般通用常数的存在性）。',
+    },
+    {
+        id: 'msm-1b',
+        role: 'agent',
+        type: 'reasoning',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:22'),
+        activities: [
+            think(
+                'sm-a-1',
+                3.4,
+                '将矩阵写作 $M = J_4 - 2I_4$ 以便直接读出特征值与秩 $r=4$；再计算允许误差 $\\varepsilon n^2 = 1/2 < 1$，把问题化归为 $v=1$ 和 $v=-1$ 两种严格单色方阵的最大边长上界。'
+            ),
+            tool('sm-a-2', '组织研究方向', '拆解为「谱分析与阈值计算」「v=1 避对角线上界」「v=-1 仅对角线上界」3 条分支'),
+            tool('sm-a-3', '校验中间结论', '确认 $4\\cdot 2^{-1/\\sqrt{8}} > 2$，且 $v=1$ 最大边长 $2$、$v=-1$ 最大边长 $1$'),
+            tool('sm-a-4', '审阅研究结果', '完整否定 $c=1$ 数值实例并明确范围边界，终端审阅判定为 correct'),
+        ],
+        content: '已完成矩阵秩、误差容限与双符号单色方阵最大边长核验，确认该数值实例不成立。',
+    },
+    {
+        id: 'msm-2',
+        role: 'agent',
+        type: 'text',
+        status: 'done',
+        agentId: 'co-forest',
+        modelId: 'deepseek-v4',
+        createdAt: T('14:23'),
+        graphNodeIds: ['sm1', 'sm2', 'sm3', 'sm4'],
+        content: `### 结论：该数值实例不成立，最大严格单色方阵边长为 $2$
+
+#### 1. 矩阵秩、误差容限与边长下界
+将矩阵写成 $M = J_4 - 2I_4$。全 $1$ 向量是其特征向量，对应特征值 $4 - 2 = 2$；在全 $1$ 向量的三维正交补上，所有特征值均为 $-2$。全部特征值非零，因此实秩为
+$$r = \\operatorname{rank}_{\\mathbb R}(M) = 4.$$
+允许误差数为
+$$\\varepsilon n^2 = \\frac{1}{32} \\times 16 = \\frac{1}{2}.$$
+由于误差数是非负整数，满足 $\\le 1/2$ 意味着误差数必须为 $0$，即所求子矩阵必须**严格单色**。而边长下界为
+$$4\\,2^{-\\sqrt{(1/32)\\cdot 4}} = 4\\,2^{-1/\\sqrt{8}} > 4\\,2^{-1} = 2,$$
+故整数共同边长 $|X| = |Y|$ 必须**至少为 $3$**。
+
+#### 2. 分符号讨论
+- **情形 $v = 1$**：严格单色等价于子矩阵避开所有对角元，即 $X \\cap Y = \\varnothing$。由此得 $2|X| = |X| + |Y| \\le 4$，故 $|X| \\le 2$。取 $X = \\{1,2\\},\\; Y = \\{3,4\\}$ 可达到上界 $2$。
+- **情形 $v = -1$**：子矩阵内每个元素都必须落在对角线上。若 $|X| = |Y| \\ge 2$，任取 $i \\in X$ 及两个相异元素 $j_1, j_2 \\in Y$，均需满足 $i = j_1$ 且 $i = j_2$，矛盾。故共同边长至多为 $1$，取 $X = Y = \\{1\\}$ 可达。
+
+#### 3. 结论汇总
+综合两种符号，矩阵 $M$ 中严格单色正方形子矩阵的最大可能边长为 $\\max(2, 1) = 2 < 3$。因此不存在满足条件的 $(X, Y, v)$，该 $c=1$ 的具体数值实例被严格证伪（注：此结论仅否定该具体数值实例，不作为原论文一般常数猜想的反例）。`,
+    },
+];
+
+const caseSignMatrix: Conversation = {
+    id: 'case-sign-matrix',
+    title: '符号矩阵：完整核验一个反例',
+    agentId: 'co-forest',
+    modelId: 'deepseek-v4',
+    mode: 'deep',
+    status: 'done',
+    createdAt: T('14:20'),
+    updatedAt: T('14:23'),
+    finishedAt: T('14:23'),
+    messages: smMessages,
+    files: smFiles,
+    graph: smGraph,
+    progress: 100,
+};
+
 /**
  * 顺序按研究线的推进排：先读、再探索、再证明，随后三段计算复核，
- * 形式化与成文跟上，最后沉淀成清单，末尾附三条全自动证明与三条 VeryMath 精选案例。
+ * 形式化与成文跟上，最后沉淀成清单，末尾附三条全自动证明、三条 VeryMath 与 CoForest 精选案例。
  */
 export const CASE_CONVERSATIONS: readonly Conversation[] = [
     caseReading,
@@ -3763,4 +4170,7 @@ export const CASE_CONVERSATIONS: readonly Conversation[] = [
     caseProjectionSet,
     caseRiverEigenfunction,
     caseHyperbolicChoquard,
+    caseBoxProjection,
+    caseArrayRigidity,
+    caseSignMatrix,
 ];

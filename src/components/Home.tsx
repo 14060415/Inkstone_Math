@@ -45,6 +45,9 @@ const CASE_KIND: Record<string, string> = {
     'case-projection-set': '极值组合',
     'case-river-eigenfunction': '谱理论',
     'case-hyperbolic-choquard': '临界变分',
+    'case-box-projection': '可行性证明',
+    'case-array-rigidity': '不等式与刚性',
+    'case-sign-matrix': '反例构造',
 };
 
 const CASE_BY_ID = new Map(CASE_CONVERSATIONS.map(conversation => [conversation.id, conversation]));
@@ -81,9 +84,9 @@ const PLAN_ONE_CASES: readonly CaseExample[] = [
 const PLAN_TWO_CASES: Readonly<Record<AgentId, readonly CaseExample[]>> = {
     verymath: ['case-admm-counterexample', 'case-energy-lean', 'case-galois-lattice'].map(caseEntry),
     'co-forest': [
-        'case-projection-set',
-        'case-river-eigenfunction',
-        'case-hyperbolic-choquard',
+        'case-box-projection',
+        'case-array-rigidity',
+        'case-sign-matrix',
     ].map(caseEntry),
     'sage-turing': [
         'case-diffusion-schedule',
