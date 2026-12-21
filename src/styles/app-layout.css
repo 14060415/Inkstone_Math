@@ -9,12 +9,11 @@
  * 宽度以内联变量写回 :root，因此默认值单独留在 `--app-*-width-default` 里不被覆盖。
  */
 :root {
-    /* 规范 Layout.sidebar 只有 260（small）/ 280（medium）两档，均比 PRD 的 240 宽；
-       这里按 PRD 取 240，由 Spacing Token 组合得到（48 × 5），不引入裸数值。 */
-    --app-sidebar-width-default: calc(var(--spacing-48) * 5);
+    /* 侧栏默认宽 264（48 × 5 + 24），确保默认状态下横版「书生·端砚」Logo +「数学」徽标与收起按钮完整可见。 */
+    --app-sidebar-width-default: calc(var(--spacing-48) * 5 + var(--spacing-24));
     --app-sidebar-width: var(--app-sidebar-width-default);
-    /* 拖拽区间：192（48 × 4）→ 336（48 × 7），下限保住图标 + 标题，上限不挤压中间列。 */
-    --app-sidebar-width-min: calc(var(--spacing-48) * 4);
+    /* 拖拽区间：224（48 × 4 + 32）→ 336（48 × 7），下限保住完整品牌区与标题，上限不挤压中间列。 */
+    --app-sidebar-width-min: calc(var(--spacing-48) * 4 + var(--spacing-32));
     --app-sidebar-width-max: calc(var(--spacing-48) * 7);
     --app-sidebar-rail-width: calc(var(--spacing-48) + var(--spacing-16));
 

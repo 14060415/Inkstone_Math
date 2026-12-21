@@ -325,7 +325,7 @@ export function Sidebar({
 
             <div className={styles.footer}>
                 <Popover
-                    trigger={['hover', 'focus']}
+                    trigger="click"
                     placement="topLeft"
                     appearance="content"
                     arrow={false}
@@ -336,7 +336,7 @@ export function Sidebar({
                         size="sm"
                         className={styles.userBlock}
                         aria-haspopup="dialog"
-                        aria-label="账号：端砚用户，悬停查看账号信息"
+                        aria-label="账号：端砚用户，点击查看账号信息"
                     >
                         <span className={styles.userBlockInner}>
                             <Avatar
@@ -371,7 +371,7 @@ export function Sidebar({
                             setRenaming(null);
                         }}
                     />
-                    <ModalFooter hint="标题用于在最近对话中快速定位这次研究。">
+                    <ModalFooter>
                         <Button variant="secondary" onClick={() => setRenaming(null)}>
                             取消
                         </Button>

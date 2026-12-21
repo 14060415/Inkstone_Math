@@ -26,6 +26,15 @@
     box-shadow: none;
 }
 
+/* 禁用态（模型输出过程中）：去掉 antd 默认的浅米色背景高亮，保持透明底色。 */
+.agentSelect.agentSelect:global(.ant-select-disabled):global(.ant-select-borderless),
+.modelSelect.modelSelect:global(.ant-select-disabled):global(.ant-select-borderless),
+.agentSelect.agentSelect:global(.ant-select-disabled):global(.ant-select-borderless) :global(.ant-select-selector),
+.modelSelect.modelSelect:global(.ant-select-disabled):global(.ant-select-borderless) :global(.ant-select-selector) {
+    background: transparent;
+    background-color: transparent;
+}
+
 /* antd 的描边挂在 `.ant-select-focused` / `:has(input:focus-visible)` 上（选中关闭后仍保留焦点），
    这里统一压掉焦点描边与投影，避免选完模型后触发器外圈留下一圈灰/蓝框。 */
 .agentSelect.agentSelect:global(.ant-select-borderless):global(.ant-select-focused),

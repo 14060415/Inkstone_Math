@@ -5,7 +5,6 @@ import { formatOf, materialOf } from '../data/materials';
 import type { AgentId, WorkspaceFile } from '../data/types';
 import { isReadableTextFile, resolvePreviewKind } from '../lib/preview';
 import { AgentPicker, ModelPicker } from './Picker';
-import { RESOURCE_PROMPT_THRESHOLD, ResourceRequestDialog } from './ResourceRequestDialog';
 import styles from './Composer.module.css';
 
 export interface ComposerProps {
@@ -70,8 +69,6 @@ export function Composer({
     const [attachments, setAttachments] = useState<readonly WorkspaceFile[]>([]);
     /** 被拦下的超限文件：超过 100MB 限制，只提示、不挂载。 */
     const [oversized, setOversized] = useState<readonly string[]>([]);
-    /** 非空表示正在申请额外资源；原输入继续留在 Composer，取消申请不会丢稿。 */
-    const [resourcePrompt, setResourcePrompt] = useState<string | null>(null);
     const seed = useRef(0);
     const textareaRef = useRef<React.ComponentRef<typeof Input.TextArea>>(null);
 
@@ -108,16 +105,12 @@ export function Composer({
     const submit = (): void => {
         if (!canSend) return;
         const nextText = text.trim();
-        /* Demo 的资源闸门：长 Prompt 先申请，不调用 onSend，因此不会创建或运行会话。 */
-        if (nextText.length > RESOURCE_PROMPT_THRESHOLD) {
-            setResourcePrompt(nextText);
-            return;
-        }
         onSend(nextText, attachments);
         clearDraft();
     };
 
     const addAttachment = (rawFile: File): void => {
+        if (running) return;
         const fileName = baseName(rawFile.name);
         if (rawFile.size > MAX_ATTACHMENT_BYTES) {
             setOversized(current => (current.includes(fileName) ? current : [...current, fileName]));
@@ -228,6 +221,7 @@ export function Composer({
                         <span className={styles.attachSlot}>
                             <Upload
                                 multiple
+                                disabled={running}
                                 showUploadList={false}
                                 beforeUpload={(file, fileList) => {
                                     if (file === fileList[0]) {
@@ -241,6 +235,7 @@ export function Composer({
                                     variant="ghost"
                                     size="sm"
                                     shape="circle"
+                                    disabled={running}
                                     aria-label="添加 100MB 以内的文件"
                                     icon={<PaperclipIcon size={16} aria-hidden="true" />}
                                 />
@@ -277,13 +272,6 @@ export function Composer({
                     )}
                 </div>
             </div>
-
-            <ResourceRequestDialog
-                open={resourcePrompt !== null}
-                initialPrompt={resourcePrompt ?? ''}
-                onClose={() => setResourcePrompt(null)}
-                onSubmitted={clearDraft}
-            />
         </div>
     );
 }

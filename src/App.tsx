@@ -76,6 +76,16 @@ function titleFrom(text: string): string {
     return clean.length > 26 ? `${clean.slice(0, 26)}…` : clean || '新的研究对话';
 }
 
+/** 工作空间展开条件：仅当模型产出了研究图谱、输出文件或引用文件时才允许展开。 */
+function hasWorkspaceContent(conversation: Conversation): boolean {
+    const hasGraph = conversation.agentId !== 'verymath' && conversation.graph.length > 0;
+    const hasOutputFiles = conversation.files.some(file => file.category === 'output');
+    const hasCitations = conversation.messages.some(message =>
+        (message.citations ?? []).some(citation => citation.type !== 'lemma')
+    );
+    return hasGraph || hasOutputFiles || hasCitations;
+}
+
 /* ------------------------------------------------------------------ */
 /* Mock 运行脚本：覆盖 PRD §6.4 的排队 → 运行 → 等待确认 → 完成      */
 /* ------------------------------------------------------------------ */
@@ -273,8 +283,13 @@ export default function App(): React.JSX.Element {
         historyOpenRef.current = historyOpen;
     }, [activeId, historyOpen]);
 
+    const active = conversations.find(item => item.id === activeId) ?? null;
+    const workspaceAvailable =
+        active !== null && (hasWorkspaceContent(active) || previewFile !== null);
+    const showWorkspace = workspaceOpen && workspaceAvailable && !historyOpen;
+
     // 两侧面板宽度：拖拽手柄 + 视口夹紧 + localStorage 记忆宽度。
-    const panelLayout = usePanelLayout({ sidebarCollapsed, workspaceOpen });
+    const panelLayout = usePanelLayout({ sidebarCollapsed, workspaceOpen: showWorkspace });
 
     useEffect(() => {
         document.documentElement.dataset.theme = 'light';
@@ -330,8 +345,6 @@ export default function App(): React.JSX.Element {
         },
         []
     );
-
-    const active = conversations.find(item => item.id === activeId) ?? null;
 
     const patch = useCallback((id: string, updater: (conversation: Conversation) => Conversation) => {
         setConversations(list => list.map(item => (item.id === id ? updater(item) : item)));
@@ -1227,7 +1240,7 @@ export default function App(): React.JSX.Element {
                     )}
                 </main>
 
-                {workspaceOpen && active && !historyOpen ? (
+                {showWorkspace && active ? (
                     <Workspace
                         conversation={active}
                         tab={workspaceTab}
@@ -1246,7 +1259,7 @@ export default function App(): React.JSX.Element {
                 ) : null}
 
                 {/* 右栏开关：位置固定在页面右上角，与右栏是否展开无关（见 App.module.css）。 */}
-                {active && !historyOpen ? (
+                {workspaceAvailable && !historyOpen ? (
                     <div className={styles.workspaceToggle}>
                         <Button
                             variant="ghost"
