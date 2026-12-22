@@ -27,7 +27,7 @@ export const AGENTS: readonly AgentOption[] = [
         layer: '编排层 · 广度',
         scenario: '读论文、做计算、写成文',
         note: '模型无关，可接任意大模型 API / coding agent；29 个科研 Skill 组成 Frame → Work → Verify 闭环。',
-        introTitle: 'VeryMath',
+        introTitle: '非常数学 VeryMath',
         introDescription:
             '联合华东师范大学数学科学学院和数学与工程应用教育部重点实验室打造，与 AI 一起推进数学研究，覆盖论文阅读、数学计算、建模、形式化验证与自动化研究。',
     },
@@ -40,7 +40,7 @@ export const AGENTS: readonly AgentOption[] = [
         layer: '递归求解 · 树形决策',
         scenario: '把大问题递归拆成子问题',
         note: '对每轮子问题递归求解与验证，集中到 lemma library；迭代较多时由研究者在树形节点上介入判断。',
-        introTitle: 'CoForest',
+        introTitle: '书生·数衍 CoForest',
         introDescription:
             'CoForest 帮助数学家分多轮研究一个证明问题。系统尝试证明、检查论证，并把尚未证出的步骤拆成子问题。数学家可以查看已有结果，指出哪一步需要补证，或提出新的研究方向。',
     },
@@ -53,7 +53,7 @@ export const AGENTS: readonly AgentOption[] = [
         layer: '验证引擎 · 深度',
         scenario: '把论证变成 Lean 可检验证明',
         note: '定理形式化 + 证明形式化双智能体；陈述冻结后进入 DAG 并行验证，最终由独立 Lean 内核终审。',
-        introTitle: '书生・灵验',
+        introTitle: '书生·灵验 Turing Agent',
         introDescription:
             '自然语言自动证明智能体面向数学与理论计算机科学研究。给定定理及相关定义，智能体可自主选择证明思路、构造辅助引理，逐步推导结论，生成便于研究者阅读和复核的自然语言证明。',
     },
@@ -84,13 +84,13 @@ export const AGENT_MODES: readonly AgentModeOption[] = [
     {
         id: 'verymath',
         title: '综合科研',
-        agentName: 'VeryMath',
+        agentName: '非常数学',
         hint: '上传论文、数据或描述科研与计算任务',
     },
     {
         id: 'co-forest',
         title: '协同证明',
-        agentName: 'CoForest',
+        agentName: '书生·数衍',
         hint: '拆解复杂命题，人机协同推进证明',
     },
     {

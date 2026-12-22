@@ -159,7 +159,7 @@ export function RunStatusCard({
                     <span className={styles.headline}>资源繁忙，请稍后重试</span>
                 </header>
 
-                <p className={styles.body}>当前计算资源紧张，本轮任务暂未启动，请稍后重试。</p>
+                <p className={styles.body}>当前计算资源紧张，建议错峰或稍晚再试。</p>
                 <footer className={styles.actions}>
                     <Button variant="primary" size="sm" onClick={onRetry}>
                         重试

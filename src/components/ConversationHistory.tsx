@@ -310,7 +310,7 @@ export function ConversationHistory({
                             setRenaming(null);
                         }}
                     />
-                    <ModalFooter hint="标题用于在全部对话里快速定位这次研究。">
+                    <ModalFooter>
                         <Button variant="secondary" onClick={() => setRenaming(null)}>
                             取消
                         </Button>
